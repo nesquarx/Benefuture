@@ -128,10 +128,10 @@ the complete life table and the indicators, World, both sexes, 2023.
 | Parameter | Value | Source | Class | Check against figures not used to set it | Confidence |
 |---|---|---|---|---|---|
 | `pop_life_table` (lifespan and its spread) | deaths by single year of age; after 18: mean 76.6 years, SD about 15.4 | WPP 2024 complete life table, 2023 | Mixed: the shape is biology, the level institutions (status quo) | A normal with the same mean and SD gives survival to 80 of 0.41 against the table's 0.50, so the table is used and no shape is judged. The table agrees with the indicators' life expectancy at 15 (61.46 years) | High for the table; the level is today's |
-| deaths before 18 | left out (4.7% of births) | | toy assumption: a dead dependant's escrow has no settlement rule | none | |
+| deaths before 18 | at every age, from the same table (8.231); a child's death ends its support | WPP 2024 complete life table, 2023 | Mixed (status quo level) | none | High for the table |
 | `pop_birth_window` (maturity) | 216 months | UN Convention on the Rights of the Child, art. 1 (https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child) | governed threshold, institutional analogue | none | High as an analogue |
-| `pop_birth_per_being` (births) | 0.00109 per being per month (13.0 per 1,000 a year): replacement, one birth per adult lifetime | demographic identity of a stationary population; level from the table | Institution-dependent: replacement is the default, today's 16.3 (WPP 2023) a sweep, not run | World net reproduction rate 1.035 (WPP 2023) is close to 1; the crude rate differs because the real population is young | Medium |
-| founders' ages | stationary: lifespan weighted by its length, age even within it | the same table | | Median 38 years against the world's 30.4 (WPP 2023), which is growing; 23% under 18, who start as dependants on the newborn path with a graded vote (8.219; causer by turn, toy assumption) | Medium |
+| `pop_birth_per_being` (births) | 16.327 per 1,000 people a year, 0.00136 per being per month (8.231). Limiting case `start = :stationary`: replacement, one birth per mean lifespan | WPP 2024 demographic indicators, World 2023 | Institution-dependent (today's level) | none: the crude rate is used as given. Parents are 18 to 49 (UN reproductive ages 15 to 49, cut at maturity), drawn uniformly: **untested** | Medium |
+| founders' ages | the world's 2023 population by single year of age, 0 to 100 (`pop_founder_ages`); age at death drawn from the life table given survival to that age (8.231). Limiting case `:stationary` | WPP 2024, population by single age, World, 1 July 2023 | Status quo | 25.0% aged 0 to 14 and 29.85% under 18. Median by interpolation 31.36 against WPP's indicator 30.36 (difference not explained). Deaths a year from these ages and the table: 7.72 per 1,000 against the indicator's 7.62 | Medium |
 | `pop_p_research` | 0.0042653 per month | 0.05 a year, `1 - 0.95^(1/12)` | Mixed | Inside the 0.02 to 0.15 per-attempt baseline below; above the 0.002 to 0.02 per researcher-year derived figure. Untested | Low |
 | `pop_ε`, `pop_lessons` | 0.018423, one lesson a month | 0.2 of the lead a year, `1 - 0.8^(1/12)` | Invariant | Inside the 0.1 to 0.2 per course-year proposal below. Untested | Low-medium |
 | birth escrow | shortfall summed in level-years (monthly sum / 12) | unit of the clock | | Summed per month the escrow was 12 times larger and no birth could be paid (`P88` run) | |
@@ -143,15 +143,22 @@ refinement rate (0.5), both governed.
 
 ### 0.4 Births with no upfront escrow (8.217)
 
-All judged and **untested**: no back-test exists.
+Judged and **untested** except `pop_support_units` and the child's share by age (8.239), whose back-test is below.
 
 | Parameter | Value | Class | What it stands for | Source to look for |
 |---|---|---|---|---|
-| `pop_support_units` | 1 care unit per dependent per month (decides about 10 points of level at 120 steps with a mixed start, 8.219) | Mixed | physical resources a child takes | time-use and child-cost tables (OECD Family Database) |
+| `pop_support_units`, `pop_support_ages` | an adult's normal month, 0.568 care units (flow of 0.5 a person a month spread over the 2023 ages as equivalent adults); a child takes 0.4 of it to age 4, rising evenly towards 1 at 20 (8.239) | Mixed: the shares are mostly biology, the level of use is today's | physical resources a child takes | scale of the National Transfer Accounts (Lee, Lee and Mason 2008, https://pmc.ncbi.nlm.nih.gov/articles/PMC4551437/, after Deaton 1997); confidence low to medium; back-test below |
 | `pop_care_σ` | 0.15 | Institution-dependent (status quo baseline or sweep) | spread of care quality about adequate | parenting-quality and neglect prevalence studies |
 | `pop_care_effect` | 0.5 of natural growth per unit of deficit | Invariant | effect of care on development | early-childhood intervention effect sizes |
 | `pop_makeup_σ` | 1.0 level | Invariant | innate variation beyond prediction | twin and adoption studies |
 | `pop_care_meas_σ`, `pop_growth_σ` | 0.05, 0.1 | noise | reading care and growth | test-retest reliability of development scales |
+
+**Back-test of the child's share (8.239).** The scale gives a child of 0 to 17, ages weighted evenly, 0.590 of an adult. In a
+household of two adults, one, two and three children then take 23, 37 and 47% of spending. USDA, *Expenditures on Children by
+Families, 2015*, table 9 (married couples, USA; https://fns-prod.azureedge.us/sites/default/files/resource-files/crc2015-march2017.pdf),
+which the scale was not taken from, gives 26, 39 and 49%. The scale is 2 to 3 points low on all three. One country, spending rather
+than physical resources. It leaves out lessons (teaching here), health care and carers' time. The 0.5 units a person a month that
+sets the level (capacity times regeneration over founders in the composed world) is judged and **untested**.
 
 ### 0.5 Renewable resources and the extraction rate (8.222, 8.223)
 
@@ -427,12 +434,13 @@ polities (8.232). Fitted and tried alone in a scratch model before the build; th
 | `learn_rate`, share of the gap closed by a year of full-time teaching | 0.25 (0.21 to 0.33) | Least-squares fit to the yearly gains of US pupils, grades K-1 to 11-12, reading and maths averaged ([HILL07] Table 1: 1.52, 0.97, 0.60 ... 0.06 and 1.14, 1.03, 0.89 ... 0.01 pupil SDs). Reading alone 0.325, maths alone 0.21; about 5.8 pupil SDs learned in all | Fit error 0.066 SD a grade. Fitted on K to 6 alone it predicts 0.79 SD for grades 6 to 12 against 1.21 observed: too low by a third. Medium |
 | `adult_share`, an adult's teaching as a share of a pupil's | 0.15 (0.07 to 0.17) | Sweden, the highest in Europe: 73.9% of adults aged 25 to 64 took part, 186 hours each, 137.5 hours per adult a year (Norway 115.0, Germany 114.8, EU 67.1; [AES22]), against 804 to 922 hours of class a year ([EAG25]) | Hours sourced; that an adult hour teaches as much as a pupil's is judged. **Untested** |
 | teachers from the top third | 1/3 | Finland, Singapore and South Korea recruit teachers from the top third of graduates ([MCK10], read in summary only) | Low; any teacher at all lowers the median's gain from +0.34 to +0.21 |
-| `work_rate`, share of a random colleague's lead picked up per working contact | 0.010 (0 to 0.02) | Judged, so that adults change by about what they are seen to change in a year | Held-out check: at ages 35 to 45 the rule gives +0.041 SD a year; observed +0.014 (literacy) and +0.006 (numeracy) on average, about +0.05 to +0.065 at 40 with frequent use of skills ([HKWW25]). Passes for a society that uses its skills. Medium-low |
+| `work_rate`, share of a random colleague's lead picked up per working contact | 0.010 (0 to 0.02) | Judged, so that adults change by about what they are seen to change in a year | Held-out check: at ages 35 to 45 the rule gives +0.041 SD a year; observed +0.014 (literacy) and +0.006 (numeracy) on average, about +0.05 to +0.065 at 40 with frequent use of skills ([HKWW25]). Passes for a society that uses its skills. Re-read in the living world with the actor as the source (UW16 step 3.3, seeds 1801:1832): acts give grown people of 35 to 45 +0.037 SD a year, against +0.036 with a random colleague's lead; not retuned. With the actor's own learning from those it works with (step 3.4b, seeds 1933:1964): all of work gives +0.037 SD a year (0.032 to 0.041), inside 0.03 to 0.06. Medium-low |
 | `makeup` and `shortfall`, the part of today's spread that is innate, and the part that is missed opportunity | SD 0.75 and mean 0.66 (exponential) | About half of the variance of human traits is heritable ([POL15], 3.8), the rest taken as missed opportunity, which teaching can give back | **The least certain figure and the one that matters most**: the floor's gain in ten years runs from +0.12 SD (all innate) through +0.52 and +0.83 to +1.24 (a quarter innate); the median's from +0.07 to +0.38; the peak's stays at +0.11 to +0.14 |
 | `find_rate`, what research adds to the frontier | 0.02 SD a year in steps of 0.1, half of it teachable | Judged: discovery is rare and its productivity falls by about 5% a year ([BJVW20]) | **Untested**; three times as much gives the peak +0.32 instead of +0.12 in ten years |
 | `read_rate`, how fast the top tenth learn from records | as a pupil from a teacher | Judged | **Untested**; adds 0.03 SD per person in ten years |
 | Happiness: share of a change from the usual level that is left a month later, in ordinary life | 0.857 (half gone in 4.5 months; range 3.5 to 5) | Wellbeing after a bereavement starts 0.48 SD down and recovers 0.16 per log month, after losing a job 0.43 down and 0.12: half gone after 3.5 and 5.0 months ([LUH12]). People in those studies go on living ordinary lives, so the figure already includes the good that keeps arriving; the fade alone, with nothing delivered, is slower (0.935 a month, `happiness_keep`). The first version took 0.857 for the fade alone and a change was half gone in 2 to 3 months | Medium |
 | Happiness: how far it falls if nothing good is delivered, and how far steady good can lift it | 8.4 below and 7 above the usual level (0.84 and 0.7 SD) | Judged | Held-out check: wellbeing rises 0.34 SD for each unit of log income, across 122 countries and within the 25 largest ([SSW12]). With deliveries in proportion to income the rule settles at -0.53, -0.26, +0.25 and +0.43 SD for a quarter, half, twice and four times the usual, against -0.47, -0.24, +0.24 and +0.47; at a tenth and ten times it gives -0.71 and +0.58 against -0.78 and +0.78, since it has a floor and a ceiling and a logarithm has none. Medium-low: income stands in for everything that is delivered |
+| Happiness under unmet basics (`happiness_shortage`, UW16 step 3.5b, 8.261, `P118`) | `bottom = 24.0` (2.4 SD below usual), `rate = 0.04` per month per share unmet | World Happiness Report / Gallup World Poll Cantril ladder (0 = worst possible life, 10 = best; global mean ~5.3–5.5, individual SD ~2.2–2.4 → ~2.4 SD below mean) | Ordinary-life steady loss under lasting moderate (`0.3`: `0.38 SD`) and severe (`0.7`: `0.74 SD`) shortages matches survey food-insecurity drops (`~0.33 SD` moderate / `~0.65 SD` severe; Frongillo et al. 2017 [10.3945/jn.116.243642], Elgar et al. 2021 [10.1016/j.socscimed.2020.113556], PISA 2022 food deprivation `-0.76` to `-1.07` pts on 0–10) within `0.25 SD`; `unmet_harm` (`11 m² + 0.5 m`) stays unchanged for reserve sizing. Medium-low |
 
 **What the rule gives alone** (120 people of the world's ages, births at 16.3 per 1,000, ten years, 120 seeds, SDs of adults): floor (tenth
 percentile) +0.83 ± 0.02, median +0.34 ± 0.01, ninetieth +0.01, peak of what is known +0.12 ± 0.01. The peak fell 0.01 times a run, only
@@ -504,7 +512,7 @@ For the subgroup work (8.205, 8.207): beings get recorded traits, a technique re
 | `spread` redefined: `effect_sd`, SD of one plan's effect across the beings it touches | Invariant: people differ in how they respond (human nature). What the SD is for a given technique depends on how well it is matched to people, which institutions can change | SD of the individual effect in units of σ_y, per technique. Sim: σ_y = 1.5, so default 0.45. Not a CV: the mean effect is small, so a CV explodes (PROGRESA: 11 and 2.2) | `spread` 1.0 as a CV (0.5–3); SG1 draws effects with constant effect inside a group | Individual treatment effect SD relative to the outcome SD | **Default 0.3 σ_y; sweep 0 to 0.4 σ_y** (0 is the limiting case, held by antipsychotic and antidepressant trials). Keep the CV only as a derived readout | Antipsychotics: variability ratio 0.97 [0.95, 0.99], 52 trials, 15,360 patients (**abs**; [WIN19]). Antidepressants: 1.00 [0.99, 1.02] on change scores, 222 trials (**abs**; [MUN20]); [0.98, 1.02] Bayesian, 169 trials (**abs**; [VOL20]). Psychotherapy of depression: 9% higher variance in intervention arms, "SD of the individual treatment effect of 3-4 points" (**abs**; [KAI22]). PROGRESA consumption: impact SD 53.2 (1998) and 34.1 (1999) pesos against untreated outcome SD 144 and 126 and mean impacts 4.8 and 15.8 (**text**; [DS08]) | Medium for 0 to 0.3, low for the default. Derived bounds (**derived**): with SD_T² = SD_C² + τ², VR upper limit 1.02 gives τ ≤ 0.20 σ_y if VR is an SD ratio and τ ≤ 0.14 σ_y if a variance ratio; psychotherapy 1.09 gives τ = 0.30 σ_y; PROGRESA τ/σ_y = 0.37 and 0.27. Assumes the effect is independent of the control outcome; a negative correlation would hide variance. Drug trials on one scale are the weakest analogue for social plans |
 | `site_sd`, SD of a plan's mean effect across sites or contexts (not beings) | Institution-dependent: who implements and where (government-run programmes do worse than academic or NGO ones) | Same unit; per site. Applies between worlds or communities, never between beings inside one plan | none | Between-site variation in a technique's mean effect | Sweep 0 to 0.5 of the plan's mean effect or 0 to 0.1 σ_y; no default | Impact evaluations: "a large amount of effect heterogeneity", reduced by study characteristics (**abs**; [VIV20]); across-paper CV of observed effects 2.0, within-paper (specifications, periods, subgroups) 1.5, truncated at 10, working paper (**text**; [VIV14]). Microcredit: true heterogeneity "moderate", "approximately 60 percent of observed heterogeneity is sampling variation" (**abs**; [MEA19]). Pre-registered multi-lab replications: 48 of 68 (71%) had non-significant heterogeneity, power to see small heterogeneity 43% (**abs**; [OCO20]) | Labelled **between sites, not beings**. Observed spread includes sampling error (Meager: about 60%), so it overstates the true one. Multi-lab replications are lab tasks |
 | `delta` (effect modifier of one recorded binary trait, in effect units) | Invariant for existence (people differ by age, baseline level); size depends on technique and institution | Difference in mean effect between trait holders and the rest, in σ_y; sim: × 1.5 | SG1: 0.5 to 1.4, effect 0 outside the group | Effect modification by a recorded trait | **Default 0.3 σ_y (0.45) at prevalence 0.3**, which makes the trait explain 0.2 of effect variance when `effect_sd` is 0.3 σ_y (**derived**: share = p(1−p)δ²/τ²). Sweep 0.1 to 0.5 σ_y. Large modifiers (0.8 σ_y or more between strata) are rare | Of 187 significant subgroup-treatment interactions in 327 individual-participant meta-analyses, 7 (3.7%) had a standardised difference between strata of 0.8 or more; none of the 42 that authors recommended acting on did (**abs**; [SCH19]). Real sign changes exist: moving before age 13 raises earnings, moving as an adolescent has "slightly negative impacts" (**abs**; [CHE16]); girls did better and boys worse on some youth outcomes (**abs**; [LUD13]); a growth-mindset intervention improved grades "among lower-achieving students" and where peer norms supported it (**abs**; [YEA19]) | Medium-low. The significant interactions are filtered by p < 0.05 and multiplicity is not corrected, so sizes are inflated, and 0.8 is a very large difference. Interaction effects are not given as a share of the main effect in any abstract I read: **no source** for δ relative to the mean effect |
-| `p_mod`, share of techniques that have a real trait modifier | Mixed: existence invariant; how often it is found depends on testing practice | Share of techniques | none | How common a true modifier is | **Swept: 0, 0.1, 0.2, 0.4; no default, no source for the true share.** Observed significant shares are 7% (sex, 109 topics), 36.6% of 279 meta-analyses with a subgroup analysis; both include chance findings and are an upper envelope, not an estimate | [WAL16] Wallach et al. 2016, sex-treatment: 8 of 109 topics (7%) significant, 15 of 162 trials (9%); of 4 topics where the first trial was significant, none stayed significant in the meta-analysis (**abs**). [SCH19]: significant interaction in 102 of 279 (36.6%) meta-analyses reporting a subgroup analysis (**abs**). Under no modifier, a formal interaction test is significant in 5% of cases as expected; subgroup-specific tests find an effect in 7 to 66% (**abs**; [BRO01]) | Low. The 0 arm is needed: a world without modifiers must not find any (SG1's false-discovery check) |
+| `p_mod`, share of techniques that have a real trait modifier | Mixed: existence invariant; how often it is found depends on testing practice | Share of techniques | none | How common a true modifier is | **Swept: 0, 0.1, 0.2, 0.4; no default (see §3.12a back-test).** Observed significant shares are 7.3% (sex, 109 topics), 36.6% of 279 IPDMAs (any covariate); power-deconvolved bounds sit in `[0.043, 0.097]` for a single trait and `[0.350, 0.573]` across multi-covariate IPDMAs | [WAL16] Wallach et al. 2016, sex-treatment: 8 of 109 topics (7%) significant, 15 of 162 trials (9%); of 4 topics where the first trial was significant, none stayed significant in the meta-analysis (**abs**). [SCH19]: significant interaction in 102 of 279 (36.6%) meta-analyses reporting a subgroup analysis (**abs**). Under no modifier, a formal interaction test is significant in 5% of cases as expected; subgroup-specific tests find an effect in 7 to 66% (**abs**; [BRO01]) | Low-medium (§3.12a). The 0 arm is needed: a world without modifiers must not find any (SG1's false-discovery check) |
 | `replicate_share`, share of claimed subgroup effects that replicate | Invariant (statistics) with institution-dependent reporting | Share of claims | none | Replication of claimed subgroup effects | Not a default of the world; it follows from `p_mod`, `delta` and the discovery rule. Use as a check: a rule that finds 90% real groups where the field replicates about 0 to 11% is not field-like | [WAL17]: 117 subgroup claims in 64 trial abstracts; 46 (39.3%) had interaction p < 0.05; 5 of those 46 (10.9%) had a corroboration attempt and in all 5 none found a significant subgroup effect, meta-analytic sizes attenuated (**abs**). [SUN12]: of 64 claimed subgroup effects (of 207 trials with subgroup analyses), the interaction test was significant in 6 (9%), a replication was documented for 21 (33%), 84% met four or fewer of 10 credibility criteria (**abs**) | Medium for "few survive", low for any rate: only 5 corroboration attempts exist, and absence of replication is not proof of absence of an effect |
 | `explained_share`, share of effect variance explained by recorded traits | Mixed: the modifiers are invariant; what is recorded is a choice | Share of individual effect variance | SG1: 1.0 by construction (one trait carries the whole effect) | Traits against idiosyncratic remainder | **Default 0.2; sweep 0.05 to 0.7.** The rest is unexplained and stays in `effect_sd` | Head Start Impact Study, 17 covariates: the explained share of effect variation lies between 0.03 and 0.76 depending on an unidentified dependence parameter (0.01 at the worst case), and only recent-immigrant mother and dual-language learner status could each explain a substantial share (**text**; [DFM18]; abstract **abs**). PROGRESA: systematic SD 21.7 and 14.3 against total 53.2 and 34.1, so 0.17 and 0.18 of variance (**derived** from **text**; [DS08]). Jobs First: a model with constant mean impacts within subgroups "does a poor job of capturing treatment effect heterogeneity" (**abs**; [BGH17]). Variation in effects across sites "can be appreciably reduced by taking study characteristics into account" (**abs**; [VIV20]) | Medium-low. The Head Start range is a bound, not a measurement. Explained shares from machine-learning splits were not read |
 | `harm_share` (output, not set) | Output of `effect_sd`, mean effect, and spread shape | Share of touched beings with individual effect below 0 (or below minus the harm boundary) | SG1: 0 outside the harmed group | Beings made worse off by a plan with a positive mean | Do not set. Read from the table below. At σ_y = 1.5, `effect_sd` 0.45: effect 0.15 → 37% below zero, 0.3 → 25%, 0.5 → 13%, 1.0 → 1.3%, 1.4 → 0.1% (**derived**, normal spread) | The share harmed is not identified from an experiment, only bounded (sharp bounds shrink with covariates; **abs**; [KAL22]). PROGRESA: under normality 0.56 (1998) and 0.70 (1999) of households had a positive impact, but two other fitted distributions imply no negative impacts and "only a modest minority" reduced consumption (**text**; [DS08]). "Substantial benefits for some, little benefit for many, and harm for a few" (**abs**; [KDB04]) | Low. Normal tails are an assumption; the heavy-tailed alternative changes the harmed share both ways. Real harmed groups are subgroups (adolescent movers, boys), not a symmetric tail, which is what `delta` models |
@@ -552,6 +560,53 @@ Below minus 0.1 at τ = 0.45: 29%, 19%, 9%, 0.7%, 0% for the five rows.
 - [CHE16] Chetty, Hendren & Katz 2016, *AER*, doi 10.1257/aer.20150572. [LUD13] Ludwig, Duncan, Gennetian, Katz et al. 2013, *AER*, doi 10.1257/aer.103.3.226. [YEA19] Yeager et al. 2019, *Nature*, doi 10.1038/s41586-019-1466-y.
 - [DFM18] Ding, Feller & Miratrix 2019 (*JASA* 2018 online), doi 10.1080/01621459.2017.1407322; figures from the arXiv version 1605.06566 (**text**). [BGH17] Bitler, Gelbach & Hoynes 2017, *Rev. Econ. Stat.*, doi 10.1162/rest_a_00662. [KAL22] Kallus 2022, NeurIPS, doi 10.52202/068431-1164. [KDB04] Kravitz, Duan & Braslow 2004, *Milbank Q.*, doi 10.1111/j.0887-378x.2004.00327.x.
 - [DOW17] Downing et al. 2017, *JAMA*, doi 10.1001/jama.2017.5150. [SHO07] Shojania et al. 2007, *Ann. Intern. Med.*, doi 10.7326/0003-4819-147-4-200708210-00179. [PRA13] Prasad et al. 2013, *Mayo Clin. Proc.*, doi 10.1016/j.mayocp.2013.05.012. [DRU19] Craveiro et al. 2019, drug withdrawals for safety 1990–2010, *Curr. Drug Saf.*, doi 10.2174/22123911mtaxbmtcax. [SEN11] Senn, Rolfe & Julious 2011, doi 10.1177/0962280210379174.
+
+#### 3.12a Back-test of `prior_mean` (0.2) and `p_mod` (0.2) (2026-12-26)
+
+Reproducible script: `tools/data/backtest_calibration_312.py`. Predictions were pre-registered in `COORDINATION.md` §2a (`6688d1f0`) before fetching held-out figures; **no code defaults were changed**.
+
+**Claim A — `prior_mean = 0.2 σ_y` (untried-technique cold-start prior, `sim/src/learned.jl`).**
+*Pre-registered prediction (`P = 0.80`):* held-out large-scale/field RCT central tendencies fall in `0.04–0.12 σ_y`, and `0.20 σ_y` exceeds central tendency in `>= 75%` of registries.
+
+| Registry | N | Metric | Value (`σ_y`) | Mark |
+|---|---|---|---|---|
+| [LFI19] Lortie-Forgues & Inglis 2019 (EEF/NCEE K–12) | 141 RCTs (1.22M students) | mean | `0.0600` | **(abs)** |
+| [EY22] Evans & Yuan 2022 (LMIC education: learning) | 234 studies (RCTs) | median | `0.1000` | **(abs)** |
+| [EY22] Evans & Yuan 2022 (LMIC education: access) | 234 studies (RCTs) | median | `0.0700` | **(abs)** |
+| [KRA20] Kraft 2020 (K–12 standardized achievement) | 747 RCTs (1,942 effects) | median | `0.1000` | **(text/secondary)** |
+| [DL22] DellaVigna & Linos 2022 (US Nudge Units at scale) | 126 RCTs (23M people) | mean | `0.0368` | **(derived from abs)**: `+1.4 pp` / `sqrt(0.175×0.825)` |
+| [DS08] Djebbari & Smith 2008 (PROGRESA, 1998) | panel wave 1998 | mean | `0.0333` | **(derived from §3.12 text)**: `4.8 / 144` |
+| [DS08] Djebbari & Smith 2008 (PROGRESA, 1999) | panel wave 1999 | mean | `0.1254` | **(derived from §3.12 text)**: `15.8 / 126` |
+| *Context only:* [DL22] published academic nudge meta-analyses | academic sample | mean | `0.1982` | **(derived from abs)**: `+8.7 pp` / `sqrt(0.2605×0.7395)` |
+
+- *Measured (`N = 7` registries):* mean **`0.0751 σ_y`**, median **`0.0700 σ_y`**, range `[0.0333, 0.1254]`. `4/7` (`57.1%`) fall strictly inside `[0.04, 0.12]`, and **`7/7` (`100.0%`) fall strictly below `0.20 σ_y`**.
+- *Error vs candidates:* `prior = 0.20` has bias **`+0.1249`** and RMSE **`0.1290`** — over 3.4× the leave-one-registry-out (LORO) empirical-mean RMSE (**`0.0375`**) and `prior = 0.10` RMSE (**`0.0407`**, bias `+0.0249`).
+- *Outcome:* **HIT** (`100% >= 75%` overestimated; central tendency at `0.07–0.075 σ_y`). The `0.20 σ_y` figure matches *published academic* (publication-bias-inflated) literature (`[DL22]` `0.1982 σ_y`), not at-scale interventions (`0.037–0.10 σ_y`). Treat `0.20` explicitly as an optimistic cold-start exploration prior (avoiding admission stall), not an unbiased empirical prior. Confidence: **Medium**.
+
+**Claim B — `p_mod = 0.2` (share of techniques with a real binary trait modifier).**
+*Method:* invert `p_obs = p_mod × power + (1 − p_mod) × α` (`α = 0.05`, clamped to `[0, 1]`) using `[BRO04]`'s single-trial interaction power benchmark (`0.29` at 80% main-effect power).
+*Pre-registered prediction (`P = 0.75`):* deconvolved `p_mod` sits in `0.05–0.15` for a single demographic trait and `0.15–0.40` across any recorded covariate, predicting observed rates within `±10 pp` and single-trial corroboration PPV `< 25%`.
+
+| Audit | k / n (%) | Scope | Deconvolved `p_mod` | Mark |
+|---|---|---|---|---|
+| [WAL16] Wallach et al. 2016 | `8/109 (7.3%)` | single trait (sex), Cochrane | `[0.043, 0.097]` (`power ∈ [0.29, 0.60]`) | **(abs)** |
+| [SUN12] Sun et al. 2012 (claims) | `6/64 (9.4%)` | claimed subgroup effects | `[0.097, 0.182]` (`power ∈ [0.29, 0.50]`) | **(abs/text)** |
+| [SUN12] Sun et al. 2012 (all subgroup RCTs) | `6/207 (2.9%)` | all RCTs reporting subgroups | `[0.000, 0.000]` (clamped; under-tested) | **(derived)** |
+| [SCH19] Schuit et al. 2019 | `102/279 (36.6%)` | any covariate, IPDMA | `[0.486, 0.701]` (`α=0.05`) / `[0.350, 0.573]` (`m=4`, `α_fam=0.185`) | **(abs)** |
+| [OCO20] Olsson-Collentine et al. 2020 | `20/68 (29.4%)` | any between-lab heterogeneity | `0.642` (at stated `power = 0.43`) | **(abs)** |
+| [WAL17] Wallach et al. 2017 | `0/5 (0.0%)` | corroboration attempts | PPV check only | **(abs)** |
+
+- *Forward check at `power = 0.29`, `α = 0.05`:* `p_mod = 0.20` predicts `p_obs = 9.8%` (errors `+2.5 pp` vs `[WAL16]`, `+6.9 pp` vs `[SUN12]` trials — **within `±10 pp`**), but yields single-trial Bayes PPV **`59.2%`** (the `< 25%` PPV prediction holds only for `p_mod ≤ 0.05`, where PPV is `23.4%`).
+- *Outcome:* **PARTIAL HIT.** Single-trait audits (`[WAL16]`, `[SUN12]`) point below `0.20` (`0.00–0.10`), while multi-covariate IPDMAs and between-lab syntheses (`[SCH19]`, `[OCO20]`) sit above `0.20` (`0.35–0.64`). `p_mod = 0.20` lies between the two regimes; keep the `{0, 0.1, 0.2, 0.4}` sweep with no default change. Reporting-hygiene context: `[ASS00]` (50 trials, 66% report subgroups, most without interaction test), `[WAN07]` (97 NEJM trials, 59 = 61% report subgroups), `[KAS14]` (894 protocols, 252 = 28.2% plan subgroups, 34.5% plan interaction test). Confidence: **Low-medium**.
+
+**Additional sources (§3.12a)** (abstracts fetched via OpenAlex on 2026-12-26 unless noted):
+- [LFI19] Lortie-Forgues & Inglis 2019, *Educational Researcher* 48(3), doi 10.3102/0013189X19832850 **(abs)**.
+- [EY22] Evans & Yuan 2022, *Educational Evaluation and Policy Analysis*, doi 10.3102/01623737221079646 **(abs)**.
+- [DL22] DellaVigna & Linos 2022, *Econometrica*, doi 10.3982/ECTA18709 **(abs)**.
+- [BRO04] Brookes et al. 2004, *J. Clin. Epidemiol.* 57(3), doi 10.1016/j.jclinepi.2003.08.009 **(abs via PubMed)**.
+- [ASS00] Assmann et al. 2000, *The Lancet* 355(9209), doi 10.1016/S0140-6736(00)02039-0.
+- [WAN07] Wang et al. 2007, *N. Engl. J. Med.* 357(21), doi 10.1056/NEJMsr077003.
+- [KAS14] Kasenda et al. 2014, *BMJ* 349:g4539, doi 10.1136/bmj.g4539 **(abs)**.
 
 ---
 
@@ -1365,3 +1420,226 @@ Sources dropped after a DOI check failed to match (wrong DOI guessed, not used):
 Lau, Andersen & Redlawsk 2008, Johnson et al. 2013 (Penn World Table), Scherer 1998, Arthur et al.
 1998 (a DOI exists, `10.1207/s15327043hup1101_3`, not used), and the Han, Fishkin & Luskin review of 22
 Deliberative Polls (no DOI found; named only as **[unverified]** in 1.2).
+
+## 11. Basic needs, losses of supply and reserves (UW14 stage 1, 8.234)
+
+The figures of `sim/src/supply.jl` (probe `P99`). Unit: one adult's normal month of use of the resource. Figures for food are
+used for one food-like resource; none has been back-tested, so each is **untested** (author, 2026-12-22).
+
+| Figure | Default | Source | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- | :-- |
+| Society-wide losses a year | 0.23 | Jehn et al. 2025, The Largest Crop Production Shocks: FAO crop calories 1961 to 2023, 197 countries, 2,800 country shocks above 5% | Derived: 2,800 over about 197 x 63 country-years. The paper's country count changes over the period, so it is rounded | Medium for a country's crops; a country is one society only by analogy |
+| Size of a society-wide loss | above 5% by an exponential of scale 0.086, capped at 0.95 | the same paper | Fit, not a printed figure. Checked: over 63 years it gives a median largest loss of about 31% and a mean of 33%; the paper reports 27% and 29%, so the tail is somewhat heavy | Low to medium |
+| How long a loss lasts | 12 months | the paper's data are yearly | Judged | Low |
+| Losses at one community | 0.30 a year, above 5% by an exponential of mean 0.2 | none | Judged | Low |
+| Upkeep of a store | 1.8% a month | World Bank, FAO and WFP 2025, Strengthening Strategic Grain Reserves: storage US$44 to 95 a tonne a year | Derived against about US$250 a tonne (the report's maize example): 18 to 38% a year; 1.8% a month is 22% | Medium for grain, none for other resources |
+| Value of a unit in use | 0.36 | the scratch models of 8.234 | Judged: its derivation is not recorded; stage 2 reads it from the living world | Low |
+| Cost of idle capacity | 3% of its output's worth a month (1 to 5%); 20 to 35% to explore | 8.234 | Judged; the higher range is capital's share of output today, a status-quo figure | Low |
+| Help between places arrives | after 1 month | none | Judged | Low |
+| Basics' share of normal use | 0.81 (food-like); 0.3 and 0.6 as other resources | UW14 brief | Judged | Low |
+| Happiness lost with share m of basics unmet | 11 m² + 0.5 m thresholds of significance a month | UW14 brief | Judged | Low |
+| Error of a measured loss, a supply report and an audit | 1% | none | Judged, the mildly imperfect default (8.33) | Low |
+| Share of its output a false reporter leaves out | 30% (3% also run) | none; a property of the case studied | Judged, a sweep | Low |
+| Chance a place is audited in a month (governed) | 0.1 | none | Judged | Low |
+| Bar for a false report (governed) | 3 standard errors | the project's replication bar | Judged | Medium |
+| Cost of an audit charged on a finding (governed) | 0.05 months of use | none | Judged | Low |
+
+The value of a month's harm is the reference's own value of a person's loss of happiness (`plan_value_ref`). The scratch
+models used a fitted curve that stands 4 to 12 times higher; their reserve sizes should not be quoted.
+
+### 11.1 What a month's supply stands for in the living world (UW14 stage 2)
+
+World Bank, International Comparison Program 2021, world totals in US$ billions at market exchange rates (World Bank API, source
+90; <https://www.worldbank.org/en/programs/icp>):
+
+| Component | 2021 | Share |
+|---|---|---|
+| Gross domestic product | 96,187 | 1 |
+| Actual individual consumption (households' own and government's for individuals) | 61,182 | 0.636 of GDP |
+| of which food and non-alcoholic beverages | 8,230 | 0.135 of consumption |
+| of which housing, water, electricity, gas and fuels (actual) | 10,504 | 0.172 |
+| of which health (actual) | 8,599 | 0.141 |
+| Household final consumption alone (cross-check: World Bank `NE.CON.PRVT.ZS` 0.550) | 52,762 | 0.549 of GDP |
+
+- `household` 0.636: what individuals use. The rest (collective government, capital formation, net exports) is what the flow
+  actions draw stands for: 60 units a month for 120 people. Households add their own, about 1.06 units an adult month.
+- `basics` 0.447: food, housing and health over actual individual consumption. At purchasing power parities it is 0.513
+  (the range to explore). It is a share of spending, not of physical need: **untested** as a measure of need. No back-test: the
+  two shares are read directly, not derived.
+- A child uses its age's share of an adult's month (National Transfer Accounts, 0.4 to 1, 8.239).
+- Adaptation: shares of a whole economy, applied to a world of 120 people with one resource. They are figures of today's
+  institutions, so a status-quo baseline, not an invariant.
+
+## 12. Disasters (UW15 stage 1)
+
+The figures of `sim/src/disasters.jl` (probe `P102`). Happiness is in starting standard deviations, supply in person-months of
+normal use. "Read" means the document was opened and the figure seen in it.
+
+Official tables and reports, listed first:
+
+| Source | Read? | What it gives |
+| :-- | :-- | :-- |
+| CRED, EM-DAT: [2023](https://files.emdat.be/reports/2023_EMDAT_report.pdf) and [2024](https://files.emdat.be/reports/2024_EMDAT_report.pdf) annual reports | yes | 2003 to 2022 a year: 64,148 deaths, 175.5 million affected, US$196.3 billion damage, recorded for a third of events. Natural hazards only; small events left out |
+| UNDRR and WMO, [Global status of multi-hazard early warning systems 2023](https://www.undrr.org/publication/global-status-multi-hazard-early-warning-systems-2023) | **no** (refused) | 4.05 against 0.71 deaths per 100,000 by warning coverage: **unverified**, from a search summary |
+| UN News, [2022 on the UNDRR and WMO report](https://news.un.org/en/story/2022/10/1129502) | yes | Deaths eight times higher with limited warning coverage |
+| Global Commission on Adaptation 2019, [Adapt Now](https://gca.org/wp-content/uploads/2019/09/GlobalCommission_Report_FINAL.pdf) | yes | 24 hours' warning of a storm or heat wave can cut damage by 30% |
+| WHO 2022, [excess deaths of COVID-19](https://www.who.int/news/item/05-05-2022-14.9-million-excess-deaths-were-associated-with-the-COVID-19-pandemic-in-2020-and-2021) | yes | 14.9 million in 2020 and 2021 (13.3 to 16.6) |
+| World Bank indicators `SP.POP.TOTL`, `NY.GDP.MKTP.CD`, world | yes | 7.2 billion people (7.9 in 2021) and US$72.1 trillion a year, means of 2003 to 2022 |
+| Gallup on the Lloyd's Register Foundation [World Risk Poll 2024](https://news.gallup.com/poll/645824/early-warnings-disasters-world-improving.aspx) | yes | 30% met a natural-hazard disaster in five years; 70% of them had at least one warning |
+
+| Figure | Default (range) | Source | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- | :-- |
+| `local_rate` a month | 0.0575 (0.02 to 0.1) | World Risk Poll 30% in five years: 6.9% a year, over `local_share` | Derived from the poll. The EM-DAT derivation missed it (below): **untested** | Low to medium |
+| `local_share` | 0.1 (0.05 to 0.2) | none; the simulation's `hazard_share` | Judged | Low |
+| `catastrophe_rate` a month | 0.01/12 (0.005 to 0.02 a year) | [Marani et al. 2021](https://doi.org/10.1073/pnas.2105482118): a COVID-scale pandemic returns in 129 years on average (read); section 3.9's 0.5 to 2% | Derived, rounded up for other catastrophes | Low to medium |
+| `catastrophe_share` | 0.5 | none; the stress world's 35 to 50% | Judged | Low |
+| `local_death`, a touched person, at the mean size | 1.3e-4 | EM-DAT 64,148 deaths a year over 7.2 billion (8.9e-6 a person) over 6.9% | Derived | Medium for the person-year figure, low per event |
+| `catastrophe_death` | 3.8e-3 | WHO 14.9 million over 7.9 billion (0.19%), over half touched | Derived from one pandemic | Low |
+| `injured_per_death` | 2.6 (0.7 to 4) | [Disaster injury review](https://pmc.ncbi.nlm.nih.gov/articles/PMC5972170) (read): 760,000 killed and 2 million injured in ten years; earthquakes 3 to 4, floods about 0.7 ([Doocy et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3644291), read) | Sourced | Medium; injury has no common definition |
+| loss of happiness, bottom | `h_bottom` 24 points, as for shortages (3.7.1) | the same source | a disaster takes no one below the worst a life is reported to be (8.272) | as 3.7.1 |
+| `injury_loss` | 0.9 (0.4 to 0.9) | [Oswald and Powdthavee](https://warwick.ac.uk/fac/soc/economics/staff/ajoswald/download/hedonic_adaptation.pdf) (read): serious disability lowers life satisfaction by 1.144 on a scale of standard deviation 1.27 (milder 0.464) | Derived: a disaster injury is taken as serious | Low |
+| `lasting_keep` | 0.6 (0.5 to 0.7) | [the same, published](https://econpapers.repec.org/RePEc:eee:pubeco:v:92:y:2008:i:5-6:p:1061-1077) (abstract read): adaptation of 30 to 50% | Sourced | Medium |
+| `lasting_share` of injuries | 0.2 | none | Judged | Low |
+| `keep` a month | halves in 4.5 months | BACKPROPAGATION 8.116 | As there | As there |
+| Size of an event and its spread | Pareto 2, median 1; log-normal CV 1; both capped at 20 medians | section 3.9, 8.193 | As there | As there |
+| `local_loss`, `catastrophe_loss`, median | 0.1, 0.5 | none | Judged | Low |
+| `local_supply`, `catastrophe_supply`, median; months | 0.2, 0.4; 3, 12 | none; section 11's community losses | Judged | Low |
+| `p_timely` | 0.7 (0 to 1) | World Risk Poll 70%; [Brotzge et al. 2013](https://training.weather.gov/wdtd/courses/rac/severe/qlcs-tornado/story_content/external_files/Brotzge_2013.pdf) (read): 75% of US tornadoes warned in advance | Sourced, today's institutions: a baseline to sweep | Medium |
+| `false_share` of warnings | 0.6 (0.3 to 0.8) | [NWS Birmingham](https://www.weather.gov/bmx/research_falsealarms) (read): 83% then 58% of tornado warnings false | Sourced, one office, a hard hazard | Low |
+| `p_act`, people with no guardian | 0.5 (0.3 to 0.8) | [Hurricane Sandy survey](https://pmc.ncbi.nlm.nih.gov/articles/PMC4745975/) (read): 49% evacuated, 31% in the highest zone | Sourced, one event | Low |
+| `cut_loss` | 0.2 (0.1 to 0.35) | [Kreibich et al. 2021](https://eprints.whiterose.ac.uk/178221/) (read): flood loss ratios down 4 of 21 and 2 of 11 points when people know what to do; Adapt Now 30% | Sourced | Medium for floods, none for others |
+| `cut_death`, `cut_injury` | 0.6 (0.4 to 0.85) | [Sutter and Simmons 2006](https://studio.m-anage.com/ams/Annual2006/techprogram/paper_104493.htm) (abstract read): tornado injuries down over 40% with a warning, whether heeded or not; deaths mixed. UN News: eight times (88%), a comparison of countries that differ in much else | Judged between the two: **untested** | Low |
+| `diligence` | 0.95 | the simulation's `diligence_default` | As there | Low |
+| `record_miss`, `act_cost`, `measure_σ` | 0.02; 0.05 person-months a person; 0.1 | none | Judged | Low |
+
+**Back-tests.**
+1. The share of people touched in a year, derived from EM-DAT (175.5 million over 7.2 billion: 2.4%), against the World Risk
+   Poll, which it did not use (6.9%): **missed by 2.8 times**. EM-DAT leaves out small events. The default then took the
+   poll's figure, so the rate is untested.
+2. Supply lost a year, from the judged shares and months: 0.6% of supply, against EM-DAT's recorded damage, not used, of
+   0.27% of world product. Within 2.2 times, with damage recorded for only a third of events and damage to assets not being
+   lost supply. A weak check of the order of size.
+3. Deaths a year in the model, 1.6 per 100,000, lie between 0.71 and 4.05; the two are unverified and the model's inputs
+   share their database, so this is not counted as a test.
+
+### 12.1 Disasters in the living world (UW15 stage 2a): supply counted once
+
+Section 11's society-wide losses come from FAO country crop production from 1961 to 2023 (Jehn et al. 2025), which holds every
+cause, droughts and floods among them. Its community losses are judged and name no cause. Neither can be split, so at sourced
+rates the living world keeps them and its disasters take no supply (`local_supply` and `catastrophe_supply` 0). What this
+leaves out, unmeasured here: damage to buildings and infrastructure, and labour lost to a pandemic. The stress arm's three
+scripted catastrophes are no part of the record and take 0.4 of the supply of those touched for 12 months (judged, as in the
+table above).
+
+## 13. The restraint panel in the living world (UW15 stage 2b, `P107`)
+
+| Parameter | Value in `:bf` | Range | Basis |
+|---|---|---|---|
+| `judges` (evidence-reading noise per expert) | 0.3 to 0.8, eight experts | | as `sim/battery/restraint_balance.jl`; no source, untested |
+| `false_accusation_rate` (an innocent accused, per proposal) | 0.01 | 0.01 to 0.1 | judged, by analogy with `p_false_trace`; untested. Heard only where the record shows the pattern: in the battery (seeds 1101:1164) 8 of 30 cases heard are false |
+| `restraint_term`, `restraint_term_cap` (governed) | 6, 60 months | | judged, untested |
+
+## 14. The body: hunger, ageing and forgetting (UW16 stage 1)
+
+The figures of `sim/src/body.jl` (probe `P108`). Levels are in SD of adults' understanding, weight as a share of a being's usual
+weight, time in months. "Read" means the document or its abstract was opened.
+
+**Held out before any fitting** (first commit of `wip/uw16a-body`, before any source was opened for this stage). The builder
+knows of both studies from training, so the hold-out keeps them out of the fit, not out of the builder's memory.
+- Famine: the Dutch Hunger Winter (western Netherlands, 1944 to 1945). Its mortality is not used to set any hunger figure.
+- Ageing cohort: the Seattle Longitudinal Study (Schaie). Its age changes are not used to set any ageing figure.
+
+**Conventions fixed before fitting.** A famine's intake is the midpoint of its reported official ration over 2,100 kcal (the
+Sphere planning figure; search summaries of the standard only, handbook refused). The Minnesota men are read against their own
+3,200 kcal.
+
+### 14.1 Hunger
+
+Official tables and datasets, listed first: UN WPP 2024 life tables (used, section 0.3: deaths with no hunger); EM-DAT (famine
+death totals, no intake or ages: not used); IPC famine classification thresholds (deaths a day by phase, no dose and response:
+not opened); Sphere standards (the 2,100 figure); WHO causes of death by nutritional deficiency (today's institutions, no depth
+of shortfall: not opened). No official table gives deaths against depth and length of shortfall, so the figures come from
+studies of single episodes.
+
+| Source | Read | What it says | Confidence |
+| :-- | :-- | :-- | :-- |
+| [Kalm and Semba 2005](https://doi.org/10.1093/jn/135.6.1347) on Keys's Minnesota experiment | abstract | 36 healthy young men, 24 weeks of semi-starvation; most lost over 25% of their weight | High for the weight loss |
+| [Minnesota experiment](https://en.wikipedia.org/wiki/Minnesota_Starvation_Experiment) (encyclopedia) | yes | about 1,570 against 3,200 kcal; ages 22 to 33; about 25% lost; standard tests showed no lasting loss of intellectual capacity | Medium. That nobody died is taken from no death being reported; **not confirmed by a document read** |
+| 1981 hunger strikes: [Irish Times timeline](https://www.irishtimes.com/culture/books/timeline-of-1981-hunger-strike-1.2555682), [Sands](https://www.history.com/this-day-in-history/May-5/ira-militant-bobby-sands-dies) | yes | ten men on water and salt died after 46 to 73 days (median 61.5); one went from 155 to 95 lb (39%) by day 66 | Medium: young men, newspaper accounts |
+| Leningrad 1941 to 1942: [rations](https://eajc.org/en/posts/%D1%82%D1%80%D0%B0%D0%B3%D0%B5%D0%B4%D0%B8%D1%8F-%D0%BB%D0%B5%D0%BD%D0%B8%D0%BD%D0%B3%D1%80%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B9-%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0%D0%B4%D1%8B-%D0%B2-%D1%86%D0%B8%D1%84%D1%80%D0%B0%D1%85), [deaths](https://www.history.com/topics/world-war-ii/siege-of-leningrad) | yes | 403 to 1,009 kcal a day, December to March; about 800,000 civilians of over 3 million died. Other estimates from 630,000 to 1.4 million | **Low**: one in four taken, over the first four months; cold and bombing are in it |
+| Ukraine 1933: [Rudnytskyi et al. 2015](https://www.dse.org.ua/arhcive/25/3.pdf), *Demography and Social Economy* 3(25) (Ukrainian) | yes | excess deaths per 1,000 by age, rural: 175 at 0 to 4, 64 at 20 to 24, 591 at 65 and over; urban: 122, about 10, 178 | Medium for one famine; a single country |
+| [Speakman 2013](https://doi.org/10.1017/s0021932012000818) | abstract | a model of energy use alone says the old should outlast the young in total starvation; famines show the opposite | Medium: why age is taken from a famine and not from energy use |
+| [Lower limit of body mass](https://ennonline.net/fex/15/limits) (after Henry 2001); [Collins 1995](https://doi.org/10.1038/nm0895-810) | yes; abstract | death in men near a body-mass index of 13, women near 11; with care, survival below 10 | A check, not used to fit: the onset here, 28% of weight lost (index about 16 from 22), is where severe thinness begins |
+| [Waber et al. 2014](https://doi.org/10.1179/1476830513y.0000000061), Barbados | yes | malnutrition in the first year: IQ 83 against 99 forty years on (adjusted difference 15 points, 1 SD), rehabilitation notwithstanding | Medium: 77 and 59 adults, confounding possible |
+| [Systematic review 2022](https://doi.org/10.1136/bmjgh-2022-009330) | abstract | childhood malnutrition harms later cognition (moderate evidence); no size for older ages | Medium |
+
+| Figure | Default | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- |
+| `sens` (spending falls with weight), `weight_keep` a month | 2.0, 0.5 | Derived: solved on the Minnesota loss and the strikers' 39% at day 66 (1.99 and 0.500) | Medium. Reproduces Minnesota at 25.1% |
+| `onset` of weight lost, `scale` of the hazard | 0.28, 75 | Derived: monthly hazard `scale (loss - onset)^2`, solved on the strikers (half dead by month 2) and Leningrad (one in four over four months, world ages) | **Low**: two episodes, two figures. Spreading people's hazard, the rule gives Leningrad 23% and the strikers 38% |
+| age multiples: under 5, 5 to 39, rising from 40 to 65 and over | 2.9, 1, 13.5 | Derived from the rural Ukraine rates as `-ln(1 - share)`; the shape between 40 and 65 is judged (log-linear) | Low to medium. The urban rates give far higher multiples |
+| `infant_harm` 1 SD of reach for `infant_onset` 0.2 lost before `infant_before` 1 year | as stated | Size sourced (Waber); the onset (about moderate malnutrition) judged | Low to medium |
+| `food_share` of basics | 0.30 | Derived from section 11.1: 8,230 of 27,333 billion (market rates) | As there; spending, not need |
+
+Invariant (the body) except as noted; the episodes are of war and forced famine, so disease, cold and care are in the figures.
+**Gap: shortfalls of housing and health kill nobody here.** They surely can (cold, untreated illness); no figure was sourced.
+Older children's lasting harm, and sex, are not modelled.
+
+**Back-test (held out): missed.** Dutch Hunger Winter: [rations mostly 500 to 900 kcal, about 20,000 deaths of 4.3
+million](https://en.wikipedia.org/wiki/Dutch_famine_of_1944%E2%80%931945) (encyclopedia; estimates 15,000 to 25,000). On those
+rations over six months the rule kills **53%** against 0.47%: 114 times. The input is at fault at least in part: an official
+ration is not what people ate, and Leningrad, on nearly the same ration, was far worse. The rule is also knife-edged: 40% of
+food need kills 16% in six months, 45% kills 1.6%, 50% 0.02%. So **its deaths are trusted only in order of magnitude near the
+onset, if that**, and the intake it is given matters more than any of its figures. Nothing was refitted.
+
+### 14.2 Ageing
+
+Datasets: HRS, ELSA, SHARE (panels, not opened: they need analysis of microdata); COSMIC, a pooling of 14 longitudinal cohorts
+(used). Cross-sections were not used (they mix in schooling of different generations).
+
+| Source | Read | What it says | Confidence |
+| :-- | :-- | :-- | :-- |
+| [Lipnicki et al. 2017](https://doi.org/10.1371/journal.pmed.1002261), COSMIC, 42,170 people aged 54 and over in 12 countries | yes, with tables S7 and S8 | at 75, a decade costs 0.233 SD of memory, 0.163 of language, 0.228 of executive function, 0.255 of speed, each growing with age (squared terms 0.040, 0.045, 0.070, 0.060) | Medium: heterogeneity very high; practice on repeated tests understates decline |
+| [Rönnlund et al. 2005](https://doi.org/10.1037/0882-7974.20.1.3), Betula | abstract | followed five years, no loss of episodic memory before 60; meaning memory still rises to 55 | Medium to high for the onset |
+| [Salthouse 2019](https://doi.org/10.1037/pag0000288) | abstract | retest practice distorts longitudinal curves up to about 65; vocabulary rises into the 60s | Medium |
+
+| Figure | Default | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- |
+| `rate` a decade at `ref` 75 years, `accel` | 0.208, 0.103 SD | Derived: the mean of COSMIC's memory, language and executive terms; `accel` is twice the mean squared term. Speed is left out as no part of what is understood: **judged** | Medium. Zero before 54.8, which agrees with Betula |
+
+Invariant in part: health and use shift it. Beyond 90 the curve is extrapolated.
+
+**Back-test (held out): missed.** Schaie, *Intellectual Development in Adulthood: The Seattle Longitudinal Study* (1996),
+[Table 5.1](https://gwern.net/doc/iq/1996-schaie-intellectualdevelopmentinadulthood.pdf) (read from the scanned page), seven-year
+longitudinal changes from 60, interpolated to 80, in T points over 10: educational aptitude 0.59 SD, intellectual ability 0.84,
+verbal meaning about 0.62. The curve gives 0.31: short by 0.28 to 0.53, against a bar of 0.2. Not refitted.
+
+**Back-test, kept out (8.273).** After 50 years those aged 25 to 34 stand 0.29 SD *below* those of 55 to 65 (32 worlds), where PIAAC's
+best systems show them 0.6 to 1 SD above (PIAAC12): a **miss**, of the same size as the learning rule's own before the body was added
+(0.28), so it is not forgetting that causes it. Without settling they lost 2 SD within four years of leaving school.
+
+**Line against double counting.** The life table already holds deaths of old age; ageing here takes understanding only. The
+learning rule's work rate was checked against the observed net change at 35 to 45 (section 3.7.1), where this curve is zero.
+
+### 14.3 Forgetting
+
+No official table. Read: [Custers 2010](https://doi.org/10.1007/s10459-008-9101-y) (review: without use two thirds to three
+quarters are kept after a year, slightly below half after two; abstract and paper); [Conway, Cohen and Stanhope
+1991](https://doi.org/10.1037/0096-3445.120.4.395) (373 former students: decline for about three years, then level; reports
+Bahrick's 1984 Spanish as falling for about six years, then level for decades); Hanushek et al. 2025 (section 3.7.1: skills fall
+later only for those who use them little).
+
+| Figure | Default | Sourced, derived or judged | Confidence |
+| :-- | :-- | :-- | :-- |
+| `held`, the share of new learning kept for good | 1/3 | Derived with the next from Custers's two figures (2/3 at one year, 1/2 at two); agrees in shape with Conway and Bahrick | Low to medium: recall of school matter, not all understanding. Untested |
+| `fade_keep` a month | 0.5^(1/12) | the same | Low to medium |
+| Settling: learning in use becomes held for good at the rate unused learning fades | no new figure | Derived (8.273): decline ends after 3 to 6 years, and how much stays grows with the level of original training ([Bahrick 1984](https://doi.org/10.1037/0096-3445.113.1.1), 733 people over 50 years; Conway 1991) | Medium on the direction, **untested** on the rate: no source read gives it |
+| `use`, the share of an adult's learning in use (a property of the world) | 0.5 in the probe | **Judged**; Hanushek et al. split at the median of use | **Low, and results hang on it** (below) |
+
+**Line against double counting.** Gains fitted on a school year (3.7.1) are already net of fading within it, so only what is
+*learned in the run* and then *not used* fades; what people start with is taken as already settled. A child in school uses all of
+it. The work rate's observed net change at 35 to 45 falls from +0.043 to +0.025 SD a year with forgetting at `use` 0.5, still
+inside the observed 0.006 to 0.065.
+
+**What it does alone** (120 people, ten years, 64 seeds, `P108`): with `use` 0.5 the median gains 0.14 SD instead of 0.35 and the
+floor 0.54 instead of 0.86. Ageing alone costs the median 0.02; forgetting at `use` 1 nothing, at 0 the median ends at 0.09.

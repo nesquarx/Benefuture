@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from lifeimage import li146_credential_attach as attach
 from lifeimage import li146_step1_parse as step1
 from tools import li146_bank_build as bb
 from tools import li146_graph_lint as gl
@@ -313,6 +314,8 @@ def _precheck_bank_item(
         "credential_as_content",
         "credential_missing",
         "credential_bad_score_source",
+        "bibliography_act",
+        "graduate_as_producer",
     ):
         if rep.get(key, 0) > 0:
             return {
@@ -469,6 +472,16 @@ def _precheck_map_item_local(item: dict[str, Any]) -> dict[str, Any] | None:
 LLMCallable = Callable[[str, str], dict[str, Any]]
 
 
+def _with_credentials(item: dict[str, Any]) -> dict[str, Any]:
+    """A copy of a grown row with each act's credential attached, as the extractor does, whatever wrote the row."""
+    item = json.loads(json.dumps(item))
+    for act in item.get("acts") or []:
+        if bb.is_graduate_as_producer(act):
+            act["agency"] = "beneficiary"
+        attach.attach_credential(act, item.get("entity_kind"))
+    return item
+
+
 def _format_bank_item_for_llm(item: dict[str, Any], labels_by_id: dict[str, str]) -> dict[str, Any]:
     """Strip pipeline provenance metadata and resolve domain IDs to human labels for Qwen-35B review."""
     used_ids: list[str] = []
@@ -534,6 +547,8 @@ def process_batch(
     t_start = time.time()
     t_hb = t_start
     for idx, item in enumerate(items, 1):
+        if kind == "bank":
+            item = _with_credentials(item)
         pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item, _load_graph(cfg.li146_dir))
         if pre is not None:
             result = pre

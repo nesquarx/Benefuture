@@ -53,11 +53,11 @@ function foresee(plan::ToyPlan, foresight::Real)
 end
 
 "A model's prediction of a plan: its bias and noise on the beings the plan touches; with `foresight < 1` centred on `foresee(plan, foresight)`, the same random draws."
-function predict(rng::AbstractRNG, m::MetricModel, plan::ToyPlan; foresight::Real = 1.0)
+function predict(rng::AbstractRNG, m::MetricModel, plan::ToyPlan; foresight::Real = 1.0, prop::Bool = false)
     mask = touched(plan)
     n = length(mask)
     base = foresee(plan, foresight)
-    ToyPlan(mask .* (base.du .+ m.bias .+ m.σ .* randn(rng, n)),
+    ToyPlan(prop ? mask .* base.du .* lognoise(rng, m.σ, n; bias = m.bias) : mask .* (base.du .+ m.bias .+ m.σ .* randn(rng, n)),
             mask .* (base.dh .+ m.bias .+ m.σ .* randn(rng, n)))
 end
 

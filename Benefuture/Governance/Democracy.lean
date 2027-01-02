@@ -362,14 +362,10 @@ theorem voter_weight_strictly_positive (vp : GroundedVoterProfile) (ctx : Decisi
   dsimp
   omega
 
-/-- 
-  THEOREM: Scientist Multi-Domain Voting Invariant (Anti-Halo & Stakeholder Grounding).
-  For a Scientist whose voter profile has verified reputation in Science, 
-  zero reputation in Music and Food, but real stakeholder impact in Food (biological sustenance) 
-  and Music (cultural listener):
-  1. Anti-Halo Isolation holds: Expertise in Music and Food is identically zero.
-  2. Stakeholder Protection holds: Voting weight on Food and Music is strictly elevated
-     above base weight by biological and cultural exposure, preventing technocratic disenfranchisement!
+/--
+  THEOREM: Scientist Multi-Domain Voting Invariant (Anti-Halo Isolation).
+  For a Scientist whose voter profile has verified reputation only in Science,
+  queried reputation in the distinct domains Music and Food is identically zero.
 -/
 theorem scientist_multi_domain_voting_invariants
     (gvp : GroundedVoterProfile) (sciDomain musicDomain foodDomain : Domain)

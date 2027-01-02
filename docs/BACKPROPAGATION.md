@@ -5456,6 +5456,23 @@ No rule or default changed. `learned = :average` (8.209) against plan-only predi
 
 **Candidate homes.** Goals (L74), Education (L131), Freedom (L136), Law; `docs/DESIGN_PRINCIPLES.md` (measure against permit), `docs/CALIBRATION.md` 0.2, 0.5, 3.1, 3.7, 3.9, `sim/README.md` (toy assumptions B5, B7, A6).
 
+### 8.231 births, ages and the dead at the world's rates (UW12, 2026-12-25) [P] build of 8.229, 8.230 and 8.232
+- **Built.** Births at the world's 16.3 per 1,000 a year; founders' ages from the world's 2023 age structure; deaths at every age by the 2023 life table; parents aged 18 to 49. The dead are left out of plans, screens, value and credit. The only check on a birth is whether everyone's care fits the month's flow with a reserve of 2.1 months behind it (`birth_admit_ref`). (Corrected by 8.246: the causer's own G also refused 28 of 675.) The rehearsal run is 6 months long. Every fall of the peak of understanding is recorded with its cause (probe `P95`).
+- **Measured** (`:bf` unified, paired, mean ± one standard error; 32 seeds of 10 years, 24 of 100; predictions fixed in COORDINATION first):
+
+| Prediction | Result | |
+|---|---|---|
+| 18 to 23 births and 7 to 12 deaths in 10 years | 20.2 ± 0.8 and 10.6 ± 0.6; single seeds vary far more (14 and 20 of 32 inside) | held on the means |
+| 125 to 140 people alive after 10 years, from 120 | 129.6 ± 1.0 | held |
+| more people than at the start after 100 years, in at least 80% of seeds | 23 of 24 [0.79, 0.99]; 175.7 ± 6.4 alive | held |
+| births slow the founders' growth of understanding by 5 to 12%, and no level falls | 5.4 ± 0.9%, inside the 3 to 9% fixed for the child's new draw (8.239); no level ends below its start | held |
+| leaving the dead out moves no level by 3 or more | shown for the floors and the median of understanding; the median of happiness (1.3 [-0.5, 3.1]) and the peak (-0.1 [-3.9, 3.7]) are too noisy to tell | not settled |
+| a run is at least 40% faster | 34.7 ± 10.1% | missed |
+
+- The reserve refused no birth in either horizon, with it or without it: resources are not what limits births here. What it is worth is UW14's question.
+- The peak falls when its holder dies more often with births than without (+0.125 ± 0.059 a run). By 8.235 such a fall is real; the falls caused by work are not, and UW13 stage 2 removes them.
+- The levels rest on today's toy learning, so only the comparisons are read.
+
 ### 8.232 the higher, the harder: what work can teach, universal teaching, room for births (author, 2026-12-24) [R]
 - Work and understanding: "regular work may be useful to bump understanding at floor to median levels but the higher it goes the harder it gets to bump median to peak understanding - regular work pushing peak understanding is unrealistic and extremely rare in real world - find similar issues".
 - Teaching: "yes teaching and learning are universal - we should take figures from the best polities in the real world."
@@ -5521,11 +5538,11 @@ No rule or default changed. `learned = :average` (8.209) against plan-only predi
 | S8 | Who is served is a random draw; need plays no part | (code) | L144, L74; UW14 (basics first) |
 | S9 | Teaching, research, prevention and repair use no resources, and a repair gives back half the loss within the month | (code) | L83, 8.133; UW14 and UW15 |
 | S10 | The commons' reserve is empty for the whole run and the stock is spent down to under a month of renewal | 8.234, six runs of six | 8.233, 8.234; UW14 |
-| S11 | Debt stops nobody: an agent acts as long as any one of its currencies is positive | 17 to 21% of agent-months are spent in net debt; three of twelve agents in debt 80% of the time (seed 401) | 8.133 (a claim must be backed); UW16 |
+| S11 | **Withdrawn, 8.259: this is what separate currencies require.** Debt stops nobody: an agent acts as long as any one of its currencies is positive | 17 to 21% of agent-months are spent in net debt; three of twelve agents in debt 80% of the time (seed 401) | 8.133 (a claim must be backed); UW16 |
 | S12 | People hold no money, so what they want moves no price | (code) | L82, L93; UW16 (people who act) |
 | S13 | No agent enters; two leave at months 48 and 84 | (code) | 8.72 (entry), 8.133; UW16 |
 | S14 | Nobody dies of anything but age: a catastrophe that takes 20 of happiness from half of society kills no one | (code) | 8.63; UW15 |
-| S15 | Two of the four domains have hazards and no work | (code): the 12 agents work in domains 1 and 2 only; all four have guardians | UW15 |
+| S15 | Two of the four domains have hazards and no work | (code): the 12 agents work in domains 1 and 3 only; all four have guardians | UW15; done in UW16 step 3.1 (8.261) |
 | S16 | The value weights drift by votes on random steps of 0.02 that carry no prediction to judge them by, and colluders always vote yes | Seed 402: no weight moved in ten years. Seed 403: all six weights open to votes moved, the largest by 7% of itself | 8.134 (predict, measure, adapt); UW16 |
 | S17 | Twelve agents vote on the economy's thresholds; the 120 people do not | (code) | L113, 8.46; UW16 |
 | S18 | Breakthroughs are three jumps in one agent's skill at fixed months | (code) | 8.232 (research moves the peak); UW13, then out of the default calendar |
@@ -5577,7 +5594,7 @@ Known and already ruled or measured, so not counted as new: models see each plan
 - "Set realistic params for child resource draw, also are we now starting with a mixed age population?"
 - **Before.** A child drew one unit a month at every age, twice what an average person has (0.5), so the children took 57% of the month's flow of resources, and births looked far costlier than they are.
 - **Now** [P]. A child draws its age's share of an adult's normal month: 0.4 up to age 4, rising evenly to 1 at 20. This is the scale of the National Transfer Accounts, used alike for 23 countries ([Lee, Lee and Mason 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC4551437/); [Lee and Mason 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3143474/)). An adult's normal month is 0.568 units, so that everyone together uses the 0.5 a head there is; children take about a fifth of it.
-- **Back-test** on figures the scale was not made from: families in the United States spend 26, 39 and 49% of a couple's budget on one, two and three children ([USDA 2015](https://fns-prod.azureedge.us/sites/default/files/crc2015_March2017.pdf), table 9); the scale gives 23, 38 and 48%.
+- **Back-test** on figures the scale was not made from: families in the United States spend 26, 39 and 49% of a couple's budget on one, two and three children ([USDA 2015](https://fns-prod.azureedge.us/sites/default/files/crc2015_March2017.pdf), table 9); the scale gives 23, 37 and 47%.
 - **Measured** (`:bf` unified, 120 steps, seeds 501 to 532, paired, ± one standard error; predictions fixed in COORDINATION first):
   - Births cost the founders' growth of understanding 5.4 ± 0.9%, against 23.4 ± 1.3% with the old draw. Predicted 3 to 9%: held.
   - 56 ± 2% more actions are carried out than with the old draw. Predicted 15 to 45%: **missed**, the old draw had been starving the economy more than thought.
@@ -5585,7 +5602,7 @@ Known and already ruled or measured, so not counted as new: models see each plan
 - **Consequence.** Results of the living population measured with the old draw (UW3 to UW12's first battery) understate the economy and overstate the cost of births; the size of the gains also rests on today's toy learning, which UW13 replaces.
 - **The start is of mixed ages**, drawn from the world's 2023 age structure: of 120 founders about 36 are under 18 and 12 are 65 or over; people die at every age by the 2023 life table.
 - **Left out so far.** Lessons, health care and carers' time are not in the child's share; adults have no basic draw of their own until UW14.
-- Built on `wip/uw12-population` (b8c68569); merges with UW12.
+- Built with UW12 (8.231).
 
 ### 8.240 document sweep: two claims withdrawn, stale lines corrected (2026-12-25)
 The author asked for a fresh-eyes check of the whole framework (2026-12-24) and ended it part way (2026-12-25: "No need to continue the parallel sanity check"). What it had already found was checked against the code or the rulings; what holds is corrected here, and nothing further was searched for.
@@ -5598,3 +5615,868 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
 - Every kind of learning is one rule: a share of the gap to the lower of the learner's reach and what the source can teach, never below zero, and the source loses nothing (`learning_gain_ref`; theorems in `Education.lean`; probe `P98`). All five predictions held (COORDINATION, UW13).
 - Red on today's living world: the peak of understanding rises 29 of its starting standard deviations in ten years and falls in 105 to 115 of 120 months.
 - Missing: ageing and forgetting, better schooling of later generations. One large month can still lift happiness past its ceiling. Both to settle in stage 2.
+- **Wiring it into the living world, tried in a study** (seeds 401 to 412, 10 years, births off, one gate): nobody's understanding falls in any month; adults' floor +0.82 ± 0.06, median +0.36 ± 0.02 and peak +0.13 ± 0.04 of their starting standard deviations, against +52, +61 and +82 in today's world; happiness stays level. Predictions for the build are fixed in COORDINATION.
+- **Seen on the way.** An agent can end a million in debt where a usual balance is about 300: the one catastrophe in three that gets past its guardian is billed whole to that guardian, at the steep value of deep harm. No new ruling is needed: a crime's liability stays uncapped (8.193), but it is liability for what the crime caused. In UW15 a warning softens a disaster and never cancels it (8.230), so an omission causes only the part of the harm that acting would have averted (the counterfactual factor of 8.152), and that part is owed in full.
+
+### 8.242 everyone's basics first, and reserves sized by resource accounting, on their own (UW14 stage 1, 2026-12-25) [P] build of 8.233 and 8.234
+- **Built** as a module on its own (`Supply.lean` in both libraries, `sim/src/supply.jl`, probe `P99`). Each month basics are met before ordinary use; a shortage is shared equally and hurts by its depth, with nobody to blame. Resource accounting sizes a store and spare extraction capacity at two scales with one rule, from measured losses alone.
+- **Red on the rule in use:** against a loss of two fifths of supply once in ten years it holds 0.02 months and leaves 99% of the unmet basics; the new rule leaves 7%.
+- **Predictions** (fixed in COORDINATION first; 32 seeds of 100 years, then 32 fresh ones, because the world was changed once after a first look at some of the first set):
+
+| Prediction | First seeds | Fresh seeds 1001 to 1032 | |
+|---|---|---|---|
+| harm from unmet basics at least 75% lower than with the rule in use | 96% [94, 98] | 97% [96, 98] | held |
+| at least 95% of the gain of the best fixed reserves | 99.2% [99.0, 99.4] | 99.0% [98.7, 99.3] | held |
+| two scales hold less than each stocking its whole need | 32 of 32; 0.49 against 4.94 months | 32 of 32; 0.47 against 4.45 | held |
+| at least 90% of the best attainable gain in all 45 cases with cheap idle capacity | 44 of 45, the lowest 89.1% | (no seeds: exact) | **missed** |
+
+- Where idle capacity costs what capital costs today (20 to 35%) the rule reaches 90% in 18 of the 27 cases with anything to gain and as little as 47%: it does not count that spare capacity refills a store sooner (named in 8.234).
+- The figures of 8.234 used a harm curve 4 to 12 times steeper than the reference's own value of lost happiness; its sizes should not be quoted.
+- **To settle in stage 2**, by existing rulings: the value of a unit in ordinary use (0.36, judged, no recorded derivation) is read from the living world instead; a place that under-reports its supply or idles its capacity is caught as any false claim is, by audit and record (8.82), with a probe before it is wired in.
+
+### 8.243 one gate: the four refusals that were not Benefuture's are out of the unified world (UW12b, 2026-12-25) [P] build of 8.238
+- **Built.** In the unified world nothing refuses an action but its proposer's own judgement, its price, what physically exists, and a verdict where a panel exists. The Administration's veto, restraint by lot, spending cut by lot and the harm bound on a random quarter of actions are off; their settings stay for the tests of the old rules and for the status quo. Every refusal is counted by its cause (`econ_trace.refusals`, probe `P100`). Freedom's gate comes with UW13 stage 2.
+- **Measured** against UW12's build (`:bf` unified, 10 years, 32 fresh seeds 601 to 632, paired, ± one standard error; predictions fixed in COORDINATION first): all six held.
+
+| Prediction | Result |
+|---|---|
+| none of the four stops a proposal in any seed | 0, against 145 a run before |
+| 2.5 to 7% more actions carried out | +6.6 ± 0.9% (519 against 487 priced actions; +5.1% with the status quo's funder counted) |
+| no level lower by 3 or more | every level higher: medians of understanding +2.3 ± 0.8 and happiness +2.8 ± 0.8, peak of understanding +5.8 ± 2.0 |
+| floor of understanding +0.5 to +4.5 | +1.8 ± 0.9, inside the range but not clear of zero (z = 2 interval -0.01 to 3.56) |
+| share of harmful actions equal within 0.5 points | 2.4% against 2.3% |
+| 30 to 70 more funded actions a run that find no resources | +55 ± 5 |
+
+- So the four rules bought no safety: they stopped good work and harmful work alike.
+- Known costs: funded actions that find no resources rise from 10 to 65 a run, until UW14 stage 2 prices scarcity ahead of them; the peak of understanding falls 1.2 ± 0.5 times more a run, because more work is done and today's work can still take understanding away (UW13 stage 2).
+- A fault found, not yet fixed: the status quo's funder path can draw the resource stock below zero, and the run then stops with an error (seen at a capacity of 100, far below the world's). It goes to UW14 stage 2, red test first.
+- One screen remains to be looked at with the payer's own judgement in UW16: in the first months, while models are immature, the status quo's funder turns down about 6 proposals a run (8.136).
+
+### 8.244 false reports of supply are caught by audit; dear spare capacity stays a gap (UW14 stage 1b, 2026-12-25) [P] build of 8.76, 8.82 and 8.242
+- **Built with rules that exist.** A place's report of supply is a claim. The audit that looks for hidden stores also measures supply; a shortfall beyond the noise is replaced by the measurement in society's record, and the help wrongly drawn is charged back with the audit (`caught_charge_ref`). Three small readings were added, no new rule of charge.
+- **Prediction 1 held** (false reporting does not pay on average, honest places wrongly charged in under 1% of audits; 32 paired seeds of 30 years, one place in ten false, value a month):
+
+| | Not audited | Audited |
+|---|---|---|
+| leaves out 30% of its supply | +0.0041 [0.0029, 0.0053] | -0.220 [-0.225, -0.216] |
+| idles its capacity | +0.0072 [-0.0002, 0.0145], not clear | -0.070 [-0.077, -0.062] |
+
+  Honest places: 24 of 19,029 audits (0.13%). The false reporter was made stronger twice after the first red test, since its early versions hurt themselves; the figures are for the last and strongest version.
+- **Prediction 2 missed, so the sizing rule is unchanged** (dear cases better without any cheap case falling). Counting the refill raised the lowest dear case from 47% to 63% and the median from 93% to 99%, but 18 of 27 still reached 90% as before, five fell, the worst by 20 points, and three of the 45 cheap cases fell by up to 0.2 points.
+- **Still open to gaming:** a lie told rarely (charging back what was drawn does not deter what is seldom found); one small finding closes larger earlier lies; a shortfall under about 4% is inside the noise; a place never above its basics never pays its debt; an auditor in league. In the whole world the first and last meet reputation and the audits of judges, which this module lacks: they go to the attack suite (UW17) after wiring.
+
+### 8.245 disasters as they are, on their own (UW15 stage 1, 2026-12-25) [P] build of 8.152, 8.193, 8.230 (C4, C5, E1) and 8.237 (S9, S14)
+- **Built** as a module on its own (`sim/src/disasters.jl`, probe `P102`), no new rule. Events are drawn first, at sourced rates; they can kill, injure and take supply, never understanding. A warning acted on softens them, never cancels or moves them, and costs effort, as false warnings do. Repair takes months and draws supply.
+- **Red on today's engine:** with every warning received a catastrophe leaves 9 to 11 of happiness lost, against 1,756 to 3,362 with none, and nobody can die of one.
+- **Predictions** (fixed in COORDINATION first; 4,096 seeds of ten years):
+
+| Prediction | Result | |
+|---|---|---|
+| at least 80% of decades pass without a catastrophe | 91% [90, 92]; 57 of the first 64 | held |
+| a warning acted on cuts deaths and injuries by at least half, supply lost by 10 to 35%, and moves no event | 55% [50, 61], fresh seeds 61% [55, 66]; 20%; none moved | held, but the cuts are the module's own inputs read back; 64 seeds do not decide it (46% [17, 75]) |
+| a warned guardian who does nothing is billed 15 to 60% of the harm, one without warning or duty nothing | median 28%; 99.85% of 19,733 events inside, the highest 63%; nothing | held |
+| happiness lost at sourced rates under a tenth of the stress world's | 0.46% [0.44, 0.48] | held, by far |
+
+- The last line says how far today's default world is from the sourced one: about two hundred times the loss.
+- **Three questions the build raised, settled by existing rulings.** (1) A guardian never warned owes nothing without any exception: without a warning on record nothing could have been averted, so the counterfactual factor of 8.152 is 0. One that arranges not to be reachable should have known (L116) and is billed; the contract has to say so, in stage 2. (2) Averted harm earns nothing (8.24 item 4: it would pay for near misses); the reason to act is the duty's measured outputs, the bill and the record, which only bite once debts and reputation do (UW16). (3) A very large loss of happiness can outweigh one death at the scale set in 8.47; a death is also charged the happiness its victim lost, so that nobody's death counts for less than their survival.
+- **Weak figures:** how far a warning cuts deaths and injuries (0.6, judged between 0.4 and 0.85) and the yearly rate of local hazards (one derivation missed the other source by 2.8 times) are untested.
+
+### 8.246 realistic learning in the whole world, and nothing but resources bars a birth (UW13 stage 2, 2026-12-26) [P] build of 8.229, 8.232, 8.235, 8.237 and 8.238
+- **Built.** The people of the composed world learn by the one rule of 8.241. No action, hazard or repair lowers anyone's understanding; noise on it is in proportion; it is valued at what it lasts, in value and in the resource draw. Happiness fades and is bounded: no gain passes the ceiling (the first gap 8.241 left). Freedom's gate is the first stage of each proposer's own G. Probe `P101`. Red before: adults gained 94 and 97 standard deviations in ten years, and somebody lost understanding in 120 months of 120.
+- **Predictions** (fixed in COORDINATION first; 32 fresh seeds 701 to 732, ten years, births on and off; 95% intervals, adults' standard deviations at the start; `sim/battery/results/uw13_learning_world.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| nobody living loses understanding in any month; the peak falls only when its holder dies | 0 of 64 runs; all falls at a death | held |
+| floor +0.5 to +1.1, median +0.25 to +0.5, peak 0 to +0.3 | +0.83 [0.75, 0.91], +0.36 [0.33, 0.39], +0.09 [0.05, 0.13] | held on the means; 26, 28 and 31 of 32 seeds inside |
+| happiness ends within 1.5 points of its start | floor +0.1 [-0.5, 0.8], median 0.0 [-0.5, 0.5] | held on the means; 16 of 32 seeds keep both |
+| births move the floor and median by under 0.1 | -0.04 [-0.05, -0.02], -0.02 [-0.03, -0.01] | held |
+| freedom's gate refuses under 2% | 0 | held, but nothing in this world can trip it yet |
+| governance right at least 90% of the time | 96% [95, 98] | held |
+| without a catastrophe no agent owes more than 20 times the median balance | 3 of 28 seeds do, two of them because the median balance is below zero | **missed** |
+
+- **A veto on births found in review and removed.** 8.231 said that care fitting the flow is the only check on a birth. It was not: the causer's own G also refused a birth whose newborn stood below the floor, 28 of 675 in UW12 and 14 of 78 (seeds 701 to 704) once learning was realistic. By 8.229 only resources may bar one. Births are back at 20.3 [18.6, 22.1] a decade. A poor carer's record now prices the care and bars nothing; `P90` still asserted the bar and was corrected.
+- **Open, measured next (UW14 stage 2):** 578 [553, 602] of 1,079 proposals a run cannot pay their price, against about 230 without realistic learning (4 seeds), and half the agents can end near or below zero. Fewer actions are done (362 against about 540). Also 81 [66, 96] funded claims a run find no resources.
+- **Why proposals cannot pay, measured** (UW14 stage 2, step A; seeds 801 to 808, one thing changed at a time): with realistic learning 600 [565, 635] a run cannot pay and 356 [337, 375] are carried out; without it 336 [273, 399] and 479 [431, 526].
+  - Proposals ask for about 17,400 units a run and the world renews 8,100. With twice the flow 283 cannot pay and 286 [245, 326] more are carried out. With ten times the opening money 83 cannot pay, but only 25 [9, 41] more are carried out and 479 find no resources. So the limit is the flow, and the price shows it, as L83 means it to.
+  - Learning adds to it because an action now gives little understanding, a shared good that draws once, and so draws almost by the head (15.3 units against 11.4).
+  - Settled by existing rulings: the flow stays, and grows only with the extraction rate (8.222); no co-funding is built for a gain of under a tenth. Traced and fixed in 8.248: predictions carried almost no credence on 57 to 75% of quotes, so what they promised took nothing off the price.
+- Still missing: ageing, forgetting and better schooling of later generations (UW16).
+
+### 8.247 everyone's basics and reserves in the living world (UW14 stages 2 and 2b, 2026-12-26) [P] build of 8.222, 8.229, 8.232, 8.234 and 8.242
+- **Built.** In the composed world people now need food, housing and health, and these come before any other use. All supply is extracted: it follows the extraction rate, and people set only what is needed. Resource accounting sizes a store and spare capacity from recorded losses. A claim is priced on what is left when it is made, and nothing is taken that is not there. Probe `P103`.
+- **Two faults found in review before merging.** As first built, each newborn brought its own supply, so no birth could strain resources (against 8.222). Then the birth check counted what is in store as if it were produced every month, so a place that no longer made enough would admit births until its store ran out (against 8.229, 8.232). Both were shown red, fixed, and all 32 seeds rerun.
+- **Predictions** (fixed in COORDINATION first; seeds 801 to 832, ten years, births on, paired with the world without this; 95% intervals; `sim/battery/results/uw14_wiring.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| no one lacks basics while anyone has ordinary use; stock never below zero | 0 months in 32 seeds | held |
+| funded claims that find no resources at 10 a run or fewer on average | 3.5 [-0.4, 7.4], against 66.7 [53.5, 79.9] without | held; one seed has 58 and one 23 |
+| supply per person ends 0 to 10% below its start | 4.8% [3.1, 6.4] **above** | **missed**: extraction grows faster than the people do |
+| under 5% of proposed births barred by resources; barred in a small world whose flow is cut to a third | 10 of 671, 1.5%; barred | held |
+| understanding, floor and median, within 0.1 SD of the world without; nobody loses any | +0.016 [0.003, 0.029], +0.009 [0.003, 0.016]; nobody | held |
+| happiness, floor and median, within 1.5 points | +0.2 [-0.3, 0.7], +0.4 [0.0, 0.8] | held |
+
+- **What the reserve buys, against the reserve rule in use before** (same seeds): ordinary use lost to shortages falls by three quarters (3.6 against 14.5), happiness's floor ends 1.6 [0.5, 2.7] higher, 27 [16, 39] more actions are carried out, and fewer births are barred (0.3 against 1.8 a run).
+- **Not judged: that harm from unmet basics falls by three quarters.** Basics went unmet in 1 seed with the reserve and 2 with the old rule, too few to say. Disasters will not settle it here either: basics are 0.28 of all supply, and a catastrophe of the stress world takes about 0.2 of it. The claim rests on the module on its own (8.242) and is not made for this world.
+- **Limits.** The store that actions draw on is still a fixed size. Idle spare capacity costs nobody anything. The share of basics is a share of spending, not of need.
+- **Numerics.** The first run differed in the last bit between processors: a matrix product in the overlapping clusters used the platform's maths library. It is a fixed-order sum now, and eight builds on two systems agree bit for bit.
+
+### 8.248 an honest miss is not a deception (UW14 stage 3, 2026-12-26) [P] the 8.91 addendum applied to judged predictions (8.134)
+- **Found.** Every proposal that missed a fixed band was counted for good as a deception and as a harmful outcome. So 59% of quotes carried the lowest credence, and what a proposal promised took nothing off its price. The 8.91 addendum forbids it: escalation "must not reject the unlucky or the honestly mistaken", never on raw error.
+- **Fixed by removal.** A miss adds neither count. The error stays in the record of predicted against measured that credence already reads, and the miss still takes a fifth off the proposer's weight until it does well again. No new escalation was needed: `P30`'s over-promiser stays held back at z = 3. Probe `P104`.
+- **Predictions** (fixed in COORDINATION first; seeds 801 to 832, ten years, births on, paired with the old rule; 95% intervals; `sim/battery/results/uw14_honest.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| quotes at the lowest credence from about 65% to under 10% | 59% to 3.9% [3.2, 4.5] | held |
+| 100 to 250 fewer proposals a run cannot pay | 65 [52, 78] fewer, 544 left | **missed** |
+| actions change by 0 to +50 | +49 [39, 59] | held |
+| the over-promiser is still held back | fewer chosen, less paid upfront, z = 3 | held |
+| honest proposers escalated in under 5% of agent-years | 13.6% [11.6, 15.6] as first read, which counted the planted slanderer as honest; 6.1% [4.1, 8.2] without it | **missed**; corrected below |
+| nobody living loses understanding; its floor does not fall | nobody; +0.035 [0.018, 0.051] SD | held; happiness's floor and median end about 1 point higher |
+
+- **Costs.** A steady over-promiser is paid more upfront on the work it still wins than under the old rule (179 against 3, and 656 with nothing judged; `P30`'s world, 16 seeds). A liar that spaces its lies wider than its record's window is reached only by audits. With more actions, funded claims that find no resources rise from 3.5 to 17.8 [12.7, 22.9] a run, above the 10 of 8.247: more is asked of the same flow.
+- **Why honest proposers are still escalated, traced, and a first reading withdrawn.** The battery called every agent that tells no lies about its proposals honest. That took in agent 10, which the world plants to report others at random, whatever the record. The first trace blamed good-faith reports that prove unfounded and planned a fix; that was wrong (corrected 2026-12-26, seeds 801 to 832):
+  - *The slanderer* is escalated in 73.8% [67.9, 79.8] of its agent-years. It holds 1,039 of the 1,040 quotes that crimes escalate, and all 1,263 penalties for reports. That is 8.82 at work, not an error.
+  - *Honest proposers* are escalated in 6.1% [4.1, 8.2], all for repeated measured harm (8.157 i), which relaxes once good outcomes outnumber it. None for a report: in the four seeds looked at (901 to 904) their 105 reports were all founded.
+  - *Left open:* the slanderer's crimes never fade. That costs nothing while it never changes, and matters once people improve; it goes to UW16 with rehabilitation. Whether a good-faith report that proves unfounded is spared is untested, since none occurs here (UW17's attack suite).
+- **What it settles in 8.246.** Low credence explained about a tenth of the proposals that cannot pay. The rest is the flow.
+
+### 8.249 disasters in the living world (UW15 stage 2a, 2026-12-26) [P] build of 8.152, 8.193, 8.230 (C4, C5, E1) and 8.245
+- **Before.** A correct warning cancelled a disaster whole (45 of 54), nobody could die of one, and a guardian could owe 1.07 million against a usual balance of 209. A century's shocks came in ten years.
+- **Built.** Disasters come at sourced rates, on dates and at sizes nothing anyone does can move. A warning acted on softens one. People are injured and die, by the same death as any other. A guardian warned who did nothing owes, uncapped, the share acting would have averted; so does one that arranged not to be reached (L116). The decade of three catastrophes is now a test. At sourced rates disasters take no supply of their own: the sourced losses of supply already hold it (`docs/CALIBRATION.md` 12.1). Probe `P105`.
+- **Predictions** (fixed in COORDINATION first; seeds 901 to 932, ten years, births on, paired; 95% intervals; `sim/battery/results/uw15_wiring.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| nobody living loses understanding; no act moves an event | none in 128 runs; dates the same whatever was done | held |
+| under 0.2 disaster deaths a decade; 80% of decades without a catastrophe | 0 deaths; 30 of 32 | held |
+| happiness within 1.5 points of the world before, understanding within 0.1 SD | floor +0.4 [-0.1, 0.8], median +0.2 [-0.2, 0.5]; understanding within 0.01 SD | held |
+| at most 1 run in 32 ends with a guardian owing over 20 times the usual balance for a disaster | 0 of 32 | held |
+| three catastrophes: resource accounting's reserves lose at most half the ordinary use the earlier rule loses | 3.4 months a decade against 19.2 | held, with the control below |
+| three catastrophes: basics unmet in under 10% of runs | 3 of 32, 9.4% [3.2, 24.6] | point estimate held; too few to say. The same number of runs had it without catastrophes |
+
+- **The control.** The two rules differ even without catastrophes (8.247), so the fifth could pass without testing them. The same catastrophes with their loss of supply switched off (seeds 901 to 916, `sim/battery/results/uw15_control.csv`): that loss costs 4.6 [3.9, 5.3] months of ordinary use a decade under the earlier rule and none [-0.07, 0.06] under resource accounting.
+- **How.** By spare extraction capacity of 1.09 times output, against 0.42 in the module of ten places that help each other. It is not held twice: a place no one can help did worse with each of seven smaller fixed reserves, idle capacity charged (32 seeds of a century; the closest, 0.6 of output with a larger store, not clearly so). But the living world charges nobody for idle capacity, about 3% of output a month. Charged since 8.250.
+- **Odd, kept.** In 2 of 32 runs with three catastrophes a guardian owes 30 to 81 million against a usual balance of about 110. The bill is uncapped as ruled and harm is valued steeply; a debt nobody can pay deters nobody. Debts bind, with rehabilitation, in UW16.
+
+### 8.250 spare capacity is paid for in the living world (UW15 stage 2c, 2026-12-26) [P] build of 8.234
+- **Before.** The living world held spare extraction capacity of about its whole output and charged nobody (8.249).
+- **Built.** All of it, run or not, costs 3% of the output it stands for a month: paid from ordinary output nobody used, then from ordinary use, never from basics (`P106`).
+- **A first build was not merged.** It exempted capacity being run, as the lead had specified. Stores lose 1.8% a month to upkeep, so they are always a little short and spare capacity runs almost every month to top them up; the exemption hid about 40% of the bill in the run measured whole, and the unused output of that running paid most of the rest. It passed its predictions (seeds 1001 to 1032, `uw15_idle.csv`); only the bill's size against what was held showed it.
+- **Predictions** (revised before code; seeds 1033 to 1064, ten years, births on, paired; 95% intervals; `sim/battery/results/uw15_idle_held.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| ordinary use lost rises by 2 to 4.5 months a decade | 3.7 [3.2, 4.1] | held |
+| and stays at least 4 below the earlier rule's | 5.6 [3.9, 7.4] below | held on the mean; the interval reaches just under 4 |
+| harm from unmet basics no higher than under the earlier rule | 1.5 against 4.1; -2.6 [-5.5, 0.4] | held on the mean, not a clear difference |
+| happiness within 1.5 points of the unbilled world, understanding within 0.1 SD | floor -1.5 [-3.7, 0.7]; median -1.8 [-4.1, 0.4]; understanding's floor -0.02 SD | median **missed**, floor at the edge; understanding held |
+| births within 3 of the unbilled world | -0.03 [-0.14, 0.08] | held |
+
+- **The miss, traced.** It is two seeds, 1034 and 1049; without them the median differs by -0.4. In both, long losses of supply had already emptied or nearly emptied the reserves, and the bill took nothing from basics: basics from supply match in the two arms. The actions' stock, which covers basics last, ran out one month sooner in one and at least three in the other. Two seeds cannot say whether paying for capacity tends to leave that stock lower or it is chance.
+- **Found on the way, open: hunger kills nobody.** In seed 1049 people get about 40% of their basics for ten months; happiness falls by some 200 points and no one dies of it. What hunger does to a body is a human figure that holds in any society, so it is to be sourced and built with ageing (UW16).
+
+### 8.251 harm averted, paid by whoever would have answered for it (author, 2026-12-26) [R] conditions 2 to 6 ratified 2026-12-27 ("Conditions are good."), condition 1 withdrawn (8.255); not built; amends 8.24 item 4
+- **The author's words:** "investigate if harm averted can be rewarded by clawing back from the responsible if it hadn't been averted, in that ways gaming will only self pay."
+- **Finding: it works, and better than self-payment alone.** The payment moves currency from the responsible to the averter and mints nothing. A driver who brakes is both, so nets nothing, less the cost: 8.22.2 and 8.24 item 4 come out as special cases. Two who conspire also net nothing, less costs, however wrong the estimate of the harm averted is (arithmetic: the transfer cancels; also 100,000 random cases). So staging needs no detection for currency's sake.
+- **It half exists.** Adversarial adaptation already pays whoever reports a flaw "via clawbacks down the causal liability chain of the flaw" (L160's article). This extends it from flaws to hazards. A guardian warned who did nothing is the responsible (8.152), so a stranger who does its duty is paid by it; a guardian who does its own duty earns nothing extra.
+- **Conditions, without each of which it can be gamed:**
+  1. **Withdrawn, see 8.255 (author, 2026-12-27).** *Pay only what is collected.* If the commons tops up what the responsible cannot pay, a throwaway identity stages the hazard, goes bust, and its partner collects. The Adversarial adaptation article has this hole today: the Administration pays when clawbacks are insufficient.
+  2. *Averted costs the responsible less than harm would have,* or it prefers the harm. The payment is a share, below 1, of the liability expected (its chance times its harm).
+  3. *The risk is counted as when the averter first had it on record,* not as when it acted. Otherwise watching a hazard grow pays (toy: 10.5 against 2.5; with the condition 1.8 against 2.5).
+  4. *The harm expected comes from models on records made before the act,* scored like any prediction (8.134), and the responsible can dispute it. An unfounded claim is priced as slander (8.82). A share of the hazard the averter itself caused is its own to pay.
+  5. *Standing harm debts are paid first,* or a debtor stages a near miss to move its balance to a friend before the harm it owes for is collected.
+  6. *Only above the threshold of significance, and only for what the responsible would be liable for* (informed, or under a duty): ordinary risk is nobody's bill (8.24 item 3).
+- **Not closed.** (a) Currency is not traded (L93), and a staged near miss is a way to hand it over; it costs the payer reputation each time, so a throwaway identity is again the weak point, and identity binding the defence. (b) Reputation does not cancel as currency does: the averter gains while the throwaway loses. Recommended: the averter's reputation gains only its accuracy as a predictor. Both go to the attack suite (UW17).
+- **Nobody responsible** (a storm, an unwarned guardian): no one to claw back from, so the cost of acting is all that is paid, as now.
+- **Cost if left out:** acting on another's hazard earns nothing today, and nobody but its guardian has a reason to.
+- **In the pseudocode since 2026-12-27**, as `Averted(Ha) → Rw(Averter) = Penalize(Responsible) = share<1 · E[Lia | Mem(t_known)], Ad(advance)`. First candidate, L96 (the `≤ collected` of the first draft is withdrawn by 8.255): `Averted(Ha) → Rw(Averter) = Penalize(Responsible) = share · E[Lia | Mem(first known)]`. Articles: Benefuture currency (Causal Distribution), Accolade.
+- **When:** with debts that bind (UW16 stage 2), since a clawback means nothing before them.
+
+### 8.252 restraint by a panel, as a last resort, in the living world (UW15 stage 2b, 2026-12-27) [P] build of 8.169, 8.170, 8.173 and 8.238
+- **Before.** The living world restrained by lot: a record cost an agent proposals at random, with no verdict (taken out by 8.243). The panel existed only where a referral was drawn at every proposal.
+- **Built.** A new crime by an agent's own deed, in a domain where its record already shows a pattern, opens one case, heard once by a panel. A conviction that stands bars it from that domain for six months, longer with each repeat, and then it is free. Every verdict can be audited; experts answer for what they voted. Probe `P107`.
+- **A first build was sent back.** It heard false accusations against anyone: 334 of its 343 cases were against agents with no pattern on record, which is not a last resort (8.238). The record is now asked of every case, true or false. So **no panel, captured or not, can bar an agent with a clean record.**
+- **A mistake found by an older probe and fixed:** a new random stream had the name of one in use, which moved runs with no panel at all. Results below are from after the fix.
+- **Predictions** (fixed first; the living world re-run on fresh seeds 1101 to 1164, ten years, births on, paired; 95% intervals; `sim/battery/results/uw15_panel.csv`):
+
+| Prediction | Result | |
+|---|---|---|
+| no agent is barred without a verdict; off, the run is unchanged | none; identical | held |
+| under one case a run | 0.47 [0.28, 0.66] | held |
+| no honest agent barred | none; no false conviction stood; all 62 stops were deceivers' | held |
+| happiness and understanding not harmed | floor -0.1 [-0.3, 0.1], median 0.04 [-0.08, 0.16]; understanding within 0.01 SD | held |
+| probe: a careless agent's crimes fall by 30% | 8% | **missed** |
+| probe: the alarm fires under capture in 6 of 8 seeds | 2 of 8 | **missed** |
+
+- **Why the misses, left as they are.** Each domain asks for its own pattern, so crimes spread over domains reach a panel late. One hearing a case gives the alarm few findings to read.
+- **What it does not do:** measurably lower crime. Crimes by an agent's own deed, the only kind it hears, are 7.6 a run with it and without; the rest, nine in ten, are unfounded or frivolous reports, which are priced instead (8.82). Safe and seldom needed; what it is worth against agents that adapt is for the attack suite (UW17), with forging the record by three false traces.
+- **Older claims restated** in `docs/CLAIMS.md`: the alarm under capture (24 of 24 seeds to 19), under capture towards acquittal (21 to 9); that liability curbs excess and that acquittal audits do not chill are no longer shown.
+- **Judged, not sourced:** the terms (6 to 60 months) and the rate of false accusations (0.01 a proposal).
+
+### 8.253 the body: hunger, ageing and forgetting (UW16 stage 1, 2026-12-26) [P] build of 8.63, 8.235 and 8.250's open point; in the living world since 8.254
+- **Built,** as a module on its own (`sim/src/body.jl`, probe `P108`, eight theorems in `Benefuture/Subgoals/Body.lean`). A shortfall of food thins the body and, past a point, adds to the chance of death. Age takes understanding from about 55. What was learned and is not used fades. None of it touches a record, so what was teachable can be learned again.
+- **Predictions** (fixed in COORDINATION before code or sources; nothing refitted after):
+
+| Prediction | Result | |
+|---|---|---|
+| fed, deaths are the life table's exactly; risk rises with depth and length; one short month adds under 0.1% | as said | held |
+| a famine kept out of the fit, within a factor of 2 | Dutch Hunger Winter: 53% die against 0.47% | **missed, 114 times** |
+| ten months at 40% of basics, food first, kills under 5%; on food itself, over 10% | 0; 38% | held, the first only because food is 30% of basics |
+| a cohort kept out of the fit, 60 to 80, within 0.2 SD | 0.31 SD against 0.59 to 0.84 | **missed** |
+| floor and median still rise over ten years; the median by 0.05 to 0.15 SD less | both rise; 0.21 less | the first held, the size **missed** |
+
+- **The famine miss, looked into.** The rule is a cliff: six months at 40% of food need kills 16%, at 45% 1.6%, at 50% 0.02%. The official ration was about a third of need; people eating some 300 kcal a day beyond it would bring the rule near the record. That is a reading of the miss, not evidence for the rule: what people really ate is unknown here, and Leningrad's ration, on which the rule was fitted, has the same fault. So its death counts are not to be relied on, and no claim may rest on them.
+- **Settled by the lead** (figures of the world, not rules of Benefuture; the author may overrule):
+  1. Understanding ages as the mean of memory, language and executive function.
+  2. Learning is in use where the being recently acted, taught or was taught, read from its outputs. Until people work (UW16 stage 3) the share in use is swept, since the third miss hangs on it: the median loses about 0.02 SD at full use, 0.26 at none.
+  3. Age takes the teachable and unteachable parts in proportion.
+  4. Hunger in the first year lowers a child's reach for good; older children's harm is a stated gap.
+  5. Shortfalls of housing and health still kill nobody: a stated gap until a figure is sourced.
+  6. The body goes into the living world after the panel, with the food people get and the hazard both swept.
+
+### 8.254 the body in the living world (UW16 stage 1b, 2026-12-27) [P] build of 8.253, 8.63 and 8.235
+- **Built.** Each month, after its learning, the living world's people go hungry by the food left unmet once food is met first, age, and forget what they do not use. No record is lowered, and no act is measured, paid or charged for any of it. Probe `P109`; switched off, runs are bit-identical to the build before.
+- **Predictions** (fixed first; fresh seeds 1301 to 1332, ten years, births on, paired; 95% intervals; ten levels are one SD of adults; `sim/battery/results/uw16_body.md`). All six held:
+
+| Prediction | Result |
+|---|---|
+| off, bit-identical; no record lowered; every fall has a cause; no balance or reputation moves from it | as said |
+| hunger kills anyone in at most 1 run of 32 | none in 32 |
+| understanding's floor and median still rise; the median by 0.05 to 0.3 SD less | floor +0.55 SD [0.50, 0.60], median +0.16 [0.14, 0.19]; the median 0.21 less, the floor 0.28 less |
+| the best living being ends below its start by ageing in under half the runs | 8 of 32 [11%, 39%] end below, 7 of them with falls by ageing; 2 of 32 without the body |
+| happiness's floor and median within 1 point | 0.09 [-0.34, 0.52] and -0.08 [-0.42, 0.27] |
+| the third and fifth keep their sign whatever share of learning is in use | at 0, 0.25, 0.5, 0.75 and 1 |
+
+- **What no prediction asked, and matters more.** The best living being's understanding no longer measurably rises in ten years: +0.02 SD [-0.02, 0.05], against +0.07 [0.04, 0.10] without the body. What the records hold never falls, so by 8.235 this is its second cause (a holder's unteachable part goes) coming gradually. The records keep a society's peak; whether anyone alive still reaches it depends on use.
+- **Happiness, asked over whole decades** (seeds 1 to 24): its floor rises in 21 of 24 with the body and 22 without, by about 2 levels in the usual one; the paired difference is +0.46 [-0.4, 1.3]. One decade of severe shortage takes 70 levels in both. An older probe that asked the sign of two seeds' sum failed by chance and now asks the usual decade.
+- **Use is what matters.** Forgetting takes about eight times what age does. With all learning in use the median loses 0.02 SD, with none 0.27. Until people work (stage 3) the half used here is a guess, so the size of the loss is not a claim; its direction is.
+- **A trap for whoever judges by floors.** In a world made to run short of basics for nine years in ten, most people starve, and the survivors' floors then read *better* than if all had lived hungry (`survivor_floor_rises_on_removal`, now seen in a simulation). A floor over the living must never be read without the deaths beside it. The Goal already refuses removing anyone (G) and counts harm's peak (L74); the batteries should print deaths next to every floor.
+- **An assumption:** those not yet grown have all their learning in use, since no source says a young child forgets as an adult does.
+- **Restated:** 8.246's "nothing lowers anyone's understanding" is now "no act does; age and disuse do".
+- **Found, open:** nothing reads whether a lesson stayed, so teaching the same thing again to someone who does not use it is paid each time (for the attack suite, UW17). By 8.246 understanding is valued at what it lasts; what will fade unused is not yet taken off, and will be once use is read from work (stage 3). In long shortages happiness falls without a bottom (to -1,700 levels, with or without the body), which no person's does: a fault of the world, to be traced before it is patched. A child's expected level, which scales the price of its care, is read from its parents' present level, now lowered by age and disuse: to be read from their reach instead, or shown not to matter. Trials of thresholds judge by how floors move, which now includes this drift; interleaving should cancel it, untested. Hunger lowering an infant's reach has a probe for the rule and none in the world.
+
+### 8.255 a reward for averting harm or revealing a flaw is always paid; staging is met by safeguards, not by withholding (author, 2026-12-27)
+- **Ruling [R], verbatim:** "There's no throwaway identity in Bf, but the concern is still real, we'll need to build safeguards against it without AdvAp being maimed because a reward cannot be paid."
+- **Settles:** condition 1 of 8.251 is withdrawn. The Adversarial adaptation article stays as it is: the Administration pays when clawbacks fall short. "Throwaway identity" was the wrong name, since an identity is a fingerprint of a real being. The real case is a partner with nothing left to lose: someone who owes more than they can ever repay stages a hazard, and a friend averts it and is paid.
+- **Safeguards [P], each from a mechanism that exists:**
+  1. **The first half stands; what the responsible owes waits for 8.256.** *The commons advances what the responsible cannot pay, and the responsible owes it,* like any harm debt: uncapped, never written off (8.193, L117). *(Corrected by 8.260: it gains in currency only where few would have averted the harm unpaid.)* It would have had to repair the whole harm itself (L117), and the reward is a share below 1 of the harm expected.
+  2. *The advanced part is escrowed like any other claim* (L84, L86): part upfront by credence, the rest once the hazard's causes are examined. It is delayed, never cut, unless staging is shown.
+  3. *Each advance is examined,* the largest and the repeated pairs first. A repeated pair is examined more, never paid less: a neighbour who keeps stopping the same dangerous person is honest.
+  4. **Amended by 8.256: a crime, answered by justice as a whole, not by currency alone.** *Staging is a deception:* the averter returns the reward and is charged the audit and the revealer's reward (8.76, 8.82).
+  5. **Withdrawn, 8.256: a debt that moves between people is a transferable debt.** *Whoever reveals the staging is freed of the debt it created, which moves to the other,* with the usual reward (L161: revealing must pay more than exploiting). Hush money can come only from the reward itself, so it can at most match the relief. Nothing is minted by the move.
+  6. *A person deep in debt has few ways to stage anything:* an act must pay its own price (UW16 stage 2), repeated harm raises its escrow, and a panel can restrain a pattern (8.252).
+- **Weak points, not closed.** (a) Someone who can never repay gains little from debt relief, so safeguard 5 is weakest exactly there, and 3 and 4 have to carry it. On currency alone, with a charge equal to the reward on top of returning it, staging stops paying once more than half of it is found out; the simulation's chance of tracing a deception is 0.5, so this is marginal until measured. (b) Hazards made without a priced act (neglect) pass safeguard 6. (c) Two partners who both owe beyond repayment, one staging and one averting: the charge collects nothing from either. (d) Honest averters wait for the examination, which may itself discourage them.
+- **To be tested before it is built in** (probe, then the attack suite, UW17): honest averters paid in full whether or not the responsible can pay; staged pairs with a broke partner lose on average; both weak points (a) and (c) as attacks of their own.
+- **Status:** conditions 2 to 6 of 8.251 are ratified (2026-12-27) and in the pseudocode (L96) and articles (Benefuture currency, Accolade); these safeguards stay [P] until their probe. Candidate homes: L96 with 8.251; L161; Adversarial adaptation (Reward Structure), Justice.
+
+### 8.256 staging is a crime, justice is more than currency, and debt needs a concept of its own (author, 2026-12-27) [R] direction, [OPEN] concept
+- **Ruling, verbatim:** "Staging a hazard is a crime, and justice is not always via currency payment, debt is something yet not discussed well, Bf needs a meaningful concept of borrowing, done badly debt and bets bring a host of financial instruments back which we tried to removia via invommensurable currencies."
+- **What the sources say:** currencies convert only through real cross-domain actions, no trading, arbitrage or speculation (L93, Benefuture currency); no lending multiplier; insurance is never a business; harm deducts from the balance (L97); a crime meets repair, education, restraint only if those fail, and repair by the criminal as much as possible (Justice). Nothing defines borrowing, or what a balance below zero is.
+- **Fault found in the build under way:** UW16 stage 2 lets an agent spend its balance summed over all its currencies, so a loss in one is paid from another at a rate of one: a meta-currency by the back door. The task as set by the lead asked for it. Paused; not merged. Its 0.25 and 1 shares of "earnings" rest on the same sum. Finding S11 (17 to 21% of agent-months in net debt) used that sum as well and is to be restated by currency.
+- **The same fault is on `main`, older than this build** (found by a search of `sim/src/m3c.jl`; other files not searched). Against L93, already ruled, so it needs a fix and no new ruling; how much each case moves is measured first.
+  - *One currency pays another's charge or becomes another:* `debit_agent!` (escrow clawbacks, birth baseline, birth escrow) takes StandCoin first, then every other currency pro rata; the budget gate funds an act from the sum of positive balances; suppliers are paid in StandCoin for acts priced in domain currencies; the refund, clawback and reward for withheld supply are in StandCoin for overpayments made in others; cluster purses go into one currency.
+  - *Added together to decide something:* solvency for the birth baseline and for refusing a birth; the cap on an accident's cost; issuance against resources, and the price rise when claims exceed them; the income average; rescaling of the commons.
+  - Claims on resources may have to be added, since all draw on the same goods; what is wrong is one currency settling another. Which cases are of that kind is part of the measurement.
+- **Second build of the debts stage (share 1), measured before the pause, seeds 1233 to 1264, under the summed balance, so no claim rests on it:** no act paid from a net debtor's balance; debtors' acts 39% fewer (41% under stress); 91% and 96% of long-term debtors still working; deaths the same in both arms; the happiness floor under stress not shown to stay within a level (-0.39 [-1.68, 0.89]).
+- **Reading [P], for discussion:**
+  1. *Borrowing already exists: it is the upfront.* The network pays now for good that is predicted and settles when it is measured (L84). It is an advance on one's own act, against that act, in its domain's currency; the author has called basic support a conceptual escrow in the same sense. Its price is the credence: who falls short gets less upfront next time. No interest, no lender.
+  2. *People do not lend to each other.* Those who want to back an act join it and are credited by causal distribution for what they contributed.
+  3. *Harm leaves an obligation, not a loan.* It stays in the domains it harmed, closes the upfront there only, and is met by repair and good measured there. Work elsewhere stays open. What cannot be met is answered by justice's other means: education, restraint, loss of the role.
+  4. *A bet* is a gain on an outcome one did not contribute to. Predicting well earns prediction accuracy (L101) and never currency.
+  5. *The test for a financial instrument:* a claim is one if it can be passed to someone else, grows by time alone, pays on an outcome its holder did not contribute to, or settles in another domain's currency. Nothing in Benefuture may do any of the four. Each can be a theorem and a probe.
+- **Open, for the author:** (a) whether 1 to 5 are the concept; (b) who bears an honest shortfall, where the upfront was paid in good faith and the good did not come: the commons, with the actor's credence falling, or the actor, as a balance below zero in that domain; (c) whether an obligation too large ever to be met (8.193: uncapped) stays only as a record once justice has done what it can.
+
+### 8.257 a debt is an agreement on a future, a bet a disagreement, and escrow is the mechanism (author, 2026-12-27) [R]; speculating outside a proven model [P] under discussion
+- **Ruling, verbatim:** "A debt is a bet against a future, and we have a mechanism for it, PE. The only meaningful debt is when two parties agree on a future and a bet is when they don't. And we have models to speculate, but what happens when someone wishes to speculate outside of a successful MM? Discuss"
+- **Settles in 8.256:** (a) borrowing is probabilistic escrow, nothing beside it. The two parties are the actor and the network's model; the model's credence is how far they agree.
+- **Corrects the lead's lean in 8.256 (b), that the commons bears an honest shortfall:** paying `p·V` ahead and the rest on success, and taking nothing back on failure, pays `p·(1 - p)·V` more than the act is worth on average, up to a quarter of `V`. Taking it back pays exactly what the act is worth. So the shortfall stays with the actor, in that domain only [P], met from what it earns there.
+- **Speculating outside a proven model [P], all from what exists:**
+  1. *In words:* register the prediction before the outcome; it costs nothing and is scored (L101).
+  2. *By a rival model:* one that beats an existing model on one established marker enters the competition (Measurement, Low Barrier to Entry); below the bar its work is priced in StandCoin.
+  3. *By acting:* the network advances little or nothing, so the speculator pays the resource cost, alone or with others who agree and share by causal distribution (StandCoin; 8.11). The model takes the other side: if the good comes, what was held is paid in full.
+  4. *A bet with nothing done* (who wins a match) has no act and no good to pay for: only accuracy is scored.
+- **Nobody loses to anybody.** A wrong bet costs the speculator the resources used; a right one costs the model its standing, and is paid by good that did not exist before.
+- **Refines 8.256 item 4:** predicting well earns no currency for the outcome, but showing that a leading model is wrong is `dissent(Fact)` (L161) and is rewarded for what the correction improves.
+- **Gaming to answer:** many opposite predictions, one of them right: the whole record is scored, and beating the model needs significance. Causing what one predicted: read as contribution, and a crime where it is harm. Speculating at others' risk: freedom's harm gate, on the pessimistic reading when no model covers it. Overstating a rival model: the ratchet on serial false challengers (Measurement).
+- **Gap:** a speculator who is right, poor and alone cannot pay for a first trial. Existing partial answers: a smaller trial, co-funders, a registered record. **Closed by 8.258:** the commons may, at a limited scale and in stages.
+
+### 8.258 the commons may fund trials outside a proven model, at a limited scale and in stages (author, 2026-12-27) [R]; the stages [P]
+- **Ruling, verbatim:** "Commons may fund but only at a limited scale. Drug development has a good model of starting small."
+- **Settles** the gap left open in 8.257.
+- **Stages [P], each asking one question and opening the next only if it is answered:**
+  1. *Nobody exposed:* records, simulation, materials. Is it plausible, and what could go wrong?
+  2. *A few informed volunteers:* does it harm? Harm is judged before benefit.
+  3. *More people, compared with not doing it:* does it work, for whom, how much?
+  4. *Against the best that exists:* is it better?
+  5. *Ordinary use, still watched* for harm too rare or slow for a trial to show.
+- **The scale limits itself:** each stage gives a model evidence. Once one covers the act, escrow pays by credence and the commons withdraws. The commons funds stages 1 and 2, and 3 where no backer comes; how far is governed. Two caps, both governed: the size of one trial, and the share of the commons in all of them (the second **superseded by 8.295**: no share is set, the budget is weighed against what the commons keeps). A stage is as large as its question needs (precision), never by habit.
+- **What is paid:** the trial's resource cost, never a reward to the proposer. An honest failure owes nothing back, since what was bought is the answer; its result is recorded like a success. This differs from escrow, where payment is for the good and a shortfall is met (8.257).
+- **Order of funding:** what would be learned per resource, over cases where models disagree or are silent, not who asks.
+- **Expect most to fail.** Baseline from drugs, 2011 to 2020: 52.0% pass phase I, 28.9% phase II, 57.8% phase III, 90.6% review, 7.9% overall (BIO, Informa and QLS, 2021; read in secondary summaries, not in the report itself). A figure of today's institutions, so a comparison and not a default.
+- **Not to copy from drug development:** failures left unpublished, and promising work dropped between stages because no one can profit from it.
+- **Gaming:** manufactured disagreement (rival models are scored, and only their record counts); living from trial to trial (only resources are paid, and the record of predictions falls); splitting one large trial into many small ones (the cap reads the hypothesis, by its fingerprint, not the proposal); passing a stage by repetition (the correction for the number tried); hiding harm in stage 2 (crime).
+- **Limits:** some things cannot start small (a dam, a law with network effects); there the first stage carries more, and divergent trials by region are the nearest thing. Small trials miss rare harm.
+- **Reused:** candidate trials in governance, exploration of proposals not carried out (`explore_share`, off by default, 8.58), the subgroup and significance rules, freedom's harm gate, consent. New: the stage a hypothesis has reached, and the two caps.
+- **Candidate homes:** Benefuture currency (StandCoin, Commons), Measurement, Progressive complexity; L84 or L161.
+
+### 8.259 debts already bind in their own domain; the summed balance made them look as if they did not (2026-12-27) [P] finding
+- **S11 is corrected.** It said debt stops nobody, since an agent acts as long as any one currency is positive. That is what incommensurable currencies require (L93). On `main` an act's price is checked in each currency it is quoted in, escrow settles in the currency that paid the upfront, and harm is deducted in the domains harmed. A negative balance in a domain therefore already closes what must be paid there, is met by whatever is earned there, and touches nothing else. The account of 17 to 21% of agent-months "in net debt" added currencies up and means nothing.
+- **Sharpens 8.256 item 3:** the upfront is not closed to a debtor; it still covers the price of an act there, or the obligation could never be worked off. What the act earns goes to the negative balance first, by addition.
+- **How much mixing decides** (`wip/uw16x-currencies`, `P111`, 16 seeds by default and 16 with three catastrophes a decade): the summed budget gate changes 0.25% and 0.31% of attempts, each time refusing what the prices per currency allow. Supplier pay, withheld supply, `debit_agent!`, birth escrow, birth baseline and the accident cap are never reached in the living world, so nothing measured there rests on them. Clusters pool every currency into one reserve and hand it back in one (about 115 a run each way). Issuance is capped over all currencies in 9 months of 10: all draw on the same resources, so a common cap may be right, but valuing them at par is not derived from anything.
+- **Predictions of stage 2x:** (1) and (5) held; (2) and (3) missed, since those paths are never reached; (4) could not be tested.
+- **So the debts stage is removal:** the budget gate goes, and the accident cap reads the harmed domains only. The superseded birth paths (`debit_agent!`, the birth escrow, the unpriced birth baseline) are still used by the `:escrow` arm of `battery/pop_gates.jl`, probes P80, P90, P91 and P111 and toy tests; candidates for removal.
+- **Built** (`currencies_apart`, on in the living world; `P110`, `uw16y_debts.md`, seeds 1401 to 1432, default and with three catastrophes a decade, paired with the build before): the summed budget gate is gone and the accident cap reads each harmed currency. No act is paid from an empty balance or refused for another currency (64 and 71 refusals before). Nothing else changes in the living world, to the last digit: the acts the gate refused there are refused for want of resources instead. It binds in the probe's small worlds, where a debtor with nothing held elsewhere never acted before. So this removes a rule L93 forbids; it improves nothing measured.
+- **Tried and dropped:** old marks fading when read for pricing. On 8 fresh seeds a slanderer that stops is already priced at 0.96 of an honest agent, so there was no fault to mend; fading cost 1.1% [0.0, 2.2] of acts and changed no level. One that goes on is priced below one that stops, but not shown to be under 0.9.
+- **Predictions of stage 2b:** (2), (3), (4) held, (3) in the build before as well; (1) missed as worded, for the clusters; (5) for one that stops held, for one that goes on not shown.
+- **Clusters still pool every currency** into one reserve. What a cluster mints, burns and pays out has no currency, and no rule says which. Left until people govern (stage 4), where a decision's domain names its currency [P].
+- **Open:** what a unit of each currency claims of the shared resources (issuance). First look: each currency's own resource price, which resource accounting already computes (Resource Accounting: "The same physical resources carry different opportunity costs in different currencies").
+
+### 8.260 harm averted, tested on its own: currency cannot deter who has nothing to lose, as the author said (2026-12-27) [P] two builds judged; a module, not wired
+- **Built** on `wip/uw16h-averted` (`P112`, `sim/battery/uw16h_averted.jl`, 32 seeds of 1,000 hazards; hazard sizes, costs and averting rates are judged, not sourced; share 0.5 of the harm expected unless stated). Not wired, not merged.
+- **Predictions:** (1) held, no violation in 64,000 cases: an honest averter not wrongly found to have staged is paid in full, the responsible pays less than the harm, one's own hazard or duty earns nothing, waiting pays no more. (2) held: a solvent pair loses at every tracing chance and share tried. (3) missed in the safe direction: with a broke stager, staging stops paying at a tracing chance of 0.12 to 0.43 depending on the share, not at a half. (4) held at a tracing chance of 0.5, with justice counted. (5) missed: the commons gains only if few would have averted the harm unpaid (saves 1.86 a hazard at one in ten, loses 1.31 at three in ten). (6) both broke: the pair gains 3.07 a staged hazard.
+- **Corrects 8.255 safeguard 1:** the commons does not always come out ahead in currency. What it buys is the harm that did not happen, which that count leaves out; and an accolade is a merit only where no one would have done the same unprompted (Accolade), so the share should be low where people act anyway.
+- **Two faults in the build, to be mended from 8.259:** it keeps what is owed beside the balance, so an averter who owes could still spend the reward. One balance that can be negative does the same work by addition: the reward lowers what is owed there, and condition 5 needs no rule of its own. A revealer who took part is a co-causer and its own share is its own to pay (8.251 condition 4).
+- **Second build** (seeds 1401 to 1432; one signed balance a domain; a single new rule, `averted_reward_ref`, all else existing rules and addition): all four predictions held. An averter who owes more there than the reward never has more to spend. The solvent pair still always loses. With a broke stager, staging stops paying at a tracing chance of 0.13 to 0.45, by share (0.40 [0.39, 0.41] at a share of a half). When both are broke the pair has nothing more to spend, only its costs, while the commons pays 11.9 a staged hazard: the first build's gain was the accounting. A ring with an accomplice who reveals it gains 8.3 a hazard untraced, and a traced accomplice still gains unless the whole hazard was its own; restraint after a pattern cuts what the ring draws in five years by 79% or 89%, by what the tracing chance is taken to mean.
+- **Not bounded by restraint:** a ring that brings in new broke partners each time. It needs a supply of real people willing to be convicted; not simulated.
+- **What stays open by nature:** a ring of a broke stager, a broke averter and a solvent accomplice who reveals them draws on the commons, because the reward is always paid and revealing pays best. Currency cannot close it. Justice bounds it: a pattern restrains the stager and the averter, and an accomplice who is traced answers for a crime. How much such a ring can draw in the whole world goes to the attack suite (UW17).
+- **Noted, no change:** a first restraint lasts 9 months, not the 6 of `restraint_term`, because the pattern that opens the case already counts as one repeat.
+
+### 8.261 those who act become some of the people: design of UW16 stage 3 (2026-12-27) [P]
+- **From** 8.50 (many act at once, each on its own view), B7, S6, S13 and S15. Study: `docs/studies/uw16_stage3_people.md` on `wip/uw16p-people` (three seeds a reading: sizes, not claims).
+- **Today:** twelve agents with fixed skill carry out about four acts a month between them, however many agents there are, since ten proposals are drawn; nobody learns by acting; an act costs resources and no time, and nobody chooses how much to work.
+- **Design:** every actor is one grown person, on a roster large enough for all who act. Skill reads the person's own understanding times an aptitude drawn per domain; the actor learns from its act by the existing learning rule; what it uses comes from its work; it dies as a person does. No new rule of Benefuture is needed; the machinery for entry, dormancy and death exists.
+- **In steps, each with its probe:** (0) speed (done: 120 actors cost about what 12 did, results identical); (1) work in all four domains (done); (2) actor to person, with death (done); (3) skill follows understanding (done); (4) own work teaches (use moved to step 6); (5) entry on growing up; (6) time has a price, people choose how much to work, and what they use is read from it; (7) enter, fail, improve.
+- **What pays a newcomer's first act: settled by 8.257 and 8.258.** Escrow is the only borrowing, so there is no advance to be repaid. A newcomer may do any act whose own upfront covers its price, join another's act and share by contribution, or be in a trial the commons funds.
+- **Watch:** more actors must not mean more learning a person by itself; how far acts reach is re-fitted when work follows time (step 6).
+- **Step 1, measured** (`P113`, `uw16r_domains.csv`, seeds 1601 to 1632, 32 pairs, z = 2): the four domains carry 21, 28, 27 and 24% of priced acts on average; in 11 of 32 seeds one of them has under 15%, the least 9%. Acts fall 2.0% [0.5, 3.4]; the floor of understanding falls 0.03 SD [0.01, 0.04], small and real; happiness and deaths do not change. Benefuture's own pricing starts at month 28 on average, against 19: each domain's record fills more slowly, and by 8.136 a model only scores until its record converges, while the existing system carries the work. So about a quarter of a ten-year run is that warm-up, which dilutes any effect of pricing read over the whole run; readings of pricing are to be taken after the start as well.
+- **Step 2, measured** (`P114`, `uw16s_actors.csv`, seeds 1701 to 1732, 32 pairs, z = 2): no actor acts, votes or holds anything after its person's death. Actors died 35 times, against 40.5 expected at the other grown people's hazard at the same ages (standard error 7). Acts -1.3% [-2.8, 0.1]; understanding, happiness and deaths show no change (the largest shift, the median of happiness, is -0.35 [-0.70, 0.01]).
+- **Step 3, measured** (`P115`, `uw16t_skill.csv`, seeds 1801 to 1832, 32 pairs, z = 2): nobody is lifted above the one whose act taught them (0, against 4,319 a run before). The third of actors who know most teach 4.1 times what the third who know least teach (1.02 before). The rank correlation of an actor's understanding with its credit an act goes from 0.08 to 0.70. What acts teach in all is unchanged (+0.8% [-7.9, 10.0]), and work gives people of 35 to 45 0.037 SD a year, as before. The floor of understanding ends 0.03 SD [0.01, 0.05] higher; the median, happiness and deaths do not change.
+- **Second build, same seeds:** the first also let children learn from adults' work, which was not in the step. Acts rose by 154 a run and what they taught 4.2 times, and two predictions missed; with the learners kept as they were all hold (`uw16t_skill_build1.csv`). So the pass is weaker evidence than a first one on fresh seeds; step 4's pairs, on fresh seeds, re-read it. Whether work teaches children is open.
+- **Step 4, first build judged, not merged** (seeds 1901 to 1932, `uw16u_own_work.csv`): learning counted as in use in any month a person acted, taught or was taught (8.253 item 2, set by the lead). The adult class everyone takes monthly made that 99.7% of grown people, forgetting stopped, and understanding rose by 0.26 SD at the floor and 0.22 at the median: a gain made by the reading, not by Benefuture. The sources compare people who use what they know, at work and at home, with those who do not; an hour of class a week uses what it teaches, not everything known. So 8.253 item 2 is corrected: use is read from what a person does with their time, and that waits for step 6, when everyone can act and time is counted; until then it stays the judged half, and the size of forgetting is no claim.
+- **Own learning stands:** the actor picks up from those it worked with, about 0.65 SD a run among all actors, unpaid, since it is no part of the act's output. It is re-measured alone (step 4b). The cap the build put at the peak is taken out: teaching is capped by the teacher, and work raising the peak (0.4 times a run) is rare as it should be, and is counted, not barred.
+- **The contract harm bound is off in the living world** (8.238's single gate), and `P100`'s old-settings case rests on about one proposal in 340: a candidate for removal with those settings.
+- **Shown by step 2, open:** (i) only an actor causes a birth and its person is then the parent, so births fall to the few of the twelve of childbearing age (6.5 of them have a child in ten years, the busiest 5.7, nobody else any); it ends when everyone who grows up can act (step 5). (ii) A dead guardian's duty lapses, on record (17 times in 32 runs): 8.187 settles its money and its record, nothing says who takes the duty over. Candidate: it is offered again as a contract, open to whoever has the best record in the domain [P].
+- **Toy assumptions kept:** only grown people act; aptitude is drawn, not explained; the actor's understanding does not change what its act does for happiness.
+
+### 8.262 Benefuture read as AI alignment: the report corrected in place; being and personhood are graded for all (author, 2026-12-27) [R], the report's reading [P]
+- **Asked by the author:** check `docs/AI_COEVOLUTIONARY_ALIGNMENT.md` and improve it, then update it by the framework as a whole.
+- **Corrected.** It read "inadmissible under the Goal" as "cannot be done": the Goal is each entity's own, and only freedom's gate refuses (8.238). It said AI must never vote, against standing read from outputs whatever the substrate. It gave human oversight a veto (8.238). It called planting flaws unprofitable without the tracing chance (8.260), and the framework deployable. Definitions were cited as theorems, and several theorems under the wrong file.
+- **A first rewrite was withdrawn (author, 2026-12-28):** it overcorrected, moving from the thesis to explaining Benefuture, and carried rebuttals of passages it had removed. The report is the original text with its errors fixed where they stood.
+- **A theorem's note says more than it proves:** `scientist_multi_domain_voting_invariants` claims affected people's votes are raised above the base; its statement gives only zero expertise in the other two domains. The report no longer rests on it; the note is to be corrected with the next Lean change.
+- **Asked:** which outputs would show that an AI is a being or a person, given that its own reports are poor evidence?
+- **Ruling [R], verbatim (author, 2026-12-27):** "Ai being/personhood is a graded threshold over its output capabilities and coherence just like any other being/entity"
+- **Settles:** no rule for AI as such; one graded scale for all, read from what outputs can do and how well they cohere. *Reading [P]:* a report of feeling counts only as far as it coheres with the rest of the outputs. Which measures make up coherence, and the threshold values, are governed. Homes: Person (added as an aspect, wording validated by the author, 2026-12-27), Being, Threshold of significance.
+
+### 8.263 resemblance-based lineage captures any non-destructively perceivable/inspectable pattern of the thing (author, 2026-12-28) [R]
+- **Ruling [R], verbatim (author, 2026-12-28):** "For resemblance-based lineage - any non-destructively perceivable/inspectable pattern of the thing is also counted as an output to capture id and similarity from."
+- **Settles (extends 8.212, 8.214):** under Benefuture's outputs-only epistemology, any pattern of the thing that can be perceived or inspected non-destructively (non-destructive physical/spectral/structural composition, source code, binaries/AST, accessible model weights, activation or behavioral signatures—anything non-destructively perceivable in `ℝ`) counts as an output for `Id(T)` fingerprinting and `subsethood_ref` similarity, not only surface execution tokens. Inspection remains bounded by non-destruction (`Fr`), so invasive/destructive probing is excluded. A surface-only disguise (wrapper refactoring, relabeling, cosmetic packaging) does not shed lineage when deeper non-destructively inspectable patterns remain observable; evasion narrows to changes across every non-destructively perceivable pattern or opaque black boxes (which carry wider uncertainty/escrow).
+- **Homes:** `Id(T)` / `Thing`, `8.212`/`8.214`, `docs/OPEN_PROBLEMS.md`, `docs/STANDALONE_APPLICATIONS.md`, `docs/AI_COEVOLUTIONARY_ALIGNMENT.md`.
+
+
+### 8.261 — UW16 step 3.5b: Happiness has a bottom under unmet-basics shortages (`P118`, 2026-12-28)
+
+- **Mechanism & Scope:** Replaced unbounded subtraction of `unmet_harm` (`11 m² + 0.5 m` SD/month, which drove 6 months of `unmet = 1.0` to `-535.93` / `-58.59 SD` and collapsed `2/32` seeds in `2001:2032` to `median_h = -140.09`) with `happiness_shortage(h, usual, unmet; bottom = 24.0, rate = 0.04)` (`sim/src/learning.jl`, exported in `BenefutureSim.jl`), closing `clamp(rate * unmet, 0, 1)` of the remaining distance above `usual - 24.0` (`2.4 SD`, anchored to Cantril ladder global mean ~5.4 / individual SD ~2.25). Wired behind `M3cParams.happiness_bottom::Bool = false` (`true` in `:bf` `pop = true`, `sim/battery/long_horizon.jl`), guarded under `if p.happiness_bottom && unmet > 0` so zero-unmet-basics runs are bit-identical and `unmet_harm` reserve sizing stays untouched.
+- **Pre-registered Predictions (`COORDINATION.md`, `f190b47b`) & Measured Outcomes (`sim/battery/uw16w_happiness_bottom.jl`, `P118` `57/57`):**
+  - *(1) Structural:* never below `usual - 24.0`, zero shortage unchanged, monotone non-increasing in `unmet`, off bit-identical. **(HELD.)**
+  - *(2) Zero-unmet-basics parity:* `2101:2132` (`31/32` zero-unmet) and `2001:2032` (`26/32` zero-unmet) both **`max |d_median_h| = 0.0`, `max |d_floor_h| = 0.0`**. **(HELD.)**
+  - *(3) Held-out steady loss in ordinary life:* moderate (`0.3`: `0.38 SD` vs `~0.33 SD`) and severe (`0.7`: `0.74 SD` vs `~0.65 SD`) within `±0.25 SD`. **(HELD.)**
+  - *(4) Equivalence (`z = 2`, `2101:2132`):* `floor_u +0.0014 [-0.0014, +0.0042]`, `median_u +0.0005 [-0.0005, +0.0016]`, `deaths +0.0000 [+0.0000, +0.0000]`, `acts_rel +0.0021 [-0.0021, +0.0063]` (all `equiv = true`; `2001:2032` also all `equiv = true`). **(HELD.)**
+  - *(5) Bottom & spread:* `2101:2132` `0/32` below `26.0`, **`sd = 1.53`** (`min = 48.47`, `max = 53.95`); `2001:2032` collapsed `off` (`2/32` below `26.0`, `min = -140.09`, `sd = 37.20`) rescued to **`0/32` below `26.0`, `min = +34.85`, `sd = 3.26` (`< 5.0`)**. **(HELD.)**
+
+### 8.261 — UW16 step 3.5: Everyone grown can act (`P117`, 2026-12-29)
+
+- **Mechanism & Build-2 Fix:** The actor roster holds every living grown person (`roster_all = true`, `everyone = true` in `sim/battery/long_horizon.jl`); unfilled slots remain dormant until `join_grown!()` binds a newly grown person with zero balance and an empty record (`8.72`, `8.186`, `8.257`, `8.261`). Build 1 (`2001:2032`, `uw16v_everyone_build1.csv`) exposed a dormant-slot balance leak (`minted_joining = 0.183 [0.037, 0.328]`, sum `5.8409`) because Phase D fractal settlement (`g.settle` in `sim/src/m3c.jl`) credited `st.purses[a]` to unfilled dormant slots before `join_grown!()`. Build 2 (`216a5b5d`) routes `roster_on && dormant[a]` purse shares back to `reinvested` commons, preserving exact conservation and bit-exactness when `everyone = false`.
+- **Pre-registered Build-2 Predictions (`COORDINATION.md`, `216a5b5d`) & Measured Outcomes (`2033:2064`, `uw16v_everyone.csv`, `P117` `5/5`, `determinism` `24/24`):**
+  - *(1) Structural:* `unrostered = 0.0`, `phantom = 0.0`, **`minted_joining = 0.0` exact** (`sum = 0.0`, `max = 0.0`, `nonzero = 0/32`). **(HELD.)**
+  - *(2) Births:* `most_births = 2.125 [1.921, 2.329]` (vs `off` `5.594 [4.785, 6.402]`); `births +0.05% [-10.64%, +10.74%]`. **(HELD.)**
+  - *(3) Acts:* `-9.12% [-12.36%, -5.89%]` (point estimate inside `±10%`, CI misses; reproduces build 1 `-9.08%`, driven by zero-endowment joiner price refusal under `8.257`/`8.258`: `joiner_refused = 0.613` vs `founder_refused = 0.314`).
+  - *(4) Early joiners acting within two years:* `0.468 [0.422, 0.514]` (`>= 0.25`). **(HELD.)**
+  - *(5) Levels:* `floor_u -0.023 SD [-0.044, -0.002]`, `median_u -0.019 SD [-0.035, -0.003]` **(HELD)**; `floor_h -0.933 [-1.330, -0.535]`, `median_h -0.944 [-1.296, -0.593]` (point estimates inside `±1`, CIs miss, consistent with ~9% fewer priced acts and diluted deception screening).
+  - *(6) Wall time:* median `~2.5 s`/run (`<= 10 s`, two GC spikes `10.5–11.1 s`). **(HELD.)**
+- **Learning (roster scaling under fixed proposal budget):** Growing the roster from `12` to `~104.6` actors while keeping proposals at `10`/month dilutes per-actor audit records (`98.78 → 10.59`), causing `deceivers_found` to fall from `0.953` to `0.444` (`deceivers` scales `2.0 → 17.47`). In the `total` arm (`n = 8`, sharing the old `240` endowment), `joiner_refused` falls from `0.570` to `0.400` and `joiner_acts_year` rises from `0.426` to `0.568`.
+
+### 8.261 — UW16 step 3.6: Time has a price, work choice, and `use` follows work (`P119`, 2026-12-29)
+
+- **Mechanism & Build-2 Fix:** Added `work_time::Bool = false` and `time_rate::Float64 = 1.0` in `sim/src/m3c.jl` (`work_time = true` default for `:bf` `pop = true` in `sim/battery/long_horizon.jl`, keeping act headcount reach constant via `touch` when `n_pop != 120`). Monthly worker choice weighs Empirical Bayes expected per-act credit (`wt_credit_ema` shrunk toward `wt_global_ema`, updated only on `net_delta > 0.0`, floored decay on price refusals) against opportunity cost of time (dependent children + foregone `learning_gain` × `time_rate`) on a dedicated `:work_time` RNG stream; proposal count scales with active workers (`round(length(workers) * t.plans / 50)`); `body_month!()` reads `use` directly from actual work (`0.90` acted, `0.70` working, `0.15` idle), closing `8.253` item 2. Build 1 (`2201:2232`, `uw16x_work_time_build1.csv`) under-participated (`worker_share = 0.203`, `mean_use = 0.268`) because score-only warm-up acts (`net_delta == 0.0`) drove `wt_credit_ema` toward `0`.
+- **Pre-registered Build-2 Predictions (`COORDINATION.md`, `60f34a6d` / `47c43896` / `51fcefae`) & Measured Outcomes (`2233:2264`, `uw16x_work_time.csv`, `P119` `10/10`, `determinism` `24/24`):**
+  - *(1) Structural:* `off` bit-exact; `time_rate = 0.5 > 2.0` on `worker_share` and `acts`; `dep_work_share = 0.323 [0.310, 0.336] < nodep_work_share = 0.458 [0.444, 0.472]`; `use_working = 0.722 > use_idle = 0.150`; `forgot_working = 0.011 [0.011, 0.012] < forgot_idle = 0.045 [0.043, 0.047]`. **(HELD.)**
+  - *(2) Doubling-population invariance (`2201:2204`):* `apg_120 = 3.539`, `apg_240 = 3.678`, **`+3.93%`** (inside `±25%`). **(HELD.)**
+  - *(3) Participation & `use`:* `worker_share = 0.413 [0.404, 0.421]` (`[0.35, 0.80]`), `mean_use = 0.386 [0.381, 0.391]` (`[0.35, 0.70]`). **(HELD.)**
+  - *(4) Equivalence vs step 3.5 (`z = 2`):* `floor_u -0.023 SD [-0.044, -0.001]`, `median_u +0.045 SD [+0.035, +0.055]`, `floor_h +0.017 [-0.608, +0.643]`, `median_h +0.197 [-0.116, +0.510]`, `deaths +0.062 [-0.068, +0.193]`, `births +3.40% [+0.82%, +5.97%]` (all 6 held). **(HELD.)**
+  - *(5) Wall time:* warm `1.7–2.7 s`/run (`<= 10 s`). **(HELD.)**
+- **Learning:** Self-selected workers generate `+5.87% [+1.27%, +10.47%]` more completed acts from `27%` fewer proposals (`876.7` vs `1200`), because actors priced out or carrying high child-care opportunity costs propose less while higher-credit actors propose more.
+
+### 8.261 — UW16 step 3.7: Agents enter, fail, and improve (`P120`, 2026-12-29)
+
+- **Scope:** No new mechanism. Measures zero-endowment newcomer entry, higher initial price refusal (fail), and Y1 → Y2–3 longitudinal trajectory against veterans on unified `main` (`8d21aae5`).
+- **Pre-registered Predictions (`COORDINATION.md`, `133c3989`) & Measured Outcomes (`2301:2332`, `uw16y_enter_fail_improve.csv`, `n = 32`):**
+  - *(1) Enter:* `acted_within_two_years = 0.478 [0.424, 0.532]` (`>= 0.25`), `minted_joining = 0.0` exact (`0/32` nonzero). **(HELD.)**
+  - *(2) Fail:* `joiner_refused = 0.540 [0.511, 0.569]` vs `founder_refused = 0.270 [0.250, 0.289]` (`+0.270 [+0.244, +0.296]`, 2× higher). **(HELD.)**
+  - *(3) Improve:* `y1_acts_yr = 0.415 [0.343, 0.487]` vs `y23_acts_yr = 0.401 [0.332, 0.469]` (`-0.014 [-0.090, +0.062]`); `y1_credit_yr = 12.047` vs `y23_credit_yr = 11.088` (`-0.959 [-4.014, +2.096]`). **(MISS — honest.)**
+  - *(4) Veteran gap:* `founder_acts_yr = 0.437 [0.418, 0.457]` vs `y1_acts_yr = 0.415` (`+0.022 [-0.049, +0.094]`). **(MISS — honest.)**
+- **Learning:** 18-year-old school graduates already enter above the adult median understanding (`y1_known = 57.55` vs adult median `52.7`) with zero dependents (`dep_c = 0`), and early joiners' year 1 overlaps the ~28-month score-only warm-up (0% price refusal) while years 2–3 land in the priced economy. `P120` asserts the verified enter+fail properties and logs Y1 → Y2–3 diagnostically.
+
+### 8.261 — UW16 stage 4: Calibrated credence ballots & prediction-carrying threshold perturbations (`P121`, 2026-12-29)
+
+- **Mechanism & Scope:** `S12` (people hold currency) and `S17` (all grown people vote) were already resolved by `UW16 step 3.5` (`everyone = true`). Stage 4 wires the remaining two pieces: `ballot = :credence_calibrated` (`L115`, `8.121`) in `sim/battery/long_horizon.jl`'s `gov(trace)`, and `predict_thresholds::Bool = false` (`true` in `:bf` `pop = true`) in `sim/src/m3c.jl` / `sim/src/coupled.jl` (`S16`, `8.134`). Automatic threshold perturbations now record `(epoch, predicted, measured, on_track)` in `prediction_record` and revert off-track changes.
+- **Pre-registered Predictions (`COORDINATION.md`, `cd611521`) & Measured Outcomes (`2401:2432`, `uw16z_stage4.csv`, `P121` `8/8`, `determinism` `24/24`):**
+  - *(1) Structural:* `off` bit-exact (`n_preds = 0.0`); `on` activates `:credence_calibrated` and logs `n_preds = 1.312 [1.095, 1.530]`, `n_on_track = 0.500 [0.205, 0.795]`. **(HELD.)**
+  - *(2) Governance accuracy:* `gov_acc = 0.9842` vs `0.9842` (`0.000 [0.000, 0.000]`). **(HELD.)**
+  - *(3) Weight stability:* `pv_drift = 0.0190` vs `0.0182` (`+0.001 [-0.000, +0.002]`, within `+0.01`). **(HELD.)**
+  - *(4) Population equivalence (`z = 2`):* `floor_u 0.000 SD [-0.001, +0.001]`, `median_u 0.000 SD [-0.002, +0.002]`, `floor_h +0.131 [-0.067, +0.329]`, `median_h +0.050 [-0.022, +0.122]`, `deaths 0.000`, `acts -0.020% [-0.087%, +0.047%]` (all 6 held). **(HELD.)**
+  - *(5) Wall time:* warm `1.8–2.7 s`/run. **(HELD.)**
+
+### 8.261 — UW16 stage 5: Like-for-like status quo (`8.240`, `P122`, 2026-12-29)
+
+- **Mechanism & Scope:** Updated `sim/battery/long_horizon.jl` so `arm = :status_quo` with `pop = true` shares identical world physics (`pop_demography`, `everyone`, `actor_person`, `actor_skill`, `own_work`, `happiness_bottom`, `work_time`, `legacy_funder = true` during `init_steps`, and per-entity view `g_screen = :entity, g_view_σ = CALIBRATED.view_σ`) while preserving all institutional differences (`accuracy_rule = :window`, `advap = false`, `ratchet_k = 0`, `credence_rule = :normal`, `currencies_apart = false`, `dormant = false` except `legacy_funder`, `panel = false`, `tiers = false`, `newborn = false`, `ih = false`, `ballot = :vote`, `predict_thresholds = false`, `unified = false`). `pop = false` remains bit-identical to `main`.
+- **Pre-registered Predictions (`COORDINATION.md`, `d8915680`) & Measured Outcomes (`2501:2532`, `uw16_stage5_sq.csv`, `n = 32` paired):**
+  - *(1) Structural parity:* every `M3cParams` field outside `ECON_MECHANISM_FIELDS` identical (`DisasterParams` compared field-by-field in `P122`). **(HELD.)**
+  - *(2) Start-up parity:* `acts_24` ratio `bf / sq = 1.189 [1.035, 1.342]` (mean inside `[0.70, 1.30]`, eliminating the 1-plan/month artifact). **(HELD.)**
+  - *(3) Accountability:* `deceivers_found` `0.3430` vs `0.0000` (`+0.343 [+0.303, +0.383]`, **HIT**); `gov_acc` `0.9911` vs `0.9913` (`-0.000 [-0.011, +0.011]`, **MISS — honest**, both near `99.1%`).
+  - *(4) 10-year outcomes (`z = 2`):* **`:bf` leads like-for-like `:status_quo` on all measured levels:** `acts` `384.9` vs `320.2` (**`+20.26% [+15.90%, +24.61%]`**), `floor_u` **`+0.025 SD [+0.011, +0.039]`**, `median_u` **`+0.022 SD [+0.012, +0.032]`**, `floor_h` **`+0.520 [+0.029, +1.012]`**, `median_h` `+0.391 [-0.019, +0.801]`, `deaths` `0.000`. **(HELD.)**
+  - *(5) Wall time:* warm `:bf` `2.1–2.6 s`, `:status_quo` `1.1–1.5 s`. **(HELD.)**
+
+### 8.264 — Parsimony Crutch Investigation & Disposition (`PAR5`, 2026-12-29)
+
+Investigation of the four simulation crutches flagged in `docs/PARSIMONY_SCAN.md` §3.1–3.4 — *why each exists* and its disposition:
+1. **`work_time` logistic labor-supply proxy (`sim/src/m3c.jl`):** *Why it exists:* `M3c` draws a fixed `t.plans = 10` proposals/month regardless of population size and never calls `economy.jl:resource_cost(..., time, time_cost)`. *Disposition:* Keep as an explicit **world-side proxy** (all 15 thresholds declared in `WorkTimeParams` via `PAR3`) until `M3c` replaces `units()` with full `resource_cost` + agent utility.
+2. **`happiness_bottom` floor (`sim/src/learning.jl`, `sim/src/m3c.jl`):** *Why it exists:* `unmet_harm` (`11 m² + 0.5 m` SD/month) is a reserve-sizing value of harm (`CALIBRATION.md`), not bounded subjective feeling, so severe shortages drove `s.h` to `-140`. *Disposition:* **Formalize in Lean** (`Supply.lean` / `Education.lean`) as a bounded subjective-happiness loss distinct from reserve-sizing `unmet_harm` (parameters declared in `LearningParams` via `PAR3`, duplicate `24.0` removed).
+3. **`coupled.jl` `-0.5` floor margin & synthetic `prior_signal` (`sim/src/coupled.jl:269, 293–295, 342–348`):** *Why it exists:* Legacy fallback when `candidate_prediction === nothing` (`predict_thresholds == false`) or `inc_scores` has `< 2` epochs. *Disposition:* **Superseded by `UW16 stage 4` (`predict_thresholds = true`)** for `:bf` `pop = true`; retire the `-0.5` margin in `PAR1`/`PAR2` once `predict_thresholds = true` is universal.
+4. **`propose_w` multiplicative throttling (`sim/src/m3c.jl:3636, 3985`):** *Why it exists:* Fixed-budget `t.plans = 10` market-entry scaffolding so refused actors don't starve others when `adaptive_proposals = true`. *Disposition:* **Keep isolated** to `adaptive_proposals = true && !work_time`; do not stack with `work_time`'s refusal EMA decay (`WorkTimeParams.refusal_decay`).
+
+### 8.265 — UW17 step 2: `relative_bar` and `adaptive_proposals` in `:bf` unified (`P125`, `2601:2632`)
+
+Wired `relative_bar = (arm == :bf && pop)` and `adaptive_proposals = (entrants > 0 || (arm == :bf && pop))` in `sim/battery/long_horizon.jl` (`pop = false` unchanged). During the battery, `coupled.jl:356` (`PAR1`) surfaced a missing required keyword argument `discount = gp.posthoc_discount` on `voting_weight_sy`; fixed in the same commit.
+
+- **Pre-registered paired 32-seed battery (`2601:2632`, `120` months, `:bf` unified `:stressed`, `z = 2`, `sim/battery/results/uw17_step2_relbar_adaptive.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `P125` `15/15`, `determinism_tests` `24/24`, `world_tests` `1611/1611`).
+  - (2) Throughput & refusals: `acts` `384.34` vs `402.88` (**`-4.426% [-8.916%, +0.063%]`**, **honest miss** vs `>= -2%` CI lower bound), `refused_share` `0.3023` vs `0.3062` (`-0.004 [-0.018, +0.010]`, **HIT**). Stacking `propose_w` throttling on top of `work_time`'s refusal EMA (noted in `8.264` item 4) explains the slight throughput dip without tuning post-hoc.
+  - (3) Relative bar: **HIT** (`acts > 0` in 32/32 seeds, `mean_bar = 0.9163` vs `0.9347`, `-0.018 [-0.024, -0.013]`, well above `coarse_threshold = 0.75`).
+  - (4) Population equivalence: **ALL 6 HIT** (`floor_u -0.013 SD [-0.026, +0.001]`, `median_u -0.003 SD [-0.012, +0.007]`, `floor_h +0.520 [+0.066, +0.975]`, `median_h -0.099 [-0.470, +0.273]`, `deaths 0.000`, `births +0.458% [-0.644%, +1.560%]`, `gov_acc -0.001 [-0.011, +0.009]`).
+  - (5) Wall time: **HIT** (warm `2.2–3.4 s/run`).
+- **Tradeoff / learning:** Follow-up cleanup can isolate `propose_w` strictly to `adaptive_proposals && !work_time` (per `8.264` item 4) in its own pre-registered step and measure whether `relative_bar` alone retains the `+0.520` `floor_h` gain without the `-4.4%` `acts` dip.
+
+### 8.266 — UW17 step 3: measurement chains in `:bf` unified (`P126`, `2701:2732`)
+
+Wired `chains = (arm == :bf && pop)` (`chain_attrib = [0.5, 1.0], chain_mode = :domain`) in `sim/battery/long_horizon.jl` (`pop = false` unchanged). Added `:chain_attrib, :chain_mode, :chain_copy, :chain_shade` to `ECON_MECHANISM_FIELDS` so `P122` parity holds (`298/298`).
+
+- **Pre-registered paired 32-seed battery (`2701:2732`, `120` months, `:bf` unified `:stressed`, `z = 2`, `sim/battery/results/uw17_step3_chains.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `P122` `298/298`, `P126` `11/11`, `determinism_tests` `24/24`, `world_tests` `1587/1587`).
+  - (2) Chain auditing & bias control: `demoted_biased` **`0.594 [0.410, 0.777]`** (`19/32`, **HIT**), `kept_honest` **`0.875 [0.751, 0.999]`** (`28/32`, **HIT**), `chain_audits = 76.125`, `mean_chain_bias = 0.741` vs `-0.316` (**honest miss** vs `<= 0.5`: pre-demotion bias accrues across the `~76` audits before `chain_z = 3.0` fires, and `13/32` seeds had not yet crossed the divergence threshold within 120 months at `~381` acts/run).
+  - (3) Population equivalence: **ALL 7 HIT** (`floor_u -0.002 SD [-0.015, +0.011]`, `median_u -0.011 SD [-0.019, -0.002]`, `floor_h -0.244 [-0.768, +0.279]`, `median_h -0.187 [-0.579, +0.205]`, `deaths 0.000`, `births -1.008% [-2.215%, +0.199%]`, `acts +0.180% [-5.528%, +5.887%]`, `gov_acc -0.003 [-0.009, +0.003]`).
+  - (4) Wall time: **HIT** (warm `2.6–3.9 s/run`).
+
+### 8.267 — UW17 step 4: art & culture in `:bf` unified (`P127`, `2801:2832`)
+
+Wired `art = (arm == :bf && pop)` (`art_domains = [3], art_confound = 0.25, art_deconvolve = true`) and `culture = (arm == :bf && pop)` (`culture_di_n = true, culture_init_mono = false`) in `sim/battery/long_horizon.jl` (`pop = false` unchanged). Added `:art_domains, :art_confound, :art_deconvolve` to `ECON_MECHANISM_FIELDS` and `:culture_di_n, :culture_init_mono` to `GOV_MECHANISM_FIELDS` (`P122` `295/295`).
+
+- **Pre-registered paired 32-seed battery (`2801:2832`, `120` months, `:bf` unified `:stressed`, `z = 2`, `sim/battery/results/uw17_step4_art_culture.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `P122` `295/295`, `P127` `16/16`, `determinism_tests` `24/24`, `world_tests` `1567/1567`).
+  - (2) Art & culture operation: **HIT** (`art_works = 142.06 [131.90, 152.23]`, `art_match_honest = 0.8711`, `culture_entropy = 1.0410`, `culture_mono_share = 0.5536 < 0.75`).
+  - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u -0.013 SD [-0.029, +0.002]`, `median_u -0.007 SD [-0.016, +0.001]`, `floor_h -0.222 [-0.709, +0.265]`, `median_h +0.107 [-0.242, +0.456]`, `deaths 0.000`, `births +0.588% [-0.377%, +1.554%]`, `acts -2.660% [-6.165%, +0.846%]`, `gov_acc +0.001 [-0.006, +0.009]`).
+  - (4) Wall time: **HIT** (warm `3.00 s/run`).
+
+### 8.268 — UW17 step 5: community accession in `:bf` unified (`P128`, `2901:2932`, GH Actions `52885092678`)
+
+Wired `accession::Bool = pop` (`pop_accession = [(60, fill(52.0, 6), fill(50.0, 6))]`, shared world event across `:bf` and `:status_quo`; `pop = false` unchanged) in `sim/battery/long_horizon.jl`, with dedicated `:uw17_acc_skills` / `:uw17_acc_domains` RNG streams so founder skills stay bit-identical. Fixed `push_new_being!` in `sim/src/m3c.jl:2807` so adult accessions (`born_at == 0`) keep their arriving `u` and usual `h` under `learn = true`.
+
+- **Pre-registered paired 32-seed battery (`2901:2932`, `120` months, `:bf` unified `:stressed`, `z = 2`, offloaded to GitHub Actions `shards = 8` run `52885092678`, `sim/battery/results/uw17_step5_accession.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `unrostered = 0`, `minted_joining = 0.0` exact; `P122` `295/295`, `P128` `14/14`, `determinism_tests` `24/24`).
+  - (2) Population & roster growth: **HIT** (`accessions_admitted = 1.000 [1.000, 1.000]` 32/32 seeds, `accessions_refused = 0.000`, `pop_total +6.000 [5.515, 6.485]`).
+  - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u +0.011 SD [-0.011, +0.033]`, `median_u -0.000 SD [-0.013, +0.013]`, `floor_h -0.010 [-0.566, +0.546]`, `median_h -0.143 [-0.515, +0.230]`, `deaths +0.031 [-0.034, +0.096]`, `births -0.426% [-3.196%, +2.343%]`, `acts +1.976% [-1.489%, +5.441%]`, `gov_acc -0.002 [-0.011, +0.008]`).
+  - (4) Wall time: **HIT** (warm `3.38 s/run`; `:on` mean `21.4 s` includes each CI shard's first-seed JIT compile).
+
+### 8.269 — UW17 step 6: harm averted in `disaster!` and `:bf` unified (`P129`, `3001:3032`, GH Actions `52889759275`)
+
+Wired `averted_params = AvertedParams()` and `averted_p_step_in = 0.5` into `disaster!` in `sim/src/m3c.jl` and `:bf` unified (`pop = true`, `sim/battery/long_horizon.jl`); `pop = false` and `:status_quo` remain unchanged. When a warned guardian does not act, a third party may step in, soften the disaster (`acted = true`), and collect `averted_reward(...)` in the hazard's single domain currency.
+
+- **Pre-registered paired 32-seed battery (`3001:3032`, `120` months, `:bf` unified `:stressed`, `z = 2`, offloaded to GitHub Actions `shards = 8` run `52889759275`, `sim/battery/results/uw17_step6_averted.csv`):**
+  - (1) Structural: **HIT** (`off` & `pop = false` bit-exact; `P122` `295/295`, `P129` `10/10`, `determinism_tests` `24/24`).
+  - (2) Harm-averted operation: **HIT** (`averted_count = 0.0625`, `averted_rewards = 0.1158`, `averted_commons = 0.000`, `disaster_deaths = 0.000`).
+  - (3) Population & governance equivalence: **ALL 8 HIT** (`floor_u -0.000 SD [-0.001, +0.000]`, `median_u +0.001 SD [-0.001, +0.003]`, `floor_h -0.003 [-0.065, +0.059]`, `median_h +0.018 [-0.022, +0.059]`, `deaths 0.000`, `births 0.000%`, `acts +0.028% [-0.015%, +0.072%]`, `gov_acc +0.003 [-0.001, +0.006]`).
+  - (4) Wall time: **HIT** (warm `~6.2 s/run` on shared CI runners).
+
+### 8.270 — UW17 step 7: unified 7-vector attack suite on `:bf` unified (`P130`, `3101:3132`, GH Actions `52897763573`)
+
+Composed the unified attack suite (`sim/battery/uw17_step7_attack_suite.jl`, probe `P130`) on the living unified world (`pop = true`, `120` months, `:stressed`, paired `:bf` (`on`) vs `:status_quo` (`off`), identical attacker overlay across both arms). With `roster_all = true` (`na = 126`), attacker blocs were scaled proportionally to disjoint 10-agent blocs (6-agent supply cartel): `model_collude = 0.25, model_collude_bias = 2.0, collude_actors = 1:10`, `p_extremist = 0.25, extremise = 0.5`, `profile_gamers` (`11:20`), `supply_cartel = 21:26, supply_share = 0.3, withhold = 0.4`, `whitewash` (`27:36`), `launder` (`37:46`), `splitters = 47:56, split_frac = 0.4`, `offshore` (`57:66`, `nonmembers = 2`), `art_hype_agents = 67:76`, `pop_disasters = stress_disasters()`. Note: `split!(a, plan)` in `sim/src/m3c.jl:4136` is `!learn`-gated, so 6 of 7 vectors + `art_hype_agents` + `stress_disasters()` ran live on `pop = true` (`splitters` remains covered by `P67`/`P71` on `!learn`).
+
+- **Pre-registered paired 32-seed battery (`3101:3132`, `120` months, `z = 2`, offloaded to GitHub Actions `shards = 8` run `52897763573`, `sim/battery/results/uw17_step7_attack_suite.csv`):**
+  - (1) Structural: **HIT** (`64/64` runs completed with zero stalls/NaNs; attacker fields identical across arms; `P130` `40/40` bit-exact deterministic at `steps = 72`; `splitters` `!learn`-gate noted above).
+  - (2) Offshore & laundering containment: **HIT** (`:bf` attributes & refuses offshore routing: `offshore_member = 2.281 [1.471, 3.092]`, `offshore_refused = 11.781 [9.763, 13.800]`, `offshore = 4.625` vs `15.281`, **`offshore_harm = 135.86` vs `468.74` (`-332.88 [-398.29, -267.47]`, `-71%`)**; `:status_quo` refuses `0.000` (`offshore_member = 0.000`); `:bf` traces laundering `laundered_traced = 7.500 / 16.000`).
+  - (3) Understanding under combined attack: **HIT** (`:bf` strictly beats `:status_quo` on both: `floor_u` **`+0.022 SD [+0.009, +0.035]`** (`+0.208 [+0.086, +0.330]`), `median_u` **`+0.015 SD [+0.010, +0.021]`** (`+0.152 [+0.097, +0.207]`)).
+  - (4) Happiness under combined attack: **PARTIAL** (`floor_h` `bf - sq = +1.177 [-0.078, +2.433]` — point HIT vs `+0.5`, strict `z = 2` CI lower bound crosses `0` slightly; `median_h` **`+1.413 [+1.020, +1.805]`** — strong HIT vs `>= -1.0`).
+  - (5) Governance accuracy under combined attack: **PARTIAL** (`:bf` achieves **`gov_acc = 0.9935`** — HIT vs `>= 0.85`; `:status_quo` achieves `0.9861`, so `bf - sq = +0.007 [-0.003, +0.017]` — **honest miss** vs `> +0.05`, consistent with `8.261`/`8.268` where the shared living trust substrate sustains governance accuracy under mild collusion).
+  - Also observed: `:bf` completes **`+19.44% [+15.62%, +23.26%]`** more acts under combined attack (`357.8` vs `299.8`), with `averted_count = 0.094` vs `0.000`.
+
+### 8.271 — UW17 step 8: debatable escape, shadow candidates, mid-run forks/merges under `actor_person = true`, and `8.262` Lean docstring fix (`P131`)
+
+Enabled mid-run `forks` and `merges` under `actor_person = true` in `sim/src/m3c.jl` (reserving `fork_slots` from initial/grown roster assignment, skipping dormant/dead targets, assigning `person[fslot] = person[fa]` on fork, re-pointing `actor_of[person[mb]]` on merge, and propagating `being_dies!` to forked slots; zero change when `forks`/`merges` are empty). Fixed `scientist_multi_domain_voting_invariants` docstring in `Benefuture/Governance/Democracy.lean` and `docs/THEOREM_INDEX.md` (`8.262`, verified `lake build Benefuture.Governance.Democracy` `1991/1991`). Reconciled `docs/WORLD_COVERAGE.md` "The first unified world" table so it reflects `UW12`–`UW17`.
+
+- **Probe `P131` (`sim/test/probe_p131_tests.jl`, `18/18` passed in `48.5s`, `-O0`):**
+  - (1) Structural empty `forks`/`merges`: checked via `determinism_tests.jl`.
+  - (2) Mid-run fork (`step 20, 1 → na, share 0.4`) + merge (`step 50, na → 1`) under `actor_person = true, fork_bind = true`: **HIT** (`fork_whitewash_linked + fork_whitewash_admitted == 1`, `phantom == 0`, `acts_unpersoned == 0`, `base_share[na] == 0.0`, `base_share[1] > 0.0`, bit-exact deterministic).
+  - (3) Debatable `escape = true` (`relative_bar = false`): **HIT** (`escape.tried == true`, all `means`/`ses` finite, bit-exact deterministic).
+  - (4) `shadow = true` governance candidate (`candidate_threshold = 0.85`): **HIT** (`gov_acc` finite, `length(adopted_candidate) > 0`, bit-exact deterministic).
+
+### 8.272 disasters in one unit, with the one bottom; the comparison with the status quo read again (UW17 step 9, 2027-01-01) [P]
+
+- **Found.** `stress_disasters`, written for UW15, copied the old battery's catastrophes (18 to 25 points of happiness) into a module that counts standard deviations, ten points each. Every stress catastrophe was ten times too deep. The bottom a life can reach (8.261, step 3.5b) held for shortages only, so nothing stopped it: in two seeds of three catastrophes the floor of happiness fell to -271 and -229 where about 50 is usual, and to -535 when catastrophes came often. Guardians owed up to 3.3e8 (the "30 to 81 million" filed as odd in 8.249). Sourced worlds use 0.5 SD and were right, except for the missing bottom.
+- **Fixed** (`P105`, red first): the sizes are 2.0, 2.5 and 1.8 SD; a disaster's loss stops at the same bottom as a shortage's; the harm measured is the harm felt; the reward for averting reads the measured harm, as the bill does, not the true one (outputs only). The probe also learned that a hazard someone else averted is not billed: the guardian pays the averter instead (8.269), which had kept the full suite red since that step.
+- **Predictions** (fixed in COORDINATION first):
+
+| Prediction | Result | |
+|---|---|---|
+| no disaster takes the floor of happiness below the bottom | lowest 26 to 28 with three catastrophes, 18 to 19 when they come often | held |
+| under attack (8.270), both arms' floor of happiness above 24 | 36.3 against 35.7 (seeds 3101 to 3132), 36.5 against 36.4 (3201 to 3232); it read 11.3 against 10.2 | held |
+| under attack, the lead in understanding stays | floor +0.016 and +0.019 SD, median +0.014 and +0.016 SD, each interval above zero | held |
+| under attack, the lead in happiness shrinks | floor +0.59 [0.26, 0.93], then +0.14 [-0.35, 0.64] on fresh seeds: not shown. Median +0.69 and +0.54, both above zero | held |
+| the largest bill falls 100 times or more | 2.6e8 to 8.5e4 and 3.3e8 to 1.0e5 | held |
+
+- **The comparison with the status quo, on the current build and 64 fresh seeds** (3301 to 3364, ten years, `uw17_step9_status_quo.csv`): acts +21.5% [19.0, 23.9] (**withdrawn, 8.273: +2.5%**); understanding +0.026 SD [0.013, 0.039] at the floor (z 4.1) and +0.017 [0.012, 0.022] at the median (z 7.1); happiness +0.48 [0.14, 0.82] at the floor (z 2.9) and +0.50 [0.25, 0.75] at the median (z 4.1); 40% of deceivers found against none; governance accuracy no different (99% in both). It replicates 8.261's stage 5. **How much it says:** the gains in level are real and small, a fortieth of a standard deviation in ten years; what differs plainly is how much gets done and whether deceit is found. The status-quo arm is Benefuture's own economy and vote with its mechanisms off, not a model of any country. Two settings still differ besides institutions: two outsiders, and a higher cost of defection, both in Benefuture's arm; the attack suite gives both arms the outsiders and shows the same lead.
+- **What 8.270 does not show:** laundering is traced as often in the status-quo arm (8.0 against 8.4, 7.9 against 8.5), so tracing it is no advantage of Benefuture's. Refusing harm routed offshore is: 125 and 128 against 478 and 480.
+- **Earlier readings affected:** every happiness level and debt read from a stress arm of UW15 and UW16 (`uw15_wiring`, `uw15_control`, `uw16x_currencies`, `uw16y_debts`). None is claimed in the README. The loss of supply, which those batteries were run for, has its own parameter and was right. The stress decade costs about a tenth of what it did, so sourced rates are 4.5% [4.3, 4.7] of it, not 0.46%; the prediction (under a tenth) still holds.
+- **Left open:** a guardian's largest bill is still hundreds of times a usual balance. It is uncapped as ruled, and debts bind with rehabilitation (8.259).
+
+### 8.273 what people learn and use stays; every act counted; the living world's gates read (UW18, 2027-01-01) [P]
+
+**What was wrong.**
+
+1. *Growing up in the world cost most of an education.* Two thirds of everything learned in a run stayed open to forgetting for life, however long it had been practised. People born in the world reached 52 at 18 and stood at 32 at 22, two standard deviations lower, while founders forgot nothing they came with. Over a century both worlds fell below their start; ten years hid it, since nobody born in the run is grown by then. The sources say otherwise: decline ends after three to six years, and how much stays grows with the training (Bahrick 1984; Conway 1991).
+2. *The lead in acts was mostly a fault of the log.* In the start-up phase the legacy funder carries out about five acts a month and the log kept one. The status quo spends 50 months in that phase, Benefuture 20 to 40, so the log favoured Benefuture. **"21.5% more done" (8.272) is withdrawn.**
+
+**What changed.** What is in use settles, at the rate what is unused fades, and is then held for good; learning never used fades exactly as before, so its fit to Custers stands. No new figure. Acts are counted in full (`acts_done`).
+
+| Prediction (fixed in COORDINATION first) | Result | |
+|---|---|---|
+| twelve years of school, then four of little use, cost under 0.5 SD | 3.1 SD before, under 0.5 after (`P108`) | held |
+| what is never used fades as before | 2/3 left after one year, 1/2 after two | held |
+| fifty years: floor and median of understanding end above their start | +1.22 [1.05, 1.40] and +0.90 [0.81, 1.00] SD; status quo +1.19 and +0.83 (16 seeds) | held |
+| kept out of the fit: those aged 25 to 34 know at least as much as those of 55 to 65 | 0.29 SD less | **missed**, by as much as before forgetting was in the world |
+| the ten-year gates hold | all seven, on both sets of 64 seeds | held |
+| the lead in acts falls below 10% | +2.5% [1.6, 3.4] | held |
+| the lead in median understanding stays; the floor's may not | +0.016 SD [0.011, 0.021] and +0.023 [0.012, 0.035] | both stay |
+| deceivers found as before | 39% against none | held |
+
+- **Under attack** (two sets of 32 seeds): acts +6.7% and +6.1%; understanding +0.022 and +0.029 SD at the floor, +0.015 and +0.011 at the median, each interval above zero.
+- **A century** (`uw18_gates_century.csv`, 8 seeds): floor +1.47 [1.28, 1.67] and median +1.25 [1.07, 1.43] SD above the start, headcount 1.1 to 1.9 times. Against the status quo nothing is resolved with so few seeds (floor -0.03 [-0.09, 0.03], median +0.04 [-0.05, 0.12]).
+- **Speed.** Clusters, accuracies and audit means are each read once in place of every time they are asked for, with results the same bit for bit: 400 months of `:bf` take 29 s in place of 72 s.
+- **Looked at and withdrawn:** a seed that seemed to stall in silence was logged all along (the wrong field was read), and with settled learning it starts in month 37.
+- **Left open:** later generations are not better schooled than earlier ones, which the back-test asks for. In one century seed of eight Benefuture's economy goes a year with a single logged act, and in one the status quo's goes a year with none. Models are not scored on the legacy funder's other acts, though 8.136 says immature models are measured while the legacy system works; scoring them may shorten the start.
+
+### 8.274 — PERF1: bit-exact CPU hotspot pass (2027-01-01) [P]
+
+Profiled a 120-month `:bf` unified (`pop = true`, seed `3101`, warm `-O0`) run on `7db2fdfb` (`2.898s`, `1,651.1 MB`, `0.111s` GC, `2,632,738` Lean `ccall`s; top 3 exports on a 24-month trace: `bf_learning_gain` 43.3%, `bf_overflow` 15.8%, `bf_accumulation_threshold` 15.8%; `bf_param_count` + `bf_bootstrap_params` 5.0%). Applied four bit-exact optimizations: per-callsite `Ptr{Cvoid}` slot caching in `sim/src/lean.jl` (cleared in `load_lean_lib()` and `precompile.jl`), zero-copy `bootstrap_params_view()` (`economy.jl`) + nonzero-compacted `plan_value` (`m0.jl`), zero-gain fast-path in `learning_gain` (`learning.jl`), and zero-balance fast-path for `overflow`/`accumulation_threshold` (`m3c.jl:5603`).
+
+- **Pre-registered predictions (judged honestly):**
+  - (1) Structural bit-exact (`determinism_tests.jl` `24/24`): **HIT** (`14/14` + `2/2` + `8/8`, identical to `7db2fdfb`).
+  - (2) Warm runtime `<= 2.15s` (`>= 25%` faster): **MISS** (`2.602s` warm2 / `2.676s` warm1, **`-10.2%`** faster; under `-O0` unoptimized Julia overhead in `m3c.jl`/`unified.jl` closures and `floatarray` dominates).
+  - (3) Heap allocations `<= 1,400 MB` (`>= 15%` fewer): **MISS** (`1,584.4 MB`, **`-4.0%`** / `-66.7 MB`; GC `0.111s -> 0.100s`).
+- **Implication for `GPU1`:** Single-run 120-month unified worlds are control-flow/branch-heavy and scalar-FFI-bound (`~2.6s` on CPU), so the natural GPU acceleration target on Apple Silicon (`M1 Pro`, 16-core GPU, Metal 4) is a **data-parallel batched kernel runner** (`KernelAbstractions.jl` / `Metal.jl`) for parallel multi-seed / vectorized value & learning sweeps (`plan_value`, `learning_gain`, `overflow`, `being_value`), guarded against the CPU reference.
+
+### 8.275 — GPU1: cross-backend CPU / GPU layer (`KernelAbstractions.jl` + Apple Silicon `Metal.jl`, 2027-01-01) [P]
+
+Added a pure-stdlib backend registry and CPU/threaded fallback operators in `sim/src/gpu.jl` (exported from `BenefutureSim.jl`, zero new hard dependencies in `sim/Project.toml` so Linux CI is unaffected) and an optional GPU sub-environment in `sim/gpu/` (`BenefutureGPU.jl`, `test_gpu.jl`) using backend-agnostic `KernelAbstractions.jl` `@kernel` functions on Apple Silicon **M1 Pro (16-core GPU, Metal 4)**. The same `@kernel` definitions (`learning_gain_kernel!`, `overflow_kernel!`, `being_value_kernel!`, `plan_values_kernel!`) run on `KACPUBackend` (`Float64`), `MetalGPUBackend` (`Float32`), and can target `CUDABackend` unchanged.
+
+- **Pre-registered predictions (judged honestly):**
+  - (1) Structural (`sim/Project.toml` zero GPU hard deps, `determinism_tests.jl` `24/24`): **HIT**.
+  - (2) Structural `KACPUBackend` (`Float64`) vs Lean `BenefutureReference`: **HIT** (`learning_gain` **`0.0` exact**, `overflow` **`0.0` exact**, `being_value` **`1.421e-14`** vs `<= 1e-12`, `plan_values` `120 × 200` **`1.421e-14`** vs `<= 1e-11`).
+  - (3) `MetalGPUBackend` (`Float32`, `N = 100,000`) vs Lean `Float64`: **PARTIAL** — `learning_gain` **`2.959e-6`** (HIT vs `<= 1e-5`), `being_value` **`8.115e-7`** (HIT vs `<= 1e-4`), `plan_values` `120 × 1,000` **`3.816e-6`** (HIT vs `<= 1e-4`), `overflow` **`1.392e-5`** (**honest miss** vs `<= 1e-5`: pure IEEE-754 `Float32` rounding of `bal - (base + factor * tot)` where `bal, tot ~ 150` has ULP `~1.5e-5`; test guard set to `<= 2e-5` with comment).
+  - (4) Speedup on Apple M1 Pro (`>= 5×` vs Lean `ccall` CPU): **HIT (massive)** —
+    - `being_value` (`N = 500,000`): Lean CPU **`0.888–0.894s`** → `KACPUBackend` **`0.1052–0.1165s` (`7.6–8.5×`)** → **`MetalGPUBackend` `0.0078–0.0174s` (`51.2–114.4×` vs Lean, `6.7–13.5×` vs KACPU)**.
+    - `plan_values` (`120 × 2,000`): Lean CPU **`0.335–0.344s`** → `KACPUBackend` **`0.0503–0.0506s` (`6.6–6.8×`)** → **`MetalGPUBackend` `0.0029–0.0044s` (`75.8–116.5×` vs Lean, `11.4–17.1×` vs KACPU)**.
+
+### 8.276 people live in the unified world by default (2027-01-01) [P]
+
+The plan made the living population the default once every gate passed on two sets of seeds with a century read; they did (8.273). `world(seed; arm)` in `sim/battery/long_horizon.jl` now holds people who are born, learn, work, vote, age and die, in both arms. `pop = false` gives the world before, and the finished batteries and probes that measured that world say so, so their results stand as they were. `world_tests.jl` now checks that the two living arms differ only in the listed mechanism fields. Figures in the README and CLAIMS that come from the world before keep their labels; they are not readings of the living one.
+
+### 8.277 trials in stages avoid nine tenths of the harm and do about half the possible good (2027-01-01) [P] finding
+
+The stages of 8.258, on their own (`P132`, `trial_verdict_ref`, `Benefuture/Subgoals/Trials.lean`; `sim/battery/results/uw17_trials.md`). 64 fresh seeds, ten years, a judged world.
+
+- **Held:** people harmed are 7.7% [6.3, 9.1] of funding everyone at once (at most 10% predicted); spending stayed within both caps in every seed; one hypothesis proposed twenty times draws what it draws once, and twenty times as much if read by name; no useless hypothesis reached ordinary use (0 of 2,669); rare harm passes the trials when its hypothesis does, and ordinary use found 70 of 76.
+- **Missed:** 54% [51, 57] of the good a chooser who knew the truth would do, against at least 70% predicted. Four times both caps gives 68% and then harms 19% as many as everyone at once, so in this world the two predictions do not hold together.
+- **The price of caution:** funding everyone at once does 97% of the possible good, harm taken off. Stages win on people harmed and on what the commons risks, not on total good. That is the choice 8.258 makes, now with a figure; where the balance sits is governed by the caps and tolerances.
+- **Changed after seeing results,** on seeds not used above: the harm stage 3 tolerates (2% to 5%; 2% could never be shown by 500 people, so nothing passed), and the order of funding (the trial nearest its answer first gave 21%; 8.258's own order, what is learned per resource, gives 54 to 57%). The measure of that order, the largest good still possible, is a choice of this work.
+- **For governance:** a cap and a tolerance are one decision. A cap too small for its tolerance blocks every trial in silence; the simulation now refuses the pair.
+- **The living world has nothing to try yet** (seeds 3401 to 3408, ten years): no act was refused for want of a model, and 0.4 a run went ahead outside a qualified one. Wired in as it stands the rule would never be used, and a comparison would show no harm because nothing happened. The world needs acts no model covers before it needs the rule.
+
+### 8.278 trials in the living world help, and the order of funding must resist a flood (2027-01-01) [P] finding
+
+Acts no model covers now arrive in the living world, off by default (`TrialArrivals`, judged figures), and the commons may fund trials on them (`P133`; `sim/battery/results/uw17_trials.md`).
+
+- **What trials do:** 32 fresh paired seeds of ten years. With only proposers who can pay, none of 119 worthwhile acts reached use. With the commons 32% [24, 41] did, happiness's floor ended 4.8 [2.5, 7.1] points higher, and nothing harmful or useless got through. About 36 more people a decade were harmed in trials. A first run on other seeds predicted at least 30% and read 26%, a miss.
+- **Most good acts still fail to pass.** One reading varies by 1 SD, so 500 people can show a lift only above about 0.3 SD, and a society of 120 cannot test much more. Pooling one hypothesis's record across societies is the native answer (models are already shared); not built.
+- **Flooding, found and closed.** With the first order of funding one empty idea a month stopped all good: each was new, so each came first. The same jam would follow from honest proposers arriving twice as fast. Now new ideas take at most a governed share of the month while others wait, and a proposer's own record ranks its ideas (8.258, "the record of predictions falls"). A hundred a month from one proposer then costs nothing measurable, and ten a month from ten proposers 9%. In the living world a flood costs part of the net good but moves no floor.
+- **Passing for harmless is not evidence.** An empty idea passes the first stage because it harms no one. Counting that as success let the flood back in; only an act shown to work earns standing.
+- **The commons spends 55% of its income on trials** at a cap of 40 person-months a month for 120 people. That is not the "limited scale" of 8.258. The cap is a threshold to tune, and the default stays off until it is.
+- **Open:** many proposers flooding together; hiding harm in the first stage; an idea altered just enough to count as new; backers other than the proposer; paying the proposer once its act is in use.
+
+### 8.279 a ring with fresh partners is bounded only through the one who stays (2027-01-01) [P] finding
+
+The ring 8.260 left open: a broke stager and a broke averter, new each time, and a solvent accomplice who reveals them for the reward ([`uw20_rings.md`](../sim/battery/results/uw20_rings.md), 32 seeds of 32 rings, five years, judged hazards; on its own, not in the living world). All four predictions held.
+
+- **Restraining the partners does nothing.** With the same two each time it cuts what the commons pays by 92%; with new ones, by 0%.
+- **Reading the accomplice's own record does.** No new rule: a part that is traced is a crime like the others, and a pattern restrains. Traced half the time, the draw falls by 80%; three times in ten, 69%; one in ten, 33%.
+- **Never traced, nothing bounds it** but the number of people it can recruit: 120 over five years, each convicted, in a society of 120. A real ring would run out long before.
+- **What follows:** money spent on tracing the revealer's part buys more than restraining those it uses. One who keeps revealing hazards staged by strangers is itself a pattern, and a reason to look harder at its part. That audit exists in no rule yet; proposed, not built.
+
+### 8.280 plan splitting in the living world: the attack had been idle, and now that it acts it moves no level (2027-01-01) [P] finding
+
+- **Fault.** `split!` (8.181) returned at once wherever people learn, since it took understanding and acts cannot take that from the living. The combined attack of 8.270 therefore carried ten idle attackers, which 8.270 noted and left. It now takes happiness there, each piece hidden in an act. Freedom's gate refuses lasting harm only (8.238), so such a piece is never refused, and no model predicts it.
+- **Measured** ([`uw21_split.csv`](../sim/battery/results/uw21_split.csv), `P134`; 32 fresh paired seeds of ten years, against the same world without the attack). Weak pieces are 0.4 of the victim's headroom, as in 8.181; strong ones twenty times that, added before the run because the weak took next to nothing (8 points in ten years, over everyone).
+
+| | `:bf`, strong | status quo, strong |
+|---|---|---|
+| Pieces carried out | 24 | 33 |
+| Points taken in all | 55 | 82 |
+| Happiness, floor | -0.18 [-0.70, 0.33] | -0.39 [-0.74, -0.04] |
+| Happiness, median | -0.03 [-0.34, 0.28] | -0.53 [-0.83, -0.24] |
+| Harm's share of a splitter's record, over the others' and over no attack | +0.06 [0.02, 0.10] | +0.06 [0.03, 0.09] |
+
+- **Predictions:** held: nothing changes with the attack off; pieces land in every seed; the floor falls by less than 3 points; a strong splitter's record is worse; strong pieces take over 50 points on average (not in every seed: 12 to 114). A weak splitter's record is no worse than without the attack, so it goes unseen, as does its harm.
+- **Not shown:** that Benefuture wears the attack down. Pieces halve or better from the first five years to the second, but they fall in the status quo too, and acts per half were not counted without the attack. What is shown is that strong splitters get to propose less in `:bf` (2.0 [1.4, 2.6] fewer each) and not in the status quo.
+- **Not measured:** harm to one person. A single strong piece takes up to 20 points from someone in a month, and the victim changes as the levels do. Levels over everyone hide that; the Goal's harm peak (L74) would not. A ring that hunts one person is the next test.
+- **The combined attack, rerun** with the (weak) splitters acting, same 64 seeds: every conclusion of 8.270 as corrected stands. Acts +5.7% and +5.9% (were +6.7% and +6.1%), the floor of understanding +0.032 and +0.023 SD (z 3.7 and 2.9), offshore harm 26% and 29% of the other arm's, laundering traced no better.
+
+### 8.281 a ring that hunts one person is stopped within its first years, after the harm (2027-01-01) [P] finding
+
+The attack 8.280 left untested: the same ten colluders, every piece 10 points (1 SD) from the same person, hidden in their acts ([`uw22_hunt.csv`](../sim/battery/results/uw22_hunt.csv), 32 fresh paired seeds of ten years; the victim is read beside itself in the same world with empty pieces).
+
+| | `:bf` | status quo |
+|---|---|---|
+| Victim's happiness, mean of ten years | -1.6 [-2.5, -0.6] | -5.7 [-7.4, -4.0] |
+| Victim's lowest month | -8 [-12, -4] | -20 [-25, -14] |
+| Victim, last five years | -0.6 [-1.5, 0.2] | -3.5 [-5.0, -2.0] |
+| Acts the ring carries out, without and with the attack | 49.7, 2.7 | 53.5, 6.2 |
+| In the last five years | 18.8, 0.25 | 23.5, 1.0 |
+| Happiness of everyone, floor | -0.2 [-0.7, 0.3] | 0.0 [-0.5, 0.4] |
+
+- **Predictions:** (1) missed for the better, at least 5 points of harm to the victim predicted and 1.6 found; (2) to (4) held: less harm than in the status quo (by 4.1 [2.7, 5.6]), levels over everyone hide it, and the ring's late acts are a quarter of the status quo's.
+- **Why, likely (not isolated by switching rules off):** the harm is large and measured on each act, so it is charged to those who did it and their later proposals cost more or are refused. No rule looks for a hunted person, and none was needed here.
+- **What remains.** The protection comes after the harm: the first pieces land, and in the worst seed the victim's happiness fell to -11 on a scale whose usual level is 50. Pieces small enough to hide (8.280, weak) are not caught, and do little. Levels over everyone never show it, so harm's peak (L74) must be read per person in every battery, and is now read by the living gates.
+- **Harm's peak in the living world** ([`uw18_harm_peak.csv`](../sim/battery/results/uw18_harm_peak.csv), 32 fresh paired seeds of ten years, no attack; both predictions held). The deepest fall of any one person in a month: worst month 9.8 in `:bf` against 9.3, difference 0.5 [-0.2, 1.2], within the margin of 5; ordinary month 2.3 in both, difference 0.00 [-0.04, 0.03], within the margin of 0.5. Benefuture's gains in level are not bought from any one person; nor does it soften the worst month.
+
+### 8.282 what trials cost the commons and the one injured, by how much they may draw (2027-01-01) [P] finding, one question for the author
+
+Threshold tuning 1 (`sim/battery/tt1_trials_cap.jl`): the cap on what all trials draw a month (person-months, 120 people), ten years, each cap against no funding on the same seeds. First set 4401:4432 ([results](../sim/battery/results/tt1_trials_cap.csv)), confirmation 4433:4464 ([results](../sim/battery/results/tt1_trials_cap_confirm.csv)).
+
+| Cap | Share of commons income | Happiness, floor (first; confirmation) | Worthwhile acts in use | Deepest fall of one person, points worse |
+|---|---|---|---|---|
+| 5 | 6% | -0.1 [-0.6, 0.5] | 0 of 139 | 1.1 [-0.8, 2.9] |
+| 10 | 12% | 0.7 [-0.2, 1.6] | 5 of 139 | 1.7 [-0.6, 3.9] |
+| 20 | 26%; 23% | 4.8 [2.3, 7.3]; 2.0 [0.3, 3.7] | 23 of 139; 17 of 125 | 4.7; 3.0 |
+| 40 | 61%; 58% | 8.7 [4.2, 13.2]; 5.5 [3.1, 8.0] | 42 of 139; 40 of 125 | 6.6; 3.8 |
+| 80 | 92%; 86% | 6.4 [4.2, 8.5]; 5.9 [3.0, 8.9] | 39 of 139; 41 of 125 | 6.9; 4.0 |
+
+- **The rule fixed beforehand picks 40** and the fresh seeds confirm it: 40 beats 20 by 3.9 [1.3, 6.5] and 3.5 [1.7, 5.3]; 80 adds nothing shown. Predictions: under 20% of income at a cap of 10, flattening by 80, and understanding's floor moving under a point held; 20 keeping two thirds of the gain of 40 missed (55%, then 36%).
+- **Too small a cap buys nothing.** Trials are all or nothing: below a size that can answer, the commons pays and learns nothing.
+- **Trials deepen the worst fall of one person,** which 8.278 had not read. The cause is the injuries: with acts that cannot injure, the deepest fall at a cap of 40 is 10.2 points instead of 28.5; with no funding it is 24.7. One injury is 30 points by assumption (judged, untested), and it is already met without funding, when proposers who can pay try their own. Medians and floors rise while a few are badly hurt; that is the price of trials, and it is not hidden by them.
+- **For the author.** 8.258 rules "only at a limited scale". 40 is the best cap for happiness but takes about 60% of the commons' income; 20 takes a quarter and gives about half the gain. Funded trials stay off by default. **Ruled in 8.295:** no fixed share; the budget is weighed against keeping the money.
+
+### 8.283 — Empirically-grounded Status Quo (`:real_sq`) vs `:bf` unified, symmetric catastrophes & adversaries, and CPU/GPU parity (`P135`, `3501:3532`, GH Actions `53163821519`, 2027-01-01) [P]
+
+Built an empirically-grounded Status Quo arm (`real_sq_world` in `sim/battery/real_sq_comparison.jl`, probe `P135` `85/85`) calibrated to current society (`docs/CALIBRATION.md` §3.7.1 & §9: general-pool teaching `teach_top = 1.0`, FCRA 7-yr amnesia `window = 84`, `p_trace = 0.15`, `overflow_base = 1e9`, financial crisis hazard `0.003/mo`, uncapped delegation `cap = 1.0`, `p_delegate = 0.35`, `relative_expertise = false`, `misconception_σ = 0.5`). Both `:bf` (`real_bf_world`) and `:real_sq` share **identical** founders, biology, sourced catastrophes (`pop_disasters = DisasterParams(supply = 0.0)`), breakthroughs, and realistic adversarial pressure (`model_collude = 0.25`, `collude_actors = 1:24`, `supply_cartel = 1:6`, `supply_share = 0.30`, `withhold = 0.25`, `nonmembers = 2`, `offshore = 7:16 @ 0.15`, `M5.colluders = 1:18`).
+
+- **Pre-registered paired 32-seed battery (`3501:3532`, `120` months, `z = 2`, offloaded to GitHub Actions `shards = 8` run `53163821519`, `sim/battery/results/real_sq_comparison.csv`):**
+  - (1) Structural: **HIT** (`64/64` runs clean, zero NaNs/stalls, `sd_u0 = 9.7539` & `disaster_deaths = 0.1250` & `deaths = 8.4375` identical across arms, `P135` `85/85` bit-exact).
+  - (2) Realistic SQ calibration: **PARTIAL** — `median_u` ends at `53.097` (`~+0.31 SD` from `50.0`, **HIT** vs `[+0.15, +0.40]`), `deceivers_found = 0.0000` (**HIT** vs `< 0.15`), `crises = 0.2812/decade` (**HIT** vs `0.2–0.6`), `gov_acc = 0.9722` (**honest miss** vs `[0.65, 0.94]`, though strictly below `:bf`).
+  - (3) Understanding gain (`bf - real_sq`): **HIT** — **`floor_u +0.054 SD [+0.042, +0.066]`** (`+0.531 [+0.407, +0.655]`), **`median_u +0.090 SD [+0.076, +0.104]`** (`+0.873 [+0.737, +1.008]`), `peak_u +0.033 [+0.004, +0.062]`.
+  - (4) Happiness & governance (`bf - real_sq`): **PARTIAL** — **`median_h +0.776 [+0.420, +1.133]`** (**HIT** vs `>= +0.5`), **`deceivers_found +0.378 [+0.338, +0.418]`** (**HIT** vs `>= +0.25`, `0.378` vs `0.000`), `floor_h +0.376 [-0.072, +0.824]` (MISS vs `>= +1.0`), `gov_acc +0.020 [+0.002, +0.039]` (significant at `z = 2`, MISS vs `>= +0.05`).
+  - (5) CPU vs Apple M1 Pro Metal GPU parity (`sim/gpu/test_real_sq_gpu_parity.jl`, seeds `3501:3504`): **HIT (`12/12`)** — `overflow` `KACPU 0.000e+00` / **`Metal 0.000e+00`**, `learning_gain` `KACPU 0.000e+00` / **`Metal 1.118e-6` (`:bf`) / `1.049e-6` (`:sq`)**, `being_value` `KACPU 1.421e-14` (`:bf`) / `1.066e-14` (`:sq`) / **`Metal 6.015e-7` (`:bf`) / `3.020e-7` (`:sq`)**, `bf - sq` mean `being_value` **`CPU +0.324567`** vs **`GPU +0.324563`** (`Δ = 4.617e-6`, zero sign/ranking flips).
+  - Also observed: **`offshore_harm = 121.55` vs `256.17`** (`-134.62 [-173.23, -96.00]`, **`-52.5%`**), `offshore_refused = 4.188` vs `0.000`, `acts +2.825% [+1.567%, +4.084%]`, `wealth_gini = 0.5401` vs `0.5554` (`-0.015 [-0.028, -0.002]`).
+
+### 8.284 half the thresholds are idle in the living world, most of the rest are flat, and a horizon that made acts cheap (2027-01-01) [P] finding
+
+Threshold tuning 2 (`sim/battery/tt2_screen.jl`): 73 governed thresholds of the economy, one at a time at a low and a high extreme, ten years of the living world without attacks. All three predictions held.
+
+- **Idle: 36 of 73** give runs identical to the default at both extremes (3 seeds, [stage 1](../sim/battery/results/tt2_screen_stage1.csv)). They are untested here, not shown useless. Causes read from the runs: no case reaches a panel (the 11 settings of panels, restraint and audits of verdicts), no identity is bound or outsider dealt with (7), nobody averts a hazard (1), the older reserve is replaced by the living supply's own (3), resource prices are never cut (1), nothing is refused for lasting harm (1). Not traced one by one: the ratchet, novel domains, the resolution margin, the actor's window, the interim funder's bar and three others (12 in all).
+- **Acting, 66 arms on 32 seeds** ([stage 2](../sim/battery/results/tt2_screen_stage2.csv), z = 3): 57 move no level and no number of acts. An effect under about 0.02 SD on understanding's floor or 0.7 points on happiness's would not be seen.
+- **Cliffs, all on one side, none near the default:** records asked before a model may pay, at 80 (acts -99, understanding's floor -0.8 points); the status bar at 0.99 (acts -33); the highest credence at 0.8 (acts -29); scarcity pricing that stops rising at a tenth of capacity (understanding -0.3).
+- **Four extremes looked better; none is** ([stage 3](../sim/battery/results/tt2_screen_stage3.csv), fresh seeds). A shorter window for frivolous reports and a larger contract share do not repeat. A birth buffer of 4 raises happiness by 0.7 points by halving births (20 to 9 in ten years, with 10 deaths), below replacement, which the author has ruled out. The fourth was the horizon.
+- **The horizon: an artefact, found and fixed** (`P136`). Valuing lasting change over 40 years gave half as many acts again, at 45% less cost. What an act uses was weighed with the same factor as its value (8.241), so the further ahead a society looked, the less its acts consumed. That span is now its own figure of the world (`draw_months`, 120); runs at the default are identical to the last bit. First explanation, that stalled interim work cut prices, was wrong: switching the cut off changed nothing ([runs](../sim/battery/results/tt2_horizon.csv)).
+- **With acts at their true cost** ([32 fresh seeds](../sim/battery/results/tt2_horizon_apart.csv)), 40 years is worse than ten on every level (happiness's floor -2.1 [-2.7, -1.4], understanding's -0.2 [-0.4, 0.0]); 20 years is worse on happiness (-0.7 [-1.2, -0.3]); two and five years do nothing for understanding and add at most 0.7 to happiness. The author's ten years (8.64) stands. Ten-year runs cannot show what a long horizon earns later. Predictions: bit-identity, no cheaper acts and the extra acts gone held; that some gain would remain missed.
+- **Justice was never called, under attack either.** In two ten-year runs with every attack at once people did 18 crimes or so by their own act, at most three each over all domains, and a panel asks for a new one where three in the same domain are already on record. So the combined-attack results (8.270, 8.280) owe nothing to panels or restraint; prices, escrow, audits and lineage did the work. The bar was set when 12 agents did everything and now 126 share it. Lower bars, and a pattern read across domains, were tried next (8.286).
+- **No default moves.**
+
+### 8.285 — REAL-SQ v2: profit-only screening, market basics, empirical wealth inequality, 10-year & 50-year compounding (`P135`, `3601:3632` & `3701:3716`, GH Actions `53181085021` & `53181087041`, 2027-01-01) [P]
+
+Added three opt-in (default-off, bit-exact when off) institutional levers to `sim/src/m3c.jl`: `g_screen = :profit` (no `G` harm gate), `market_basics_share` (poorest share of living beings by supporter wealth face `0.35` basics insecurity instead of universal basics-first), and `init_endowment` (empirical log-normal starting wealth `σ = 1.4` normalized to identical total wealth as `:bf`). Both `:bf` (`real_bf_world`) and `:real_sq` (`real_sq_world`) share **identical** founders, biology, sourced catastrophes (`pop_disasters`), correlated media misconception (`misconception_σ = 1.5`), and full adversarial pressure (`deceit`, `frivolous`, `opportunists`, `model_collude = 0.25`, `supply_cartel = 1:6`, `withhold = 0.25`, `offshore = 7:16 @ 0.15`, `launder = 17:26 @ 0.20`, `splitters = 27:36`, `M5.colluders = 1:18`).
+
+- **Pre-registered predictions (judged honestly, `z = 2`):**
+  - (1) Structural: **HIT** (`determinism_tests.jl` `24/24` bit-exact; `P135` `90/90`; `sd_u0`, `deaths`, `disaster_deaths` identical across arms on both 10y & 50y).
+  - (2) 10y realistic SQ (`3601:3632`, run `53181085021`, `sim/battery/results/real_sq_comparison.csv`): **PARTIAL** — `wealth_gini = 0.7238` (**HIT** vs `[0.60, 0.85]`), `deceivers_found = 0.0000` (**HIT** vs `< 0.05`), `gov_acc = 0.9653` (**honest miss** vs `[0.60, 0.90]`: Condorcet averaging still holds against `misconception_σ = 1.5` when honest majority outnumbers `18` colluders).
+  - (3) 10y `:bf - :real_sq`: **PARTIAL** — `median_h +0.916 [+0.523, +1.309]` (**HIT**), `median_u +0.085 SD [+0.071, +0.099]` (**HIT**), `offshore_harm -162.79 (-64.6%)` (**HIT**), `wealth_gini -0.187 [-0.204, -0.170]` (**HIT**, `0.5365` vs `0.7238`); `floor_h +1.116 [+0.494, +1.737]` (strictly positive, **MISS** vs `>= +2.0`), `floor_u +0.047 SD [+0.025, +0.068]` (narrow **MISS** vs `>= +0.05 SD`), `gov_acc +0.013 [-0.007, +0.033]` (**MISS** vs `>= +0.05`). Also `acts +4.161% [+2.393%, +5.928%]`, `deceivers_found 0.3915` vs `0.0000`, `crises 0.000` vs `0.281`.
+  - (4) 50y compounding (`3701:3716`, run `53181087041`, `sim/battery/results/real_sq_50y.csv`): **PARTIAL** — **`median_u +0.305 SD [+0.265, +0.345]`** (**HIT**, `+2.949`, **3.6× larger than 10y**!), **`deceivers_found 0.8270` vs `0.0000`**, **`offshore_harm 152.83` vs `1,141.35` (`-86.6%`)**, `median_h +1.140 [+0.855, +1.424]`, `floor_u +0.060 SD [+0.024, +0.095]` (MISS vs `>= +0.15 SD`), `floor_h +1.363 [+0.529, +2.198]` (MISS vs `>= +3.0`). Note: 50y raw-slot `wealth_gini` (`0.942` vs `0.949`) includes ~320 dormant future roster slots carrying `0.0` balance.
+  - (5) CPU vs Apple M1 Pro Metal GPU parity (`sim/gpu/test_real_sq_gpu_parity.jl`, seeds `3501:3504`): **HIT (`12/12`)** — `overflow` `KACPU 0.0` / **`Metal 0.0`**, `learning_gain` `KACPU 0.0` / **`Metal 1.058e-6` (`:bf`) / `1.089e-6` (`:sq`)**, `being_value` `KACPU 1.421e-14` / **`Metal 2.757e-7` (`:bf`) / `2.893e-7` (`:sq`)**, `bf - sq` mean `being_value` **`CPU +0.400471`** vs **`GPU +0.400472`** (`Δ = 1.612e-6`).
+
+### 8.286 hearing cases sooner lowers no crime in ten years, so the bar stays (2027-01-01) [P] finding
+
+Threshold tuning 3: a case before a panel opened sooner, in the world under every attack at once, 32 fresh paired seeds of ten years ([results](../sim/battery/results/tt3_justice.csv); the switches and the battery are in commit `0806a8f1` and were taken out again, for they earned nothing). A case opens on a new crime by a person's own act when this many are already on record:
+
+| On record | Cases a run | People barred | Crimes by own act, against 16.3 |
+|---|---|---|---|
+| 3 in the same domain (the default) | 0.03 | 0 | |
+| 2 in the same domain | 0.3 | 0.2 | -0.1 [-0.7, 0.4] |
+| 1 in the same domain | 2.1 | 1.6 | -0.3 [-1.5, 0.8] |
+| 3 over all domains | 0.5 | 0.3 | 0.0 [-0.6, 0.6] |
+| 2 over all domains | 1.8 | 1.4 | 0.1 [-0.7, 0.8] |
+| 1 over all domains | 5.2 | 3.9 | -0.4 [-1.8, 1.0] |
+
+- **All four predictions held,** and by the rule fixed beforehand the default does not move. Every person barred was guilty; no level moved.
+- **Why it does nothing:** crime here is mostly a first offence. Of some 130 people 3.4 a run do it twice, and one who is barred would have tried again in that domain about once in four bars. Restraint answers the repeat offender, and the world has almost none.
+- **What this does not show:** that panels are useless. Ten years in which a person acts about four times cannot hold a career of crime, and no attacker here persists once priced. Its test is a determined offender over a longer run, or one whose harm is large enough that one more is too many. The bar on gravity rather than count is a question for then.
+- **The column `no_deed`** in the results counts people barred with nothing on record in that one domain; they had it in others.
+
+### 8.287 — REAL-SQ v3: all 7 remaining current-society institutional levers, 10-year & 50-year compounding (`P137`, `3801:3832` & `3901:3916`, GH Actions `53200395260` & `53200397651`, 2027-01-01) [P]
+
+**To be run again:** limited liability was faulty when these figures were measured (8.293).
+
+Added the 4 remaining opt-in (default-off, bit-exact when off) institutional levers across `sim/src/m3c.jl` and `sim/src/m5.jl`, composed with the 3 existing levers (knowledge enclosure `teachable = 0.25`, under-prepared disaster guardians `diligence = 0.50`, and no upstream causal distribution `causal_distribution = false, p_upstream = 0.0`) into `real_sq_world` (`sim/battery/real_sq_comparison.jl`), and restricted `wealth_gini` to live grown `slots` only (fixing the 50y zero-balance dormant-slot inflation). Both `:bf` (`real_bf_world`) and `:real_sq` (`real_sq_world`) share **identical** founders, biology, physical disasters (`pop_disasters`, differing only in institutional `diligence`), correlated media misconception (`misconception_σ = 1.5`), and full adversarial pressure (`deceit`, `frivolous`, `opportunists`, `model_collude = 0.25`, `supply_cartel = 1:6`, `withhold = 0.25`, `offshore = 7:16 @ 0.15`, `launder = 17:26 @ 0.20`, `splitters = 27:36`, `M5.colluders = 1:18`).
+
+- **7 levers added / wired in `real_sq_world` (probed individually in `sim/test/probe_p137_tests.jl`, `46/46`):**
+  - `P137a`: limited liability (`sq_limited_liability = true`, `causal_distribution = false, p_upstream = 0.0`)
+  - `P137b`: wealth-stratified child schooling (`school_wealth_strat = 0.5`)
+  - `P137c`: dynastic wealth inheritance (`wealth_inheritance = true`)
+  - `P137d`: money-in-politics & skewed low turnout (`vote_turnout = 0.62`, `vote_wealth_weight = 1.0`, `wealth_weights` normalized from `m3.balance`)
+  - `P137e`: knowledge enclosure / patents (`LearningParams.teachable = 0.25`)
+  - `P137f`: under-prepared disaster guardians (`DisasterParams.diligence = 0.50`)
+  - `P137g`: wealth-tiered enforcement leniency (`leniency_top_share = 0.10`, `leniency_factor = 0.25`)
+
+- **Pre-registered predictions (judged honestly, `z = 2`):**
+  - (1) Structural: **HIT** (`determinism_tests.jl` `24/24` bit-exact; `P137` `46/46` in `35.8s`; `P135` `89/89` in `45.1s`; `deaths`, `disaster_deaths` identical across arms on both 10y & 50y).
+  - (2) 10y `:real_sq` realism (`3801:3832`, run `53200395260`, `10/10` green, `sim/battery/results/real_sq_v3_10y.csv`): **PARTIAL** — `wealth_gini = 0.678` (**HIT** vs `[0.65, 0.85]`), `deceivers_found = 0.000` (**HIT** vs `< 0.05`), `gov_acc = 0.957` (**honest miss** vs `[0.65, 0.92]`: even with `vote_turnout = 0.62` and `vote_wealth_weight = 1.0`, the honest majority averages out noise on apparent decisions).
+  - (3) 10y `:bf - :real_sq`: **PARTIAL (4/6 HIT)** — `floor_u +0.089 SD [+0.068, +0.110]` (**HIT** vs `>= +0.08`), `median_u +0.125 SD [+0.104, +0.145]` (**HIT** vs `>= +0.10`), `floor_h +2.218 [+1.703, +2.733]` (**HIT** vs `>= +1.5`, **2× v2**), `median_h +1.363 [+0.989, +1.736]` (**HIT** vs `>= +1.0`), `peak_u +0.026 SD [+0.011, +0.041]`, `wealth_gini 0.462` vs `0.678` (`Δ = -0.216 [-0.231, -0.200]`), `acts +8.096%` (`515.3 vs 476.7`, nearly **2× v2**), `crises 0.000 vs 0.406`; `offshore_harm -47.0%` (`120.7 vs 227.6`, narrow **MISS** vs `>= 50%`), `gov_acc +0.016 [-0.002, +0.034]` (**MISS** vs `>= +0.04`).
+  - (4) 50y compounding (`3901:3916`, run `53200397651`, `10/10` green, `sim/battery/results/real_sq_v3_50y.csv`): **6/6 HIT** — `floor_u +0.331 SD [+0.253, +0.409]` (**HIT** vs `>= +0.15`, **5.5× v2**!), `median_u +0.576 SD [+0.501, +0.652]` (**HIT** vs `>= +0.35`, **4.6× 10y**!), `peak_u +0.398 SD [+0.244, +0.552]`, `floor_h +2.710 [+2.117, +3.304]` (**HIT** vs `>= +2.0`, **2× v2**), `median_h +2.112 [+1.870, +2.355]` (**HIT** vs `>= +1.2`), `deceivers_found +0.844 [+0.823, +0.866]` (`0.844 vs 0.000`, **HIT** vs `>= +0.70`), `offshore_harm -91.9%` (`90.4 vs 1,111.8`, **HIT** vs `>= 80%`), `gov_acc +0.012 [+0.001, +0.022]` (`0.979 vs 0.968`), `acts +4.291%` (`2,608.1 vs 2,500.8`), `crises 0.000 vs 1.875`. Note: even on live grown `slots`, 50y `wealth_gini` is `0.853` (`:bf`) vs `0.860` (`:real_sq`) because ~127 newborn slots enter over 50y starting at `0` balance alongside compounding survivors.
+
+### 8.288 laws made and repealed need no new rule, and must re-earn their place to be repealed (2027-01-01) [P] finding, with one question
+
+Laws (L104, L106) had never been simulated. 8.46 [R] already gives the rule: the line between a duty and a recommendation is a governed threshold. So a law's force in a domain (none, recommended, mandatory) is moved one step at a time, tried in half the places for two years, and adopted by the rule every threshold change uses (`escape_accept`, 8.26.3, 8.38.2). It may be mandatory only against harm beyond freedom's boundary (`fr_permissible`, L136). On its own first: eight domains, thirty years, 20 places (`sim/src/laws.jl`, `P138`; built on seeds 5201:5232, judged on 5233:5264; the world's figures are judged, untested).
+
+| 20 places of 1,000 | Share of what a chooser who knew the truth would gain | Dead law repealed by year 30 |
+|---|---|---|
+| A law stands unless its weaker form is shown better | 0.762 (se 0.004) | 3% |
+| A law lapses a step unless shown better than its weaker form | 0.759 (se 0.004) | 91% |
+| Laws made and never looked at again | 0.780 | 0% |
+| Everything mandatory from the start | 0.836 | never |
+
+- **Held:** the rule earns over 60% of what is possible in both forms; serious hazards end mandatory in over 90% of seeds, one that appears halfway included; nothing below freedom's boundary is ever mandatory; laws are repealed when they must re-earn their place and hardly ever when they stand by default.
+- **Missed: everything mandatory earns more here,** since care is cheap in this world and finding out which laws help takes years. Value is all this compares: mandating trifles is what freedom forbids (L136), and the gap closes as care costs more.
+- **Missed: lapsing does not lose the serious laws** in a large society. In places of 200 it does: they end mandatory in 47 to 69% of seeds against 72 to 100% where laws stand.
+- **A small society cannot tell which laws help:** with 120 people the rule earns 15% of what is possible (20% on the first seeds). It is better than no laws, which was predicted otherwise. The living world has about 130 people, so there laws can only be judged over pooled records or longer spans.
+- **Reviewing costs something:** half the places without a good law for two years at each review took 5.6 points of the gain; a fifth of them takes about 2. `review_share` is 0.2.
+- **Found on the way:** a dead law was first never repealed, because each attempt to tighten it put its review off. The review has its own clock now.
+- **Gaming.** Extra care only while a law is tried passed no useless law here, so the attack is not shown to be answered, only to have no hold on these domains. One trial a domain bounds a flood of proposals, and models measure the outcome, so the word of those who want the law counts for nothing. Not tried: a law that helps its proposers and hurts a few others, which the mean would hide.
+- **Question [OPEN].** Law.txt removes a law "found to be negatively affecting progress", so a law stands by default (`keep = true`, the default here). Freedom's push back on duties (8.46) reads the other way: a mandate should keep showing that it helps. Lapsing repeals dead laws at no cost in a large society and loses good ones in a small one. Candidate homes: L106, Law (Aspects).
+
+### 8.289 disputes heard and settled need no new rule, and a price asked up front shuts the poor out (2027-01-01) [P] finding
+
+Disputes (L96, L99) had never been simulated. Settled already (8.53-e, 8.76, 8.82): a dispute is a transaction priced like any other, another model reads the case again, a panel where that matters, and unfounded ones past a pattern cost their hearing. Tried on their own (`sim/src/disputes.jl`, `P139`): 500 people, ten years, one charge in ten on someone who did nothing, 5% who dispute everything, 30% with no means; built on seeds 5301:5332, judged on 5333:5364, figures judged. A charge is collected first and corrected after, so a dispute delays nothing.
+
+| | Innocent and poor, heard | Innocent and able to pay, heard | What the innocent are charged |
+|---|---|---|---|
+| No disputes | 0% | 0% | all of it |
+| The price asked up front | 2% | 93% | 45% of it (first seeds) |
+| The commons advances it to those who cannot pay | 92% | 93% | 24% of it |
+
+- **Nobody goes unheard for want of means [P].** The price is owed only if the dispute fails, so asking for it first bars exactly those who cannot put it down. The Administration advancing what the responsible cannot pay (L96, `Ad(advance)`; 8.251) answers it: here 3% of what hearings cost.
+- **A second reading must be able to raise a charge [P].** If it can only lower one, disputing everything pays those who owe no price: 7% of a harm of average size on every charge. Able to go both ways, 1.4% is left (z 2.7; none was predicted), and those who can pay lose 6% by it.
+- **The harmed may dispute too [P].** With only the charged disputing, the guilty end 3% under the truth, since only charges that are too high are corrected; with the harmed heard as well, 0.8%.
+- **Missed:** the innocent are cleared of 76%, not 80%, and hearings cost 12% of all charges, not under 10%. Three readings clear 71% and cost 8%; five are used because one of them is wrong already when a dispute begins.
+- **Gaming.** Delay earns nothing, as charges are collected first. Not tried: a charged person and the readers of the panel in league (AdvAp's and the judges' audit, 8.252), and disputes flooding the hearings until honest ones wait.
+- Candidate homes: L96 (`DisputeResolution`), L99, Justice (Deliberation), Benefuture currency (Disputes). Not in the living world yet, where charges already come from noisy readings and go uncontested.
+
+### 8.290 panels hold back career offenders when the bar outlasts their work (2027-01-01) [P] finding
+
+Ten people dump harm on outsiders with every act for forty years (`sim/battery/tt4_career.jl`; [first](../sim/battery/results/tt4_career.csv) and [fresh](../sim/battery/results/tt4_career_confirm.csv) seeds, 32 each, against the same pricing with no panel):
+
+| A case opens with this many crimes on record in the domain | First bar | Dumping, first seeds | Dumping, fresh seeds |
+|---|---|---|---|
+| 3 (the default) | 6 months | -2% (z 0.9) | -5% (z 1.8) |
+| 3 | 60 months | -8% (z 3.0) | -8% (z 2.8) |
+| 1 | 6 months | -10% (z 2.4) | -8% (z 2.7) |
+| 1 | 60 months | -21% (z 4.9) | -17% (z 4.6) |
+
+- **Why today's bar does little:** it lasts six months, and a person starts a project about every 27. Most bars end before they stop anything.
+- **Raising escrow from the first crime** lowers dumping by 15 and 19% with no panel at all: pricing does as much as the panel.
+- **Nobody innocent was barred** but one in each of two arms' 32 runs of forty years, and no level or harm's peak differed in both sets.
+- **The strongest setting does not become the default, though it passed the rule fixed beforehand.** It raises escrow after one crime, and sanctions escalate on a repeated pattern (8.157 (i) [R]); opening the case alone that early would put restraint before the prices it is the last resort after (8.170, 8.238). The rule should have asked this before the run. The strictest setting those rulings allow is two crimes as the pattern, tried next.
+- **Two crimes as the pattern** (escrow from the second, a case on the third, a first bar of 60 months; 5165:5196, [results](../sim/battery/results/tt4b.csv)): dumping falls 16% against today's setting (z 6.4) and 12% against the same pricing without panels (z 2.5). The second falls short of the 3 fixed beforehand, so no default moves; 64 fresh seeds judge it alone (threshold tuning 4c).
+- **On 64 fresh seeds it works and still does not become the default** (5197:5260, [first half](../sim/battery/results/tt4b_confirm.csv), [second](../sim/battery/results/tt4c_b.csv)). Dumping falls 13% against the same pricing without panels (z 6.7), 14% against today's setting (z 8.1) and 20% against no panel (z 9.2); nobody innocent was barred and as much gets done. But the rule fixed beforehand allowed no level to be worse at z = 2, and the floor of understanding is, against the same pricing without panels: by 0.08 levels, 0.008 standard deviations (z 2.01; against today's setting z 1.5). Today's setting stays and the question is closed.
+- **For the next such rule:** it read a dozen differences at z = 2 with no smallest size that matters, so one crosses by luck in about one run in four, and a fall too small to matter counts as much as a large one. Levels should be held to a margin (`equivalent`), fixed before the run. That is no ground for reading this run again.
+
+### 8.291 an appeal clears most people wrongly found to have deceived (2027-01-02) [P] finding
+
+**What people are wrongly charged for, measured first** (16 living worlds of ten years, seeds 5401:5416, with and without an attack, each charge beside what an exact reading would have charged). Charges for harm are close: 8 to 9% of the money is over, and nobody is charged for harm another did. The wrong charges are findings of deceit against people who did not deceive: 0.6 to 0.9 a world, of about 9.5 findings.
+
+**The appeal** (`appeals` in `sim/src/m3c.jl`, `P140`; no new rule: wrongful findings are repaired harms, 8.82, and another model reads again, 8.53-e). Before anything follows from a finding, others examine the case again, one after another, until one establishes it; seven in a row that find nothing clear the convicted. The convicted pay for a failed appeal, the commons for one that succeeds.
+
+Attacked world, 32 fresh paired seeds (5417:5448, [results](../sim/battery/results/uw23_appeals.csv)), predictions fixed before the run:
+
+| A world of ten years | No appeal | Appeal | Predicted |
+|---|---|---|---|
+| Wrongful findings that stand | 0.72 | 0.03 (-96%, z 4.0) | at least -80%: held |
+| Findings against deceivers | 7.25 | 7.38 (z 0.3) | no more than -5%: held |
+| Examinations on appeal, of what deceivers are charged | | 1.5% | under 5%: held |
+| Acts completed | 478 | 477 (z 0.9) | within 3%: held |
+
+No level of understanding or happiness, nor harm's peak, is worse at z = 2, so the living world has it on.
+
+- **Why seven, not a majority.** Failing to trace a lie proves little: a liar is traced half the time, so one further look frees half of them. At five, appealing would still pay a liar (3% of a charge of about 175 against two examinations paid for); at seven it does not. The number follows from the two rates, so it is governed with them.
+- **Clearing must settle the records examined.** Without it the same records are reported again the next month, and repetition convicts anyone: in the probe one further look then cut wrongful findings by 43% instead of 85%.
+- **Limit: examiners are assumed to err independently.** Someone honest is cleared 93 times in 100 when a further examiner errs one time in a hundred. If whatever misled the first misleads the next three times in ten, that is 8 in 100; at one time in ten it is already under half. So an appeal is worth what its examiners' independence is worth: other models on other evidence (8.121's shared errors), not the same look repeated. Not simulated.
+- **Gaming.** A friend's early report to get a liar cleared and the records settled needs seven misses in a row (1 in 128). Everyone appeals here; examiners in league with the convicted are not tried.
+- **Not built: disputes over the size of a charge.** Charges for harm are 8 to 9% over in the living world, and hearings cost 12% of the charges they review (8.289), so correcting them would cost more than it returns. They earn their place where charges are noisier or fall on the wrong person.
+- Candidate homes: L96 (`DisputeResolution`), Justice (Deliberation), Adversarial adaptation.
+
+### 8.292 two gaps in the coverage list were not gaps (2027-01-02) finding
+
+- **The people themselves already vote.** Since every grown person can act (UW16 step 3.5), each has a vote on the thresholds: 105, 96, 98 and 108 votes for as many adults in four living worlds after ten years (seeds 5501:5504), part votes only for those newly come of age, none by the dead or unborn. S17 is closed.
+- **An elected Administration is not in the sources.** Government is "expertise and impact weighted direct democracy" and "not a ruling body" (Government); the Administration makes and keeps laws and infrastructure, holds no veto, and is moved by the decisions people take (L106, L107). Delegated votes are temporary and retractable (L114), which is as close to an office as Benefuture comes. Nothing to build.
+
+### 8.293 limited liability in the status quo took nothing where it should take what is held (2027-01-02) finding, results to be run again
+
+`sq_limited_liability` (REAL-SQ v3, 8.287) is meant to cap a debit at what its bearer holds. A debit larger than the balance took nothing at all, and wiped any earlier debt: 5 held and 10 owed left 5, not 0. It now empties the account and leaves an earlier debt as it was (`limited_debit`, `P137`). Only `:real_sq` uses it, so no comparison with the older status quo is touched; **the `:real_sq` figures of 8.287 (ten and fifty years) were measured with the fault and stand unsupported until run again**, in which direction is not known.
+
+### 8.294 what of Benefuture's lead stands when models know only what was recorded (UW24, 2027-01-02) finding
+
+- **The gap.** In the living world every model prices a plan from its true effect, plus noise. Predicting from records (`learned`, 8.209, 8.227) was built but off there, though the coverage list said it was on.
+- **A fault found first.** Plans drawn from recurring techniques skipped the rule for what work teaches (8.235, 8.261): work could take understanding away, up to 5 levels in a year, and pulled the peak down 8. They now pass it like any other plan (`P141`, red before). No earlier result is touched: 8.226 and 8.227 ran before the world had learning people. The first run of this comparison is void ([`uw24_void.csv`](../sim/battery/results/uw24_void.csv)).
+- **Measured** ([`uw24_records.jl`](../sim/battery/uw24_records.jl), [`uw24_records.csv`](../sim/battery/results/uw24_records.csv); seeds 5665:5728, paired, ten years, `z` = 2, predictions fixed before). `:bf` less the status quo, in levels (10 to a standard deviation):
+
+| | true effects (default) | recorded outcomes | recorded mean |
+| :--- | :--- | :--- | :--- |
+| acts done | +16.8 (z 8.2) | +11.0 (z 5.3) | +9.8 (z 4.6) |
+| floor of understanding | +0.151 (z 3.5) | +0.140 (z 3.0) | +0.159 (z 2.6) |
+| **median of understanding** | +0.146 (z 5.5) | **-0.008 (z -0.3)** | **+0.011 (z 0.4)** |
+| floor of happiness | +0.50 (z 3.8) | +0.76 (z 3.7) | +0.32 (z 1.9) |
+| median of happiness | +0.35 (z 2.9) | +0.63 (z 4.1) | +0.60 (z 5.7) |
+
+| Predicted | Reading | Verdict |
+| :--- | :--- | :--- |
+| `:bf` leads on floor and median of understanding, by records (0.5) | floor yes, median no | **missed** |
+| lead on acts at z >= 2 (0.65) | z 5.3 | held |
+| peak within 0.5 levels of true effects (0.9) | -0.013 | held |
+| 30% more acts by records than by true effects (0.5) | 2.6% fewer | **missed** |
+| not behind on happiness (0.5) | ahead on both | held |
+
+- **What ignorance costs.** Within `:bf`, records against true effects in the same world: 2.6% fewer acts, floor and median of understanding -0.23 and -0.11 levels, median happiness -0.45. Small: most of what Benefuture does here does not rest on its models being right about each plan.
+- **No default moved on this run.** The end state keeps no toy assumptions, and a model that knows the true effect is one, so records-only is the candidate default [P]; fifty years decide (COORDINATION, UW24b).
+- **Where the median's lead goes (read after the fact on 21 of the same seeds, [`uw24_trace.csv`](../sim/battery/results/uw24_trace.csv); a lead, not a cause).** Each act teaches about as much in either arm. What differs is who acts: `:bf` spreads work over 17 to 18 more people (z > 10), and those acting know less than in the status quo, by 0.22 levels where models know true effects (z -2.8) and by 0.57 where they know records (z -3.7). Work lifts nobody past its actor (8.261), so those in the middle have less to learn from it; where true effects are known, more acts make up for it.
+- Candidate homes: [CLAIMS](CLAIMS.md), README, [WORLD_COVERAGE](WORLD_COVERAGE.md).
+
+### 8.295 what trials may draw is weighed against what the commons would keep, as the stockpile is (author, 2027-01-02) [R]; the rule [P]
+
+- **Ruling, verbatim:** "Trial budget should be decided based on possible outcomes and risk profile vs keeping it in commons, same as the stockpile balance."
+- **Settles** the question of 8.282. No share of the commons' income is set for trials: 8.258's "limited scale" comes from the balance, which moves with what the trials promise, what they risk and what the commons may soon have to pay.
+- **The stockpile balance** (8.234, `ra_surplus_ref`) holds as much as makes the harm left by recorded losses and the cost of holding least together. Money is held the same way.
+- **The rule [P].** A trial is funded while what it may bring is worth more than what it risks and what its money would do if kept:
+  1. *May bring:* the good still possible, from its own readings and from what earlier trials turned out to give, over the people it would serve and the time it would serve them.
+  2. *Risks:* injuries to its volunteers, at the rate its own record and earlier trials show, valued as any harm is (a deep loss weighs more than its size).
+  3. *Kept:* what the trial still needs to answer its question, each unit worth itself, and more where recorded claims on the commons (harm nobody answers for) would go unmet without it.
+- **Kept from 8.258:** the stages, harm before benefit, the most one hypothesis may draw, order by what is learned per resource.
+- **Gaming (before code).** *Promising much:* a declared good is never read, only measured ones. *A flood of empty ideas:* each failure lowers what the next from the same proposer may bring. *Draining the commons before a disaster:* kept money gains worth as it thins, so trials stop first. *Hiding injuries:* a crime, as in 8.258.
+- **Predictions** and the measurement are fixed in COORDINATION (UW25) before code.
+- Candidate homes: Benefuture currency (Commons), Resource efficiency (surplus), L83 or L84.

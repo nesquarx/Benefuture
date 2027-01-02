@@ -65,8 +65,8 @@ end
 function eval_seed(seed::Integer)
     out = NamedTuple[]
     for stress in (:stressed, :unstressed)
-        w_bf = world(seed; arm = :bf, stress = stress, steps = STEPS, decisions = M5_DEC)
-        w_sq = world(seed; arm = :status_quo, stress = stress, steps = STEPS, decisions = M5_DEC)
+        w_bf = world(seed; pop = false, arm = :bf, stress = stress, steps = STEPS, decisions = M5_DEC)
+        w_sq = world(seed; pop = false, arm = :status_quo, stress = stress, steps = STEPS, decisions = M5_DEC)
         e_8136  = with_econ_over(w_bf.econ, Dict{Symbol, Any}(:converge_init => true, :legacy_funder => true))
         e_bf50  = with_econ_over(w_bf.econ, Dict{Symbol, Any}(:legacy_funder => true))
         e_sq50  = with_econ_over(w_sq.econ, Dict{Symbol, Any}(:legacy_funder => true))

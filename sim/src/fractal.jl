@@ -57,7 +57,7 @@ function fractal_world(n::Integer, p::FractalParams; seed::Integer)
     rng = det_rng(seed, :fractal_world)
     K = length(p.severity)
     (τ = [rand(rng) < 0.5 ? 1 : -1 for _ in 1:K], origin = [rand(rng, 1:n) for _ in 1:p.decisions], shock = randn(rng, p.decisions),
-     eps = randn(rng, p.decisions, n), eta = randn(rng, p.decisions, n), order = [randperm(rng, 64) for _ in 1:p.decisions])
+     eps = randn(rng, p.decisions, n), eta = randn(rng, p.decisions, n), order = [randperm(rng, max(64, Int(n))) for _ in 1:p.decisions])
 end
 
 "What a class's records say: +1 or -1 when one option is significantly the better (Lean `select_candidate` at `z`), 0 while unsettled."
@@ -165,7 +165,7 @@ function run_fractal(levels, p::FractalParams; seed::Integer = 1, world = nothin
             length(home) == n && (a .= 1 / n)
             shares = [sum(a[members(l, labs[l][o])]) for l in 1:L]
         else
-            home_w = vec(M[1] * M[1][o, :])
+            home_w = [det_dot(@view(M[1][i, :]), @view(M[1][o, :])) for i in 1:n]   # no BLAS: its kernels differ by processor
             away_w = max.(0.0, 1.0 .- home_w)
             shw = sum(home_w); saw = sum(away_w)
             if saw > 1e-12 && shw > 0

@@ -10,7 +10,7 @@ open(joinpath(@__DIR__, "results", "uw9_posthoc_part2.csv"), "w") do io
         rows = Vector{Any}(undef, 64)
         Threads.@threads :dynamic for i in 1:64
             s = 200 + i
-            w = world(s; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+            w = world(s; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60)
             tr = run_coupled(with_fields(w.econ, (learned = lp(m),)), w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
             sp = tr.success
             rows[i] = (m, s, sp.floor_u, sp.floor_h, sp.median_u, sp.median_h, sp.peak_u, sp.worst_drop, tr.gov_acc)

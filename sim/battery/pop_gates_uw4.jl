@@ -46,7 +46,8 @@ function uw4_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
         Tuple(last_ === nothing ? NaN :
               (rs = filter(r -> r.grouping == g && r.group == l, last_); isempty(rs) ? (k === :n ? 0.0 : NaN) : Float64(getfield(only(rs), k)))
               for g in keys(UW4_GROUPS) for l in UW4_GROUPS[g] for k in UW4_STATS))
-    (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, peak_u = sp.peak_u,
+    (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, growth_peak_u = sp.peak_u,
+     peak_falls = length(tr.econ_trace.peak_falls), peak_fall_sum = sum((f.drop for f in tr.econ_trace.peak_falls); init = 0.0),
      worst_drop = sp.worst_drop, gov_acc = tr.gov_acc,
      alive = pop === nothing ? 120 : pop.population_alive, births = pop === nothing ? 0 : pop.births, deaths = pop === nothing ? 0 : pop.deaths,
      degraded = length(tr.degraded), end_floor_u = tr.floor_u[end], end_floor_h = tr.floor_h[end], end_median_u = tr.median_u[end],

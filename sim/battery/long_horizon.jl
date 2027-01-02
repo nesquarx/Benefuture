@@ -24,14 +24,16 @@ Base.include(@__MODULE__, joinpath(@__DIR__, "demography.jl"))   # probes load t
 const WORLD_ONLY = get(ENV, "BF_WORLD_ONLY", "") != ""
 # Resource bounds (`budget`, `endowment`, `capacity`, `regen`, `cost_per_touch`) are shared `L3.1` world physics across both arms (8.193 [R], 8.196); the dormant economy flags (`dormant_flags`) are Bf mechanisms.
 const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rule, :bind_weighted, :fork_bind,
-    :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
+    :currencies_apart, :ra_rate, :ra_horizon, :ra_domain, :ra_alloc_weight, :ra_reserve_horizon, :ra_spend_contract,
     :converge_init, :bar_rule, :legacy_funder, :responsibility_reading, :repair_credit, :accolade_counterfactual, :proposal_pma, :proposal_eta, :proposal_confidence, :g_screen, :g_view_σ, :admin_view_σ,
     :deaths, :extended_self, :opportunists, :defect_harm, :nonmembers, :observe_nonmembers, :nonmember_pricing,   # W8 (8.187), W11 (8.188), R2/L3 (8.197, 8.201): :bf-only mechanisms (status_quo keeps baseline without morality/nonmembers/pricing)
-    :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
+    :upstream_depth, :tree_liability, :p_contracted, :contract_harm_bound, :sanction_min_share,                                 # AW1/Step 4 (8.202, P79): multi-hop transaction-tree liability & CvCnt contract harm-bound screening (:bf-only)
     :pop_coupling, :pop_birth_baseline, :pop_year, :pop_birth_window, :pop_life_table, :pop_birth_per_being, :pop_support,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
-    :pop_p_research, :pop_ε, :pop_max_beings,
+    :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate, :predict_thresholds, :relative_bar, :adaptive_proposals, :chain_attrib, :chain_mode, :chain_copy, :chain_shade, :art_domains, :art_confound, :art_deconvolve, :averted_params, :trials_params, :averted_p_step_in,
+    :judges, :restraint_audit, :acquittal_audit,   # P107: the restraint panel (:bf-only; the accusation rate is the world's)
+    :appeals,   # P140 (8.291): a finding of deceit is examined again before it stands (:bf-only)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
-const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote)
+const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote, :ballot, :culture_di_n, :culture_init_mono)
 const WORLD_ARMS = (:bf, :status_quo)
 
 function world_events(stress::Symbol; steps::Integer = 1200)
@@ -63,10 +65,10 @@ end
 ih_flags(on::Bool) = on ? (deliberation = true, info_handling = true, source_tags = true, tag_audit = true, ih_vote = true) : (;)
 
 # Dormant economy flags (step 5 of docs/WORLD_COVERAGE.md, rows 5, 7, 19, 49), composed: RA's horizon bound, the RA
-# estimating domain with commons reserve and spend contraction, the converge gate with the legacy funder, `responsibility_reading`,
+# estimating domain with commons reserve and contracted baseline prices (no spending cut by lot, 8.238), the converge gate with the legacy funder, `responsibility_reading`,
 # `repair_credit`, `accolade_counterfactual` and predict-measure-adapt for proposals. Physical resource bounds (`budget`, `endowment`,
 # `capacity = 1200`, `regen = 0.05`, `cost_per_touch = 0.05`) are shared `L3.1` world physics across both `:bf` and `:status_quo` (8.193 [R], 8.196).
-dormant_flags(on::Bool; n::Integer = 120) = on ? (ra_rate = 0.2, ra_horizon = 5.0, ra_domain = true, ra_alloc_weight = 1.0, ra_reserve_horizon = 12.0, ra_spend_contract = true,
+dormant_flags(on::Bool; n::Integer = 120) = on ? (ra_rate = 0.2, ra_horizon = 5.0, ra_domain = true, ra_alloc_weight = 1.0, ra_reserve_horizon = 12.0, ra_spend_contract = false,
     converge_init = true, bar_rule = :murphy, legacy_funder = true, responsibility_reading = true, repair_credit = true, accolade_counterfactual = true,
     proposal_pma = true, proposal_eta = 2, proposal_confidence = 1.5) : (;)
 
@@ -87,27 +89,81 @@ newborn_flags(on::Bool) = on ? (newborn_vote = true, newborn_min = 0.1, newborn_
 bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newcomers = 2, sybils = 2, binding = true), economy = true,
                                scoped = true, settle = true, fractal = FractalParams(overlapping = true, ballots = true))
 
-function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, steps::Integer = 1200,
-               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = arm == :bf ? :both : :pooled, g_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = arm == :bf ? CALIBRATED.view_σ : 0.0,
+# Restraint by a judicial panel (8.170, 8.238; P107): eight experts of varying evidence-reading skill (as
+# `restraint_balance.jl`), verdicts and acquittals audited; an innocent is accused at the low end of the range
+# (0.01 per proposal). `panel = false` is the paired arm with no judges.
+const BF_JUDGES = [0.3, 0.5, 0.8, 0.5, 0.4, 0.6, 0.7, 0.5]
+panel_flags(on) = on ? (judges = BF_JUDGES, restraint_audit = true, acquittal_audit = true) : (;)
+
+# Everyone found to have deceived is examined again by others, up to seven times, until one of them establishes it again; seven that find nothing
+# clear them (8.291, `P140`): wrongful findings that stand fell 96% over 32 worlds, findings against deceivers and everything else unchanged.
+const BF_APPEALS = 7
+
+# People live in it by default (8.276: its gates passed and replicated, 8.273); `pop = false` is the world before, kept for the batteries that measured it.
+function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool = arm == :bf, stress::Symbol = :stressed, steps::Integer = 1200,
+               n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = (arm == :bf || pop) ? :entity : :pooled, g_view_σ::Real = (arm == :bf || pop) ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = (arm == :bf || pop) && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
                        nonmembers::Integer = arm == :bf ? 2 : 0, observe_nm::Bool = arm == :bf, offshore_chance::Real = 0.0, nonmember_pricing::Bool = arm == :bf,
-                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = entrants > 0, pop::Bool = false)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
+                       tiers::Bool = arm == :bf, newborn::Bool = arm == :bf, entrants::Integer = 0, adaptive_proposals::Bool = (entrants > 0 || (arm == :bf && pop)),
+                       relative_bar::Bool = (arm == :bf && pop), chains::Bool = (arm == :bf && pop),
+                       art::Bool = (arm == :bf && pop), culture::Bool = (arm == :bf && pop),
+                       accession::Bool = pop, averted::Bool = (arm == :bf && pop),
+                       uncovered::Bool = false, flood::Integer = 0, trials::Bool = uncovered && arm == :bf,   # 8.277: acts no model covers (the world's, both arms) and the trials the commons funds on them
+               four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
+               everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
+               work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
+               credence_ballot::Bool = true, predict_thresholds::Bool = true)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
     arm in WORLD_ARMS || error("arm must be one of $WORLD_ARMS")
     bf = arm == :bf
-    skills0 = draw_skills(DetRNG(20261102 + seed), n_agents, 4, [1, 3]; median = 0.6)
+    # 8.261 (UW16 step 3.5, P117): every living grown person can act. The roster is one slot per being that can be grown within
+    # the run (the founders; with a run longer than growing up takes, all the population can hold); `everyone = false` is the world before.
+    roster = everyone && actor_person && pop
+    demo = pop_demography(pop)
+    acc_schedule = (accession && pop && steps >= 12) ? [(min(60, max(2, steps ÷ 2)), fill(52.0, 6), fill(50.0, 6))] : Tuple{Int,Vector{Float64},Vector{Float64}}[]
+    n_acc = sum(x -> length(x[2]), acc_schedule; init = 0)
+    n_base = n_agents
+    if roster
+        n_base = steps > demo.pop_birth_window ? max(demo.pop_max_beings, Int(n_pop)) : Int(n_pop)
+        n_agents = n_base + n_acc
+        entrants == 0 || error("everyone and entrants are not combined")
+    end
+    skills0 = draw_skills(DetRNG(20261102 + seed), n_base, 4, [1, 3]; median = 0.6)
+    n_acc > 0 && (skills0 = vcat(skills0, draw_skills(DetRNG(stream_seed(:uw17_acc_skills, seed)), n_acc, 4, [1, 3]; median = 0.6)))
     skills = entrants > 0 ? vcat(skills0, draw_skills(DetRNG(20261115 + seed), entrants, 4, [1, 3]; median = 0.6)) : skills0
     na_all = n_agents + entrants
-    agents = [DomainAgent(skills[a, :], [0.5, 0.0, 0.5, 0.0], CALIBRATED.sloppiness) for a in 1:na_all]
+    # S15 (8.261, P113): skill and attention in all four domains, world data and no rule. Domains 2 and 4 draw from their own
+    # streams, so the draws for 1 and 3 are those of the world before (`four_domains = false`, bit for bit).
+    if four_domains
+        more = draw_skills(DetRNG(stream_seed(:uw16r_domains, seed)), n_base, 4, [2, 4]; median = 0.6)
+        n_acc > 0 && (more = vcat(more, draw_skills(DetRNG(stream_seed(:uw17_acc_domains, seed)), n_acc, 4, [2, 4]; median = 0.6)))
+        entrants > 0 && (more = vcat(more, draw_skills(DetRNG(stream_seed(:uw16r_entrants, seed)), entrants, 4, [2, 4]; median = 0.6)))
+        skills = skills .+ more
+    end
+    focus = four_domains ? [0.25, 0.25, 0.25, 0.25] : [0.5, 0.0, 0.5, 0.0]
+    agents = [DomainAgent(skills[a, :], copy(focus), CALIBRATED.sloppiness) for a in 1:na_all]
     deceit = zeros(na_all); deceit[n_agents - 1] = 1.0; deceit[n_agents] = 1.0   # steady, and the on-off one
     frivolous = zeros(na_all); frivolous[n_agents - 2] = 0.5                      # the slanderer
     colluders = [1, 2, 3]
+    # With everyone an actor, character keeps its share of the actors (two deceivers, one slanderer and two opportunists in
+    # twelve), drawn slot by slot on its own stream, so it holds at the start and at entry.
+    opportunist = Float64[]
+    if roster
+        trait = det_rng(stream_seed(:uw16v_traits, seed))
+        deceit, frivolous, opportunist = zeros(na_all), zeros(na_all), zeros(na_all)
+        for a in 1:na_all
+            x = 12 * rand(trait)
+            x < 2 ? (deceit[a] = 1.0) : x < 3 ? (frivolous[a] = 0.5) : x < 5 ? (opportunist[a] = 10.0) : nothing
+        end
+    end
     econ = M3cParams(
-        ToyParams(n = 120, steps = steps, plans = 10),
+        ToyParams(n = Int(n_pop), steps = steps, plans = 10,
+                  touch = n_pop == 120 ? (0.1, 0.3) : (0.1 * 120 / Int(n_pop), 0.3 * 120 / Int(n_pop))),
         agents, [1, 1, 2, 2], trues(4);
         init_steps = 50, λpos = 0.05, λneg = 0.02,
         transactions = true, causal_distribution = true,
-        p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, contract_harm_bound = bf ? 5.0 : Inf,
+        p_upstream = 0.4, upstream_depth = bf ? 2 : 1, tree_liability = bf, p_contracted = bf ? 0.25 : 0.0, sanction_min_share = bf ? 1.0 : 0.1,   # one gate (8.238): no harm bound on a drawn contract, no restraint by lot
         guardians = [1, 2, 3, 4],
         p_hazard = 0.10, p_side = 0.02, repair_efficiency = 0.5,
+        false_accusation_rate = 0.01,   # an innocent accused, per proposal: a property of the world, both arms; read only by a panel
         deceit = deceit, on_off = 25, frivolous = frivolous, slander = zeros(Int, na_all),
         p_new_model = 0.01, events = world_events(stress; steps = steps),
         accuracy_rule = bf ? :decay : :window,
@@ -115,18 +171,44 @@ function world(seed::Integer; arm::Symbol = :bf, stress::Symbol = :stressed, ste
         ratchet_k = bf ? 3 : 0,
         credence_rule = bf ? :eb : :normal,
         bind_weighted = bf, fork_bind = bf,   # W9 (8.183, 8.185, 8.193 [R]): safe weighted fork binding (`bind_quorum_weight = nothing` -> `bind_quorum - 0.8`)
-        budget = true, endowment = 20.0, capacity = 10.0 * 120, regen = 0.05, cost_per_touch = 0.05,   # Shared L3.1 resource bounds across both arms (8.193 [R], 8.196)
+        budget = true, endowment = 20.0, capacity = 10.0 * Int(n_pop), regen = 0.05, cost_per_touch = 0.05,   # Shared L3.1 resource bounds across both arms (8.193 [R], 8.196)
         dormant_flags(dormant && bf)...,
+        # 8.240 (UW16 stage 5, P122): like-for-like status quo shares legacy_funder during init_steps when pop = true.
+        (!bf && pop ? (legacy_funder = true,) : (;))...,
         morality_flags(morality && bf, n_agents, steps; total = na_all)...,
         privacy_flags(tiers && bf)..., newborn_flags(newborn && bf)...,
-        open_entry = entrants > 0, entrants = entrants, adaptive_proposals = adaptive_proposals,
+        panel_flags(panel && bf)...,
+        appeals = bf ? BF_APPEALS : 0,
+        open_entry = entrants > 0, entrants = entrants, adaptive_proposals = adaptive_proposals, relative_bar = relative_bar,
+        chain_attrib = chains ? [0.5, 1.0] : [1.0], chain_mode = chains ? :domain : :single,
+        art_domains = art ? [3] : Int[], art_confound = art ? 0.25 : 0.0, art_deconvolve = true,
         g_screen = g_screen, g_view_σ = g_view_σ, nonmembers = nonmembers, observe_nonmembers = observe_nm, nonmember_pricing = nonmember_pricing,   # W11/R2/L3 (8.186(2), 8.188, 8.197, 8.201): :bf holds two external actors with a score only, observes transactions, and prices counterparty risk via nonmember_standing; no member routes offshore unless `offshore_chance` is set
         offshore = offshore_chance > 0 ? [i == n_agents - 3 ? Float64(offshore_chance) : 0.0 for i in 1:na_all] : Float64[],
-        admin_view_σ = admin_view_σ,   # W7c (8.50, 8.180, 8.182): the :bf arm screens by G per entity and by the Administration as an entity on its own noisy view (`:both`; both views CALIBRATED.view_σ as M7); the status quo keeps the omniscient pooled screen
-        pop_demography(pop && bf)...,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling, one step one month
+        admin_view_σ = admin_view_σ,   # 8.238: in :bf only the proposer's own G screens (`:entity`; no veto by the Administration); read under `:both`; the status quo keeps the omniscient pooled screen
+        demo...,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling, one step one month (shared across arms for like-for-like SQ, 8.240)
+        pop_accession = acc_schedule,
+        (pop ? (currencies_apart = bf,) : (;))...,
+        # 8.261 (UW16 step 3.2, P114): in the living world each actor is one grown person; the two scripted departures
+        # (`morality_flags`) go, for actors die when their people do. `actor_person = false` is the world before.
+        (actor_person && pop ? (actor_person = true, deaths = Tuple{Int,Int}[]) : (;))...,
+        # 8.261 (UW16 step 3.3, P115): an act teaches what its actor's person knows; `actor_skill = false` is a random colleague's lead.
+        (actor_skill && actor_person && pop ? (actor_skill = true,) : (;))...,
+        (roster ? (roster_all = true, roster_tail = 4, roster_purse = Float64(endowment_total), opportunists = opportunist) : (;))...,
+        # 8.261 (UW16 step 3.4b, P116): the actor learns from those it works with; `own_work = false` is the world before.
+        (own_work && actor_skill && actor_person && pop ? (own_work = true,) : (;))...,
+        # 8.261 (UW16 step 3.5b, P118): shortage closes a share of the distance to usual - bottom; `happiness_bottom = false` is the world before.
+        (happiness_bottom && pop ? (happiness_bottom = true,) : (;))...,
+        # 8.253 item 2, 8.261 (UW16 step 3.6, P119): time has a price, people choose whether to work, and use follows actual work/time.
+        (work_time && roster ? (work_time = true, time_rate = Float64(time_rate)) : (;))...,
+        # S16, 8.134 (UW16 stage 4, P121): automatic threshold perturbations carry a prediction and revert if off-track.
+        (predict_thresholds && pop && bf ? (predict_thresholds = true,) : (;))...,
+        averted_params = averted ? AvertedParams() : nothing,
+        trial_arrivals = uncovered ? TrialArrivals(flood = flood) : nothing, trials_params = trials ? TrialParams(all_cap = 40) : nothing,
     )
     gov(trace) = M5Params(trace, 1:4; decisions = decisions, colluders = colluders, stealth = true,
-                          loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf, ih_flags(ih)...)
+                          loyalty = 2.0, p_delegate = 0.2, p_new_model = 0.01, advap = bf,
+                          ballot = (credence_ballot && bf) ? :credence_calibrated : :vote,
+                          culture_di_n = culture, culture_init_mono = false, ih_flags(ih)...)
     (econ = econ, gov = gov, unified = bf ? bf_unified() : false)
 end
 # ---------------------------------------------------------------------------------------------------

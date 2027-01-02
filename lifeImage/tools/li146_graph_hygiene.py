@@ -1178,6 +1178,9 @@ def apply_promoted_domains(
         label = str(row.get("label") or "").strip()
         desc = str(row.get("description") or "").strip()
         parents = [str(p).strip() for p in (row.get("parents") or []) if str(p).strip() in by_id and str(p).strip() != nid]
+        if len(parents) != len(row.get("parents") or []) or not (label and desc and parents):
+            print(f"[DEGRADED] promoted domain {nid}: missing label, definition or parent in the map; "
+                  f"{'kept under ' + str(parents) if label and desc and parents else 'left out'}", flush=True)
         if not label or not desc or not parents:
             continue
         aliases = [str(a).strip() for a in (row.get("aliases") or []) if str(a).strip() and _name_key(str(a)) != _name_key(label)]
@@ -1188,6 +1191,8 @@ def apply_promoted_domains(
             "description": desc,
             "aliases": aliases,
             "source": "li146_promoted",
+            "status": "promoted",
+            **({"confidence": row["confidence"]} if "confidence" in row else {}),
         }
         nodes.append(node)
         by_id[nid] = node
@@ -1385,6 +1390,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-graph", type=Path, default=DEFAULT_OUT_GRAPH)
     ap.add_argument("--out-map", type=Path, default=DEFAULT_OUT_MAP)
     ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--promoted", type=Path, default=DEFAULT_PROMOTED_DOMAINS, help="Promoted domains (JSONL) added to the map")
     ap.add_argument("--pilot-50", action="store_true", help="Generate 50 definitional descriptions chosen evenly across sorted fragments")
     ap.add_argument("--out-pilot", type=Path, default=DEFAULT_OUT_PILOT)
     ap.add_argument("--fix-person-nouns", action="store_true", help="Rewrite person-noun fine domains into field/practice/phenomenon labels & definitions")
@@ -1634,7 +1640,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ov_paths = list(args.overrides) if args.overrides else list(DEFAULT_OVERRIDE_FILES)
     overrides = load_override_files(ov_paths)
-    clean, id_map, stats = hygienize_graph(graph, overrides=overrides or None, promoted_path=DEFAULT_PROMOTED_DOMAINS)
+    clean, id_map, stats = hygienize_graph(graph, overrides=overrides or None, promoted_path=args.promoted)
     print(json.dumps({"stats": stats, "id_map": id_map}, indent=2, sort_keys=True))
     if args.apply:
         args.out_graph.parent.mkdir(parents=True, exist_ok=True)

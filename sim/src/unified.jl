@@ -72,7 +72,7 @@ end
 Nested clusters read from measured interaction `W` (n × n, non-negative: the weight `i` gave `j`; symmetrised): greedy agglomeration by
 modularity gain (Clauset, Newman and Moore 2004), recording the partition at every number of clusters `k` (so coarser partitions
 merge finer ones: clusters of clusters). `partitions[k]` labels the nodes 1..k, `modularity[k]` is its Q, `best` the k with the
-highest Q (the fewest on ties, so a world with no interaction is one cluster). Dense, O(n^3): the population-scale world will need a sparse form.
+highest Q (the fewest on ties, so a world with no interaction is one cluster). Dense, about O(n^2).
 """
 function cluster_hierarchy(W::AbstractMatrix{<:Real})
     n = size(W, 1)
@@ -81,22 +81,53 @@ function cluster_hierarchy(W::AbstractMatrix{<:Real})
     m2 = sum(A)
     partitions = Vector{Vector{Int}}(undef, n); Q = zeros(n)
     labels = collect(1:n)
-    canon(l) = (u = unique(l); [findfirst(==(x), u) for x in l])
+    slot = zeros(Int, n)     # labels are node numbers, so each one's place in order of first appearance is looked up
+    function canon(l)
+        fill!(slot, 0); k = 0
+        map(l) do x
+            slot[x] == 0 && (slot[x] = (k += 1))
+            slot[x]
+        end
+    end
     if m2 <= 0   # nothing measured: everyone is one cluster (the substitute; the caller records it loudly)
         for k in 1:n; partitions[k] = [min(i, k) for i in 1:n]; end
         return (n = n, partitions = partitions, modularity = Q, best = 1)
     end
     E = A ./ m2; a = vec(sum(E; dims = 2)); active = collect(1:n)
     partitions[n] = canon(labels); Q[n] = sum(E[i, i] - a[i]^2 for i in 1:n)
-    while length(active) > 1
-        bi, bj, bg = 0, 0, -Inf
-        for (x, i) in enumerate(active), j in active[(x + 1):end]
-            g = 2 * (E[i, j] - a[i] * a[j])
-            g > bg && ((bi, bj, bg) = (i, j, g))
+    # Each node keeps its best later partner (the first on ties), so a merge re-reads only the pairs it changed. `E` stays exactly
+    # symmetric, so it is read down its columns; the pair chosen is the one a scan of every pair would choose, bit for bit.
+    gain(i, j) = @inbounds 2 * (E[j, i] - a[i] * a[j])
+    partner, best = zeros(Int, n), fill(-Inf, n)
+    function scan!(i)
+        partner[i], best[i] = 0, -Inf
+        for j in active
+            j > i || continue
+            g = gain(i, j)
+            g > best[i] && ((partner[i], best[i]) = (j, g))
         end
-        E[bi, :] .+= E[bj, :]; E[:, bi] .+= E[:, bj]; E[bj, :] .= 0.0; E[:, bj] .= 0.0
+    end
+    foreach(scan!, active)
+    while length(active) > 1
+        bi, bg = 0, -Inf
+        for i in active; best[i] > bg && ((bi, bg) = (i, best[i])); end
+        bj = partner[bi]
+        @inbounds for k in active; E[k, bi] += E[k, bj]; end
+        @inbounds for k in active; k == bi || (E[bi, k] = E[k, bi]); end
+        @inbounds E[bi, bi] += E[bi, bj]
+        for k in active; E[bj, k] = 0.0; E[k, bj] = 0.0; end
         a[bi] += a[bj]; a[bj] = 0.0
-        labels[labels .== bj] .= bi; filter!(!=(bj), active)
+        replace!(labels, bj => bi); filter!(!=(bj), active)
+        scan!(bi)
+        for i in active
+            i < bj && i != bi || continue
+            if partner[i] == bi || partner[i] == bj
+                scan!(i)
+            elseif i < bi
+                g = gain(i, bi)
+                (g > best[i] || (g == best[i] && bi < partner[i])) && ((partner[i], best[i]) = (bi, g))
+            end
+        end
         k = length(active)
         partitions[k] = canon(labels); Q[k] = sum(E[i, i] - a[i]^2 for i in active)
     end
@@ -149,6 +180,7 @@ Base.@kwdef struct UnifiedParams
     liar_share::Float64 = 1 / 3
     liar_stride::Int = 3
     claims_per_epoch::Int = 4
+    rehearsal_steps::Int = 6     # world (8.231): the months the economy is run beforehand, only for the reputations the claims read
     rounds::Int = 2
     domains::Vector{Int} = [1, 2, 3, 4]
     ih_flag::Bool = true
@@ -162,6 +194,19 @@ Base.@kwdef struct UnifiedParams
     settle::Bool = false         # phase D: the fractal's reserves settle into the economy (level-1 balances to the members' purses, the rest back to the commons, mint and burn into the supply)
     bar_step::Float64 = 0.05     # governed (phase D): how far a decided "raise" lifts a domain's status bar above the economy's own (the bar only rises, 8.84; "hold" leaves it)
     fractal_truth::Union{Nothing,Vector{Int}} = nothing   # world (tests): the right option (+1 raise, -1 hold) per decision class, in place of the random draw (a planted heterogeneity)
+end
+
+"""
+The economy the rehearsal runs (8.231): the first `steps` months only, with events and agent deaths after them left out. Only its
+final reputations reach the claims.
+"""
+function rehearsal_economy(econ::M3cParams, steps::Integer)
+    check(steps >= 1, "rehearsal_steps at least 1")
+    steps >= econ.toy.steps && return econ
+    t = econ.toy
+    short = ToyParams(t.n, Int(steps), t.plans, t.q, t.th, t.touch, t.shift, t.spread, t.gp)
+    _with_fields(econ, Dict{Symbol,Any}(:toy => short, :events => filter(e -> e.step <= steps, econ.events),
+                                        :deaths => filter(d -> d[1] <= steps, econ.deaths)))
 end
 
 "Set the unified world up: the network, the claim stream on it (a pre-pass over the horizon's epochs), the economy with the claims' outputs as its inputs."
@@ -181,7 +226,8 @@ function unified_setup(econ::M3cParams, up::UnifiedParams, n_epochs::Integer; se
         check(k_id < na && k_id > 0, "unified: newcomers + sybils are the economy's trailing agents, fewer than the agents")
         econ = _with_fields(econ, Dict{Symbol,Any}(:allowance => allow))   # the live vector the economy reads; updated at each epoch end
     end
-    m3 = run_m3c(econ.privilege_log === nothing ? econ : _with_fields(econ, Dict{Symbol,Any}(:privilege_log => nothing)); seed = seed)   # the society the claims circulate in (reputations); the privilege log (8.228) records the main run only
+    # The society the claims circulate in (reputations); the privilege log (8.228) records the main run only.
+    m3 = run_m3c(rehearsal_economy(econ.privilege_log === nothing ? econ : _with_fields(econ, Dict{Symbol,Any}(:privilege_log => nothing)), up.rehearsal_steps); seed = seed)
     ihp = IhWorldParams(; m3, econ, domains = up.domains, steps = n_epochs, claims_per_step = up.claims_per_epoch, ih = up.ih_flag,
                         network = net, rounds = up.rounds, liars_override = liars, run_economy = false, seed = seed, up.over...)
     cl = run_ih_world(ihp)

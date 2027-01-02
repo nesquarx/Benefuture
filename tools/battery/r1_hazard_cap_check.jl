@@ -18,7 +18,7 @@ const METRICS = (:floor_u, :floor_h, :median_u, :median_h, :worst_drop)
 const MARGINS = (floor_u = 2.0, floor_h = 2.0, median_u = 2.0, median_h = 2.0, worst_drop = 1.0)
 
 function run_seed(seed::Int)
-    w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+    w = Base.invokelatest(lh_mod.world, seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60)
     tr = run_coupled(w.econ, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     sp = tr.success; et = tr.econ_trace
     (

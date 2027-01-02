@@ -9,7 +9,7 @@ const ARMS = ((false, false, "off"), (true, true, "on"))
 for seed in SEEDS, (mor, ext, nm) in ARMS
     f = joinpath(OUT, "$(nm)_$(seed).jls")
     isfile(f) && continue
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, morality = mor)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60, morality = mor)
     tr = run_coupled(w.econ, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     sp = tr.success; et = tr.econ_trace
     r = (seed = seed, arm = nm, floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, worst_drop = sp.worst_drop, peak_u = sp.peak_u,

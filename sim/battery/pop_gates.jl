@@ -68,6 +68,9 @@ const POP_ARMS = [
 
 with_fields(p::M3cParams, kw) = M3cParams((haskey(kw, f) ? kw[f] : getfield(p, f) for f in fieldnames(M3cParams))...)
 
+# Every act carried out: `exec_step` logs only the act G chose in the legacy phase, not the others the legacy funder pays for (8.273).
+acts_done(e) = length(e.exec_step) + max(0, e.legacy_executed - e.init_executed)
+
 const POP_HORIZONS = Dict(120 => (epoch = 24, decisions = 60), 1200 => (epoch = 25, decisions = 1200))
 
 # The UW3 readings (zeros with no living population or under the escrow).
@@ -88,7 +91,8 @@ function pop_reading(seed::Integer, arm::Symbol; steps::Integer = 120)
     tr = run_coupled(with_fields(w.econ, over), w.gov; seed = seed, epoch = h.epoch, coupled = true, m5_decisions = h.decisions, continuous = true, unified = w.unified)
     sp = tr.success
     pop = tr.pop
-    (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, peak_u = sp.peak_u,
+    (floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h, growth_peak_u = sp.peak_u,
+     peak_falls = length(tr.econ_trace.peak_falls), peak_fall_sum = sum((f.drop for f in tr.econ_trace.peak_falls); init = 0.0),
      worst_drop = sp.worst_drop, gov_acc = tr.gov_acc,
      alive = pop === nothing ? 120 : pop.population_alive, births = pop === nothing ? 0 : pop.births,
      uw3_reading(pop)...,  admitted = pop === nothing ? 0 : pop.accessions_admitted, deaths = pop === nothing ? 0 : pop.deaths, degraded = length(tr.degraded))

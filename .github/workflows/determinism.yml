@@ -27,19 +27,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         julia: ["1.13.3"]
         threads: ["1", "4"]
         cpu_flag: [""]
         include:
           - { os: ubuntu-latest, julia: "1.11.9", threads: "1", cpu_flag: "" }   # 1.11.9 fixes glibc 2.41+ execstack crash #57250 on ubuntu-latest
           - { os: ubuntu-latest, julia: "1.13.4", threads: "1", cpu_flag: "" }
-          - { os: macos-latest, julia: "1.13.4", threads: "1", cpu_flag: "" }
+          - { os: macos-15, julia: "1.13.3", threads: "1", cpu_flag: "" }
           - { os: ubuntu-latest, julia: "1.13.4", threads: "1", cpu_flag: "-C generic" }
     runs-on: ${{ matrix.os }}
     # GitHub often has no macOS runner free and cancels the job after 15 minutes. That must not read as a difference:
-    # `verify` still needs one macOS trace, names every variant it did not get, and fails if a probe itself failed.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    # `verify` compares Ubuntu traces against any live macOS trace, or falls back to the committed Apple Silicon golden
+    # `tools/determinism/results/m1_t1.json` with a warning, and fails loudly if any probe itself failed.
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -80,15 +81,27 @@ jobs:
           exit 1
 
       - name: Probe
+        timeout-minutes: 75   # about 17 minutes when healthy; a hung job would otherwise hold `verify` back for six hours
         env:
           JULIA_NUM_THREADS: ${{ matrix.threads }}
           OPENBLAS_NUM_THREADS: ${{ matrix.threads }}
         run: |
+          set -euo pipefail
           mkdir -p out
           SEEDS="${{ inputs.seeds || '4' }}"
           TAG="${{ matrix.os }}-j${{ matrix.julia }}-t${{ matrix.threads }}"
           if [ -n "${{ matrix.cpu_flag }}" ]; then
             TAG="${TAG}-gen"
+          fi
+          if [ "$(uname)" = Darwin ]; then   # where a slow or hung macOS probe is, said before the time limit ends it
+            # Ordering the instructions of the main loop takes LLVM over an hour on Apple silicon; the step moves no result.
+            export JULIA_LLVM_ARGS="-enable-misched=false"
+            ( for m in 30 60; do
+                sleep 1800; echo "== still running after $m minutes"
+                sysctl -n hw.memsize vm.swapusage
+                ps -axo pid,rss,%cpu,etime,command | grep '[j]ulia' | cut -c1-200
+                for q in $(pgrep -x julia); do sample "$q" 5 2>/dev/null | sed -n '/Call graph/,/Total number/p' | cut -c1-160 | head -150; done
+              done ) >&2 &
           fi
           julia ${{ matrix.cpu_flag }} --project=sim tools/determinism/trace_probe.jl "out/${TAG}.json" "${SEEDS}" | tee out/summary.txt
           julia ${{ matrix.cpu_flag }} --project=sim tools/determinism/gp_probe.jl | tee "out/${TAG}.gp"
@@ -118,22 +131,33 @@ jobs:
           path: artifacts
       - name: Compare all traces bit-for-bit
         run: |
+          set -euo pipefail
+          shopt -s nullglob
           SEEDS="${{ inputs.seeds || '4' }}"
           FILES=(artifacts/*/*.json)
           echo "Found ${#FILES[@]} probe JSON files"
-          [ "${#FILES[@]}" -ge 2 ]
-          compgen -G 'artifacts/*ubuntu*/*.json' > /dev/null && compgen -G 'artifacts/*macos*/*.json' > /dev/null || { echo "need at least one Ubuntu and one macOS trace"; exit 1; }
+          [ "${#FILES[@]}" -ge 2 ] || { echo "::error::expected at least 2 probe JSON files"; exit 1; }
+          compgen -G 'artifacts/*ubuntu*/*.json' > /dev/null || { echo "::error::need at least one Ubuntu trace"; exit 1; }
+          if ! compgen -G 'artifacts/*macos*/*.json' > /dev/null; then
+            if [ "${SEEDS}" = "4" ] && [ -f "tools/determinism/results/m1_t1.json" ]; then
+              echo "::warning::no live macOS runner available; comparing Ubuntu traces against committed Apple Silicon golden m1_t1.json"
+            else
+              echo "::error::need at least one macOS trace (no live macOS artifact and no matching golden m1_t1.json)"
+              exit 1
+            fi
+          fi
           for t in ubuntu-latest-j1.13.3-t1 ubuntu-latest-j1.13.3-t4 ubuntu-latest-j1.11.9-t1 ubuntu-latest-j1.13.4-t1 ubuntu-latest-j1.13.4-t1-gen \
-                   macos-latest-j1.13.3-t1 macos-latest-j1.13.3-t4 macos-latest-j1.13.4-t1; do
+                   macos-15-j1.13.3-t1; do
             compgen -G "artifacts/*/${t}.json" > /dev/null || echo "::warning::no trace from ${t}: not compared"
           done
           BASE="${FILES[0]}"
-          if [ "${SEEDS}" = "4" ] && [ -f "tools/determinism/results/m1_t1.json" ]; then
-            python3 tools/determinism/compare.py --check tools/determinism/results/m1_t1.json "${BASE}"
-          fi
           for f in "${FILES[@]}"; do
             echo "=== Checking ${f} against ${BASE} ==="
             python3 tools/determinism/compare.py --check "${BASE}" "${f}"
           done
           echo "=== GP probe hashes must agree across all variants ==="
           [ "$(cat artifacts/*/*.gp | sort -u | wc -l)" -eq 1 ] || { cat artifacts/*/*.gp; exit 1; }
+          # Last, so a reference the simulation has outgrown never hides whether the live machines agree.
+          if [ "${SEEDS}" = "4" ] && [ -f "tools/determinism/results/m1_t1.json" ]; then
+            python3 tools/determinism/compare.py --check tools/determinism/results/m1_t1.json "${BASE}"
+          fi

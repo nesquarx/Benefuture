@@ -12,7 +12,7 @@ const A = 9  # n_agents - 3, the offshore member
 for seed in SEEDS, (nm, obs, off, name) in ARMS
     f = joinpath(OUT, "$(name)_$(seed).jls")
     isfile(f) && continue
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, nonmembers = nm, observe_nm = obs, offshore_chance = off)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60, nonmembers = nm, observe_nm = obs, offshore_chance = off)
     tr = run_coupled(w.econ, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
     e = tr.econ_trace; sp = tr.success
     bins = 0:30:120

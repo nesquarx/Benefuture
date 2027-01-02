@@ -12,6 +12,27 @@ const STAMP = LIBFILE * ".sha256"
 const LIB = Ref{Ptr{Cvoid}}(C_NULL)
 const SYMS = Ref(Dict{Symbol,Ptr{Cvoid}}())
 const SYMS_LOCK = ReentrantLock()
+const SYM_SLOTS = Dict{Symbol,Base.RefValue{Ptr{Cvoid}}}()
+
+function sym_slot(name::Symbol)::Base.RefValue{Ptr{Cvoid}}
+    lock(SYMS_LOCK) do
+        get!(() -> Ref{Ptr{Cvoid}}(C_NULL), SYM_SLOTS, name)
+    end
+end
+
+@noinline function _resolve_sym!(slot::Base.RefValue{Ptr{Cvoid}}, name::Symbol)::Ptr{Cvoid}
+    p = sym(name)
+    slot[] = p
+    p
+end
+
+function clear_sym_slots!()
+    lock(SYMS_LOCK) do
+        for r in values(SYM_SLOTS)
+            r[] = C_NULL
+        end
+    end
+end
 
 # Opt-in call tracing (BF_TRACE_CALLS=path): every `@lccall` Lean call logs its name, inputs and outputs
 # (Float64 as hex bit patterns, FloatArrays element-wise), and `trace_mark` writes step markers with state
@@ -68,9 +89,21 @@ end
 
 "`ccall` for a Lean export, traced when BF_TRACE_CALLS is set: `@lccall(sym(:f), RT, (T...), args...)`."
 macro lccall(f, rt, types, args...)
-    name = f isa Expr && f.head === :call && f.args[1] === :sym && f.args[2] isa QuoteNode ? string(f.args[2].value) : string(f)
+    is_sym = f isa Expr && f.head === :call && f.args[1] === :sym && f.args[2] isa QuoteNode
+    name = is_sym ? string(f.args[2].value) : string(f)
     tmps = [gensym(:a) for _ in args]
     out = gensym(:r); ins = gensym(:ins)
+    fast_call = if is_sym
+        slot = sym_slot(f.args[2].value)
+        quote
+            let _p = $(slot)[]
+                _p == C_NULL && (_p = _resolve_sym!($(slot), $(f.args[2])))
+                ccall(_p, $rt, $types, $(args...))
+            end
+        end
+    else
+        :(ccall($f, $rt, $types, $(args...)))
+    end
     esc(quote
         if TRACE_CALLS[]
             $([:($t = $a) for (t, a) in zip(tmps, args)]...)
@@ -79,7 +112,7 @@ macro lccall(f, rt, types, args...)
             trace_call($name, $ins, $out)
             $out
         else
-            ccall($f, $rt, $types, $(args...))
+            $fast_call
         end
     end)
 end
@@ -138,6 +171,9 @@ function load_lean_lib()
           (UInt8, Ptr{Cvoid}), 1, Ptr{Cvoid}(1))
     lock(SYMS_LOCK) do
         SYMS[] = Dict{Symbol,Ptr{Cvoid}}()
+        for r in values(SYM_SLOTS)
+            r[] = C_NULL
+        end
     end
     trace_init()
     nothing

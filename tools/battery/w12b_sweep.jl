@@ -25,7 +25,7 @@ const ARMS = [
 ]
 
 function run_arm(seed::Int, th::Vector{Float64}, sig::Vector{Float64})
-    w = Base.invokelatest(lh_mod.world, seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60, tiers = false)
+    w = Base.invokelatest(lh_mod.world, seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60, tiers = false)
     econ = if isempty(sig)
         w.econ
     else

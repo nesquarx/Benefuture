@@ -57,7 +57,7 @@ const LE_STATE = joinpath(@__DIR__, "state")
 with_learned(econ, lp) = M3cParams((n == :learned ? lp : getfield(econ, n) for n in fieldnames(M3cParams))...)
 
 function le_run(seed::Integer, arm::Symbol, lp; steps::Integer = 120, epoch::Integer = 24, decisions::Integer = 120)
-    w = world(seed; arm = arm, stress = :stressed, steps = steps, decisions = decisions)
+    w = world(seed; pop = false, arm = arm, stress = :stressed, steps = steps, decisions = decisions)
     run_coupled(with_learned(w.econ, lp), w.gov; seed = seed, epoch = epoch, coupled = true, m5_decisions = decisions, continuous = true, unified = w.unified)
 end
 
@@ -228,7 +228,7 @@ elseif "--timing" in ARGS
     le_timing()
 elseif "--identity" in ARGS
     for s in (9001, 9002), arm in LE_ARMS
-        a = le_run(s, arm, nothing); w = world(s; arm = arm, stress = :stressed, steps = 120, decisions = 120)
+        a = le_run(s, arm, nothing); w = world(s; pop = false, arm = arm, stress = :stressed, steps = 120, decisions = 120)
         b = run_coupled(w.econ, w.gov; seed = s, epoch = 24, coupled = true, m5_decisions = 120, continuous = true, unified = w.unified)
         same = a.econ_trace.exec_true == b.econ_trace.exec_true && a.econ_trace.floor_u == b.econ_trace.floor_u && a.econ_trace.balance == b.econ_trace.balance
         println("identity seed $s $arm: ", same)

@@ -135,6 +135,7 @@ Benefuture prioritizes peaceful cooperation and conflict prevention through dipl
 === In simulation ===
 * Ballots of credences, each shrunk to the voter's calibration record, resist a colluding bloc of confident experts: where outcomes stay hidden, plain votes decided 75% right, credences taken as stated 67%, credences weighted by calibration 96% ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]). The bonus for minority choices is what makes it work: its trials surface the hidden outcomes that calibration needs.
 * At the realistic bad end of the simulated world (noisy, partly deceptive), its governance decided 97% right against 89% for one person, one vote.
+* In the living unified world, every living grown person holds currency and votes, calibrated-credence ballots and prediction-carrying threshold perturbations (reverting off-track changes) are active, and in like-for-like 32-seed comparison both Benefuture and the status quo reach ~99.1% governance accuracy while Benefuture leads on completed acts (+20.26%) and understanding/happiness floors.
 
 === Formal reference ===
 The rules on this page as written in Benefuture's code ([https://github.com/nesquarx/Benefuture Benefuture on GitHub]): the proofs in Lean, and the Lean reference functions that the [[Simulation|simulation]] calls.

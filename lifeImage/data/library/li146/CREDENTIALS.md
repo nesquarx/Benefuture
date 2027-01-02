@@ -15,7 +15,7 @@ Tests: `tests/test_li146_credentials.py`, `tests/test_li146_cred_templates.py`.
 | specialisation | `patches {key: {aliases, domains, extends?, provenance}}` (new) |
 | assumption flags | `shape_provenance` and the provenance blocks: `{url, note}` or `{assumed: true, note}` (new) |
 
-`instantiate(record, patch=None, scores=None, issuer=None)`: intensity is `max_intensity x weight x score / section max`
+`instantiate(record, patch=None, scores=None, issuer=None)`: intensity is `max_intensity x weight x (score - min) / (max - min)`, the score's position in its range (a score at the bottom of a 60-90 scale paints nothing)
 (1 when unscored); a domain reached twice takes the larger. An unreported section takes `min_pass`, recorded as `credential_min_pass`. `score_source` is `reported`
 only when every section was, else `assumed_min_pass`; `null` when unscored. It returns `achievement {level, depth, domains}` and
 `domains [{domain, intensity, depth}]`. An unknown patch adds no content and records `degraded`. A `test_score` without `sections` is pro-rated over its whole scale, taking the scale minimum when unreported
@@ -57,8 +57,18 @@ A patch's `field_share` is its share of the patch it extends. A missing share ke
   (`data/library/credentials/field_shares.json`, covering ISCED 3 vocational, 4, 5, 6, 7, 8). The domain-to-field map is ours.
   A broad field's share bounds a narrower domain's from above, so the depth is a lower bound. No share (levels 0-2, frame
   `none`, a domain outside the fields): the level's depth with `credential_field_share`. Named patches (the doctorate's) come first.
+- **The field studied.** Attaching a credential sets `patch` to the act's first content (then form) domain that has a sourced
+  graduate share at the qualification's level; the domain stays in its slot (`field_patch`, `li146_credential_attach.py`).
+  An already attached credential gains a missing patch the same way (64 of 91 in the bank files).
 - **Shapes.** Education levels keep a coarse achievement point. Every other record has fine domains; each carries
   `shape_provenance`, assumed unless it cites a syllabus or blueprint (USMLE, ACT maths, GMAT, PISA, IELTS, TOEFL).
+- **Generic per-test templates.** A bare "ACT", "TOEFL" or "GMAT" (and the `f.act` node) resolves to `cred.act.composite`,
+  `cred.toefl.ibt` or `cred.gmat.focus`; a stated band keeps its band record. None has a pass mark, so each section takes the floor
+  of the issuer's lowest published band: ACT 1 of 36 (range
+  [1-12](https://www.act.org/content/act/en/college-and-career-readiness/standards/mathematics-standards.html)), TOEFL 0 of 30
+  ([below the lowest named level](https://www.ets.org/content/ets-org/ca/en/toefl/score-users/ibt/interpret-scores.html)), GMAT
+  60 of 90 (GMAC publishes no bands: the scale minimum). Takers over one world year-cohort: ACT 1.05%, GMAT 0.07% (exams),
+  TOEFL 0.19% (assumed).
 - **Sections.** All `test_score` records have them. Band records (ACT 30+, TOEFL 100+, GMAT 705+, PISA level 5+) take the band
   floor; IELTS band 1, GRE and SAT the scale floor, the national entrance examination 25 of 100.
 - **New records.** Medical specialty board, teaching licence, national university entrance examination, apprenticeship
@@ -72,6 +82,5 @@ A patch's `field_share` is its share of the patch it extends. A missing share ke
 4. For the graph agent: `f.poetics_and_literary_theory` and `f.literary_literature_theory` look like near-duplicates (the English
    literature patch uses the former).
 5. Should a scored credential reported without a score keep outcome strength `strong` (as now)?
-6. A bare "ACT", "TOEFL" or "GMAT" resolves to the band record, so a mention without a score takes the band floor (30, 100, 705):
-   generous to the unreported score. A generic record per test, with the bands as patches, would close this.
+6. Resolved (author, 2026-12-25): a bare test name takes the lowest reported band, read as the lowest band the issuer describes above the bottom of the scale: ACT 13 per section, TOEFL reading 4, listening 9, speaking 16, writing 13. GMAT publishes no bands, so its scale minimum (paints nothing). A capitalised "ACT" meaning the Australian Capital Territory would still attach the test (open).
 7. Should a narrow-field table (Eurostat ISCED-F detailed fields) deepen nursing, medicine or law beyond their broad field?

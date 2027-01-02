@@ -319,10 +319,78 @@ def merge_generic(shard_files, out_csv, out_md, commit):
             f.write(l + "\n")
 
     os.makedirs(os.path.dirname(out_md), exist_ok=True)
+    md_lines = [
+        f"# Battery Results: {os.path.basename(out_csv)}",
+        "",
+        f"- **Commit**: `{commit}`",
+        f"- **Rows**: {len(all_data_lines)}",
+        "",
+    ]
+
+    # When a generic battery CSV is paired (`arm,seed,...` with `on` and `off` arms), compute and emit a z=2 CI table.
+    cols = [c.strip() for c in header.split(",")] if header else []
+    if len(cols) >= 3 and cols[0] == "arm" and cols[1] == "seed":
+        parsed = {}
+        for l in all_data_lines:
+            parts = [p.strip() for p in l.split(",")]
+            if len(parts) != len(cols):
+                continue
+            arm = parts[0]
+            try:
+                seed = int(parts[1])
+            except ValueError:
+                continue
+            row = {}
+            for i in range(2, len(cols)):
+                try:
+                    row[cols[i]] = float(parts[i])
+                except ValueError:
+                    row[cols[i]] = float("nan")
+            parsed[(arm, seed)] = row
+        seeds = sorted({s for (a, s) in parsed if a == "on" and ("off", s) in parsed})
+        if seeds:
+            def _mean(xs):
+                return sum(xs) / len(xs) if xs else float("nan")
+
+            def _ci_str(xs):
+                n = len(xs)
+                if n == 0 or any(math.isnan(x) for x in xs):
+                    return "n/a"
+                m = _mean(xs)
+                if n < 2:
+                    return f"{m:.3f} [n=1]"
+                var = sum((x - m) ** 2 for x in xs) / (n - 1)
+                se = math.sqrt(max(0.0, var) / n)
+                t = 2.0 * (1.0 + 1.25 / max(n - 1, 1))
+                return f"{m:.3f} [{m - t * se:.3f}, {m + t * se:.3f}]"
+
+            md_lines.append(f"Paired seeds: **{len(seeds)}** (`on` vs `off`, `z = 2` CI)")
+            md_lines.append("")
+            md_lines.append("| reading | off | on | on minus off |")
+            md_lines.append("|---|---|---|---|")
+            for k in cols[2:]:
+                offs = [parsed[("off", s)][k] for s in seeds]
+                ons = [parsed[("on", s)][k] for s in seeds]
+                offs_f = [x for x in offs if not math.isnan(x)]
+                ons_f = [x for x in ons if not math.isnan(x)]
+                off_s = f"{_mean(offs_f):.4f}" if offs_f else "NaN"
+                on_s = f"{_mean(ons_f):.4f}" if ons_f else "NaN"
+                diff_s = _ci_str([o - f for o, f in zip(ons, offs)]) if (not any(math.isnan(x) for x in offs) and not any(math.isnan(x) for x in ons)) else "n/a"
+                md_lines.append(f"| `{k}` | {off_s} | {on_s} | {diff_s} |")
+            if "sd_u0" in cols:
+                for k in ("floor_u", "median_u"):
+                    if k in cols:
+                        xs = [(parsed[("on", s)][k] - parsed[("off", s)][k]) / max(parsed[("off", s)]["sd_u0"], 1e-12) for s in seeds]
+                        md_lines.append(f"| `{k}` in start SDs | | | {_ci_str(xs)} |")
+            for k in ("acts", "births"):
+                if k in cols:
+                    xs = [100.0 * (parsed[("on", s)][k] - parsed[("off", s)][k]) / max(parsed[("off", s)][k], 1e-6) for s in seeds]
+                    md_lines.append(f"| `{k}`, relative % | | | {_ci_str(xs)} |")
+            md_lines.append("")
+            print("\n".join(md_lines))
+
     with open(out_md, 'w') as f:
-        f.write(f"# Battery Results: {os.path.basename(out_csv)}\n\n")
-        f.write(f"- **Commit**: `{commit}`\n")
-        f.write(f"- **Rows**: {len(all_data_lines)}\n")
+        f.write("\n".join(md_lines) + "\n")
 
 def main():
     args = parse_cli_args()

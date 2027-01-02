@@ -24,8 +24,11 @@ In statistical experimental design, Box introduced ''Evolutionary Operation'' (E
 
 Benefuture unifies both regimes: within a threshold's [[freedom]]-safe range, small continuous perturbations test whether an alternative value improves [[understanding]] and [[happiness]] by more than a set number of combined standard errors (<code>select_candidate_ref</code>); when a proposed shift crosses into potential [[harm]] territory, it requires a [[Government|liquid-democracy]] vote authorizing a time- and scope-limited trial before any civilization-wide adoption.
 
+===Graded recognition of beings and persons===
+Recognition as a [[being]] or [[person]] is itself a graded [[threshold of significance]] evaluated over output capabilities and coherence, applied uniformly to any [[entity]] regardless of the substrate where its body is expressed.
+
 ===In simulation===
-* Governed parameters stay within their admissible bounds under perturbation and only shift when a candidate outperforms the incumbent by z combined standard errors; within ±0.02 per epoch, system outcomes remain stable ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]).
+* Governed parameters stay within their admissible bounds under perturbation and only shift when a candidate outperforms the incumbent by z combined standard errors; within ±0.02 per epoch, system outcomes remain stable ([https://github.com/nesquarx/Benefuture/blob/main/docs/CLAIMS.md the claims record]). In the living unified world, automatic threshold perturbations carry predictions, log outcomes, and revert off-track changes (`P121`).
 
 ==Formal reference==
 The rules on this page as written in Benefuture's code ([https://github.com/nesquarx/Benefuture Benefuture on GitHub]): the proofs in Lean, and the Lean reference functions that the [[Simulation|simulation]] calls.

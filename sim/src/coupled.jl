@@ -51,6 +51,12 @@ function _with_m5_vote(gp::M5Params, rep::AbstractMatrix{<:Real}, k::Int; base_s
     M5Params((get(over, f, getfield(gp, f)) for f in fieldnames(M5Params))...)
 end
 
+"Each voter's skill with its person's understanding at that month as a factor (8.261, `actor_scale`)."
+function _with_skills(gp::M5Params, scale::Vector{Float64})
+    check(length(scale) == size(gp.skills, 1), "one scale a voter")
+    M5Params((f === :skills ? gp.skills .* scale : getfield(gp, f) for f in fieldnames(M5Params))...)
+end
+
 function _with_m5_rep_dec(gp::M5Params, rep::AbstractMatrix{<:Real}, dec::Int; base_shares = gp.base_shares)
     over = Dict{Symbol,Any}(:reputation => Float64.(rep), :decisions => dec, :base_shares => base_shares)
     M5Params((get(over, f, getfield(gp, f)) for f in fieldnames(M5Params))...)
@@ -96,6 +102,8 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
     # Predict - measure - adapt (8.134, continuous mode): the candidate states a predicted change in floor_u + floor_h over its
     # horizon, an ETA (epochs), a confidence band and an ETA grace; it is judged at ETA + grace, over the whole window since adoption.
     pm = continuous && candidate_prediction !== nothing
+    auto_pm = continuous && econ.predict_thresholds && !pm
+    auto_pred, auto_conf = Ref(0.0), Ref(1.0)
     check(!candidate_vs_incumbent || pm, "candidate_vs_incumbent needs continuous = true and a candidate_prediction")
     cvi = candidate_vs_incumbent   # prediction is per epoch and judged against the incumbent's record (8.134 refinement)
     prediction_record = NamedTuple[]   # each resolved prediction: (epoch, predicted, measured, on_track)
@@ -173,11 +181,13 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
     cur_base_share = ones(na)
     cur_fork_family = collect(1:na)
     vote_base_total = Float64[]; vote_epochs = Int[]   # one entry per epoch whose vote ran (warm-up epochs hold none)
+    max_del_trace = Float64[]
     cul_state = nothing; cul_last = nothing; cul_triggers_total = 0; last_ep_art = nothing
     # One epoch's governance: resolve the pending decision by the measured outcome `sp`, then decide the next thresholds.
     function govern_epoch!(ep, tr_ep, sp, win_change = nothing)
         push!(epoch_outcomes, sp)
         outcome_val = sp.floor_u + sp.floor_h
+        roster = hasproperty(tr_ep, :actor_person) && tr_ep.actor_person.roster
         hasproperty(tr_ep, :base_share) && (cur_base_share .= tr_ep.base_share)
         hasproperty(tr_ep, :fork_family) && (cur_fork_family .= tr_ep.fork_family)
         hasproperty(tr_ep, :art) && (last_ep_art = tr_ep.art)
@@ -195,6 +205,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
 
         # Build M5 parameters for this epoch using the accumulated economy reputation.
         gp = gov isa M5Params ? gov : gov(tr_ep)
+        hasproperty(tr_ep, :actor_scale) && (gp = _with_skills(gp, tr_ep.actor_scale))   # voting skill follows the person (8.261)
         U === nothing || (gp = unified_gp(U, gp); unified_record!(U, ep, reputation, tr_ep);
                               U.epochs[end].interaction > 0 || degrade!("emergent clusters", "one cluster", "no interaction measured yet (no source had a record to be heard)", ep))
 
@@ -280,6 +291,9 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
                 floors_held = prediction_on_track(outcome_val, candidate_prediction, candidate_confidence)
                 kept = floors_held
                 push!(prediction_record, (epoch = ep, predicted = Float64(candidate_prediction), measured = Float64(outcome_val), on_track = floors_held))
+            elseif auto_pm && pending_vote.chose_cand   # S16 (8.134): automatic perturbation judged against its own prediction
+                floors_held = sp.floor_u >= -1e-9 && sp.floor_h >= -1e-9 && prediction_on_track(outcome_val, auto_pred[], auto_conf[])
+                push!(prediction_record, (epoch = ep, predicted = auto_pred[], measured = Float64(outcome_val), on_track = floors_held))
             end
             if pending_vote.chose_cand
                 push!(cand_scores, outcome_val)
@@ -290,13 +304,14 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
             scale_k = max(sum(max.(reputation[:, pending_vote.k], 0.0)) / na, 1e-6)
             for i in 1:na
                 pending_vote.delegated[i] && continue
+                roster && pending_vote.held[i] == 0 && continue   # no vote cast, none recorded (a slot not yet filled, 8.261)
                 right_i = pending_vote.votes[i] == right_side
                 reputation[i, pending_vote.k] += vote_reputation(right_i, gp.vote_value, scale_k, na, pending_vote.held[i], pending_vote.total)
                 push!(record[i, pending_vote.k], right_i)
                 length(record[i, pending_vote.k]) > max(gp.audit_window, 1) && popfirst!(record[i, pending_vote.k])
             end
             # If the candidate degraded the floors or failed `select_candidate` against the incumbent, reject it.
-            if pm && pending_vote.chose_cand && !floors_held
+            if (pm || auto_pm) && pending_vote.chose_cand && !floors_held
                 rejected = true
                 rejected_epoch == 0 && (rejected_epoch = ep)
                 pv_cur = copy(pv_inc); th_cur = th_inc; tw_cur = tw_inc
@@ -334,11 +349,18 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
         expertise = gp.relative_expertise ? relative_reputation(rep_k) : rep_k
         has_forks = any(!=(1.0), cur_base_share)
         push!(vote_base_total, has_forks ? sum(cur_base_share) : Float64(na)); push!(vote_epochs, ep)
-        w = [has_forks ? (cur_base_share[i] == 0.0 ? 0.0 :
-             voting_weight(base_vote(gp.base, 1.0, true; fork_share = cur_base_share[i]), gp.expertise_weight, [1.0], [expertise[i]],
-                           gp.impact_weight, gp.focus[i, k]; optional_below = gp.optional_below)[1]) :
-             voting_weight(gp.base, gp.expertise_weight, [1.0], [expertise[i]], gp.impact_weight, gp.focus[i, k];
-                           optional_below = gp.optional_below)[1] for i in 1:na]
+        w = [begin
+            b_i = has_forks ? (cur_base_share[i] == 0.0 ? 0.0 : base_vote(gp.base, 1.0, true; fork_share = cur_base_share[i])) : gp.base
+            if has_forks && cur_base_share[i] == 0.0
+                0.0
+            elseif gp.weight_synergy
+                voting_weight_sy(b_i, gp.expertise_weight, (1.0,), (expertise[i],), gp.impact_weight, gp.focus[i, k];
+                                 discount = gp.posthoc_discount, optional_below = gp.optional_below, need_optional = false)[1]
+            else
+                voting_weight(b_i, gp.expertise_weight, [1.0], [expertise[i]], gp.impact_weight, gp.focus[i, k];
+                              optional_below = gp.optional_below)[1]
+            end
+        end for i in 1:na]
         U === nothing || (w = unified_vote_scale(U, w))   # phase C: economy-mapped newcomers and sybils vote at their identity's ballot weight
         total = sum(w)
         held = copy(w)
@@ -356,6 +378,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
                 end
             end
         end
+        push!(max_del_trace, maximum(held) / max(total, 1e-12))
 
         # Form the perturbation candidate through M4 (`perturb`).
         cand_active = add_rule_epoch <= 0 || ep >= add_rule_epoch
@@ -419,6 +442,10 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
             pv_cur = copy(pv_inc); th_cur = th_inc; tw_cur = tw_inc
         elseif chose_cand
             adopt_ep = ep
+            if auto_pm
+                auto_pred[] = isempty(inc_scores) ? 0.0 : mean(inc_scores)
+                auto_conf[] = length(inc_scores) >= 2 ? max(0.5, std(inc_scores)) : 1.0
+            end
             pv_cur = copy(cand_pv)
             th_cur = cand_th
             tw_cur = cand_tw
@@ -520,6 +547,7 @@ function run_coupled(econ::M3cParams, @nospecialize(gov); seed::Integer, epoch::
      degraded = degraded,
      unified = U === nothing ? nothing : unified_report(U),
      base_share = copy(cur_base_share), fork_family = copy(cur_fork_family), vote_base_total = vote_base_total, vote_epochs = vote_epochs,
+     max_delegate_share = max_del_trace,
      art = continuous ? tr_all.art : last_ep_art,
      pop = continuous ? tr_all.pop : nothing,
      culture = cul_last === nothing ? nothing : (monoculture_share = cul_last.monoculture_share, entropy = cul_last.entropy, mean_value = cul_last.mean_value, superior_share = cul_last.superior_share, di_n_triggers = cul_triggers_total),

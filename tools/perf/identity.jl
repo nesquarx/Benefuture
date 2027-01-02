@@ -32,7 +32,7 @@ end
 digest(x) = bytes2hex(sha256(enc(x)))[1:16]
 
 function run_one(seed, arm; steps = 120, stress = :stressed)
-    w = world(seed; arm, stress, steps, decisions = steps)
+    w = world(seed; pop = false, arm, stress, steps, decisions = steps)
     run_coupled(w.econ, w.gov; seed, unified = w.unified, continuous = true, coupled = true, epoch = 24, m5_decisions = steps)
 end
 

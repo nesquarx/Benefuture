@@ -41,6 +41,36 @@ end
 
 fin(xs...) = all(isfinite, xs)
 
+function supply_month_oracle(c, b, v)
+    c >= 1 && return 0.0
+    m = 1 - min(1.0, c / b)
+    d = 11m^2 + 0.5m
+    hurt = 0.8 * (1 + 0.15 * det_pow(d, 1.5)) * det_pow(d, 1.5)
+    o0 = 1 - b
+    o0 <= 0 ? hurt : hurt + v * o0 * det_log(o0 / max(min(max(c - b, 0.0), o0), 0.02 * o0))
+end
+
+"every pair of a small grid, priced directly; the first of the cheapest, store outer and capacity inner"
+function supply_surplus_oracle(x, w, T, b, v, u, k, h)
+    best, none = (0.0, 0.0, Inf), 0.0
+    for S in 0.0:0.5:3.0, e in 0.0:0.25:1.0
+        left = used = 0.0
+        for (xi, wi) in zip(x, w)
+            f1, later = 1 - xi, max(wi - 1, 0.0)
+            f2 = min(f1 * (1 + e), 1.0)
+            need = xi + later * (1 - f2)
+            need <= 0 && continue
+            cover = min(S / need, 1.0)
+            used += cover * need
+            left += supply_month_oracle(f1 + cover * xi, b, v) + later * supply_month_oracle(f2 + cover * (1 - f2), b, v)
+        end
+        cost = (left + v * used) / T + v * (u * S + (h > 0 ? S / h : 0.0)) + v * k * e
+        S == 0 && e == 0 && (none = cost)
+        cost < best[3] && (best = (S, e, cost))
+    end
+    [best..., none]
+end
+
 @testset "Differential: Lean exports against independent oracles, through the guards" begin
     # 8.177: the bar as calibration plus resolution (oracle transcribes the docstring); 8.176: the per-domain converge gate.
     @test differential(:murphy_eligible, r -> (hostile(r), hostile(r), hostile(r), rand(r, 0:30), rand(r, 0:12), rand(r, Bool), hostile(r), hostile(r), hostile(r), hostile(r)),
@@ -206,6 +236,48 @@ fin(xs...) = all(isfinite, xs)
                        (en, fr, hz) -> fin(en, fr, hz),
                        (en, fr, hz) -> ra_commons_reserve(en, fr; horizon = hz),
                        (en, fr, hz) -> max(0.0, en) * max(0.0, fr) * max(0.0, hz)) == (guard = 0, value = 0)
+    # 8.234 (Supply): basics first and the surplus. Oracles: closed forms; a loss of happiness `d` alone is worth `0.8 (1 + 0.15 d^1.5) d^1.5`.
+    @test differential(:basics_share,
+                       r -> (rand(r) < 0.1 ? hostile(r) : 2 * rand(r), rand(r) < 0.1 ? hostile(r) : 2 * rand(r) - 0.2),
+                       (a, n) -> fin(a, n) && a >= 0,
+                       (a, n) -> basics_share(a, n),
+                       (a, n) -> n <= 0 ? 1.0 : min(1.0, a / n)) == (guard = 0, value = 0)
+    @test differential(:unmet_harm,
+                       r -> (rand(r) < 0.1 ? hostile(r) : 1.4 * rand(r) - 0.2, rand(r) < 0.1 ? hostile(r) : 20 * rand(r) - 1,
+                             rand(r) < 0.1 ? hostile(r) : 2 * rand(r) - 0.1),
+                       (m, q, l) -> fin(m, q, l) && q >= 0 && l >= 0,
+                       (m, q, l) -> unmet_harm(m; quad = q, lin = l),
+                       (m, q, l) -> q * clamp(m, 0.0, 1.0)^2 + l * clamp(m, 0.0, 1.0)) == (guard = 0, value = 0)
+    @test differential(:month_harm,
+                       r -> (rand(r) < 0.1 ? hostile(r) : 1.2 * rand(r), rand(r) < 0.1 ? hostile(r) : rand(r),
+                             rand(r) < 0.1 ? hostile(r) : rand(r)),
+                       (c, b, v) -> fin(c, b, v) && c >= 0 && 0 < b <= 1 && v >= 0,
+                       (c, b, v) -> month_harm(c; basics = b, value_use = v),
+                       (c, b, v) -> supply_month_oracle(c, b, v); rtol = 1e-9) == (guard = 0, value = 0)
+    @test differential(:ra_surplus,
+                       r -> (k = rand(r, 0:5); ([0.9 * rand(r) for _ in 1:k], [1.0 + 14 * rand(r) for _ in 1:k], 20.0 + 500 * rand(r),
+                                                0.2 + 0.7 * rand(r), rand(r), 0.05 * rand(r), 0.3 * rand(r), rand(r) < 0.1 ? 0.0 : 200 * rand(r))),
+                       (x...) -> true,
+                       (x, w, T, b, v, u, k, h) -> (s = ra_surplus(x, w; record_months = T, basics = b, value_use = v, upkeep = u,
+                                                                   idle_cost = k, horizon = h, max_stock = 3.0, stock_step = 0.5,
+                                                                   spare_step = 0.25); [s.store, s.capacity, s.cost, s.cost_nothing]),
+                       (x, w, T, b, v, u, k, h) -> supply_surplus_oracle(x, w, T, b, v, u, k, h); trials = 200) == (guard = 0, value = 0)
+    @test differential(:false_supply,
+                       r -> (rand(r) < 0.1 ? hostile(r) : rand(r), rand(r) < 0.1 ? hostile(r) : rand(r),
+                             rand(r) < 0.1 ? hostile(r) : 0.1 * rand(r), rand(r) < 0.1 ? hostile(r) : 4 * rand(r)),
+                       (a, b, s, z) -> fin(a, b, s, z) && a >= 0 && b >= 0 && s >= 0 && z >= 0,
+                       (a, b, s, z) -> false_supply(a, b; sigma = s, z = z),
+                       (a, b, s, z) -> b - a > z * sqrt(2.0) * s * b ? b - a : 0.0) == (guard = 0, value = 0)
+    @test differential(:supply_correction,
+                       r -> (rand(r) < 0.1 ? hostile(r) : 1.4 * rand(r), rand(r) < 0.1 ? hostile(r) : 2 * rand(r)),
+                       (c, q) -> fin(c, q) && c >= 0 && q >= 0,
+                       (c, q) -> supply_correction(c, q),
+                       (c, q) -> max(min(c * max(q, 1.0), 1.0) - min(c, 1.0), 0.0)) == (guard = 0, value = 0)
+    @test differential(:wrongly_drawn,
+                       r -> (rand(r) < 0.1 ? hostile(r) : rand(r), rand(r) < 0.1 ? hostile(r) : rand(r)),
+                       (h, c) -> fin(h, c) && h >= 0 && c >= 0,
+                       (h, c) -> wrongly_drawn(h, c),
+                       (h, c) -> max(min(h, c), 0.0)) == (guard = 0, value = 0)
     @test differential(:ra_contraction_factor,
                        r -> (rand(r) < 0.1 ? hostile(r) : 10 * rand(r), rand(r) < 0.1 ? hostile(r) : 6 * rand(r) - 0.5,
                              rand(r) < 0.1 ? hostile(r) : rand(r), rand(r) < 0.1 ? hostile(r) : rand(r)),
@@ -548,7 +620,7 @@ end
     @test_throws ArgumentError birth_split(NaN, 0, 0, 0; slope_known = true, excess_clear = true)
 end
 
-@testset "Differential: extraction rate, draw units and birth room (8.223)" begin
+@testset "Differential: extraction rate, draw units and birth admission (8.223, 8.232)" begin
     rng = DetRNG(8223)
     for _ in 1:50
         w, w0, u, u0 = 200rand(rng), 1 + 100rand(rng), 100rand(rng), 1 + 80rand(rng)
@@ -565,7 +637,8 @@ end
         end
         up, ha, n = 10rand(rng), 10rand(rng), Float64(rand(rng, 1:50))
         @test BenefutureSim.draw_units(up, ha, n) ≈ (up * 1 + ha * n) / (up + ha) rtol = 1e-12
-        @test BenefutureSim.birth_room(w, u, 1.0, ew) ≈ w - u - 1.0 - ew atol = 1e-9
+        d, b = Float64(rand(rng, 0:80)), 4rand(rng)
+        @test BenefutureSim.birth_admit(w, u0, 1.0, d, b) == (d + 1 <= w && b * (d + 1) <= u0 - d)
     end
     for _ in 1:50
         r, g, v = 10rand(rng), 10rand(rng), rand(rng) / 10

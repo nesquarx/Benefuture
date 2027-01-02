@@ -19,7 +19,7 @@ function run_case(name::String, seed::Int, outdir::String)
     isfile(f) && return deserialize(f)
     r = if name in ("r5_bf", "r5_sq")
         arm = name == "r5_bf" ? :bf : :status_quo
-        w = world(seed; arm = arm, stress = :stressed, steps = 120, decisions = 60)
+        w = world(seed; pop = false, arm = arm, stress = :stressed, steps = 120, decisions = 60)
         tr = run_coupled(w.econ, w.gov; seed = seed, epoch = 25, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
         sp = tr.success
         (seed = seed, floor_u = sp.floor_u, floor_h = sp.floor_h, median_u = sp.median_u, median_h = sp.median_h,
@@ -28,7 +28,7 @@ function run_case(name::String, seed::Int, outdir::String)
         cur = startswith(name, "cur_")
         do_art = endswith(name, "_art") || endswith(name, "_both")
         do_cul = endswith(name, "_cul") || endswith(name, "_both")
-        w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 80, morality = cur, tiers = cur)
+        w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 80, morality = cur, tiers = cur)
         e0 = w.econ; na = length(e0.agents)
         econ = do_art ? M3cParams((get(Dict{Symbol,Any}(
             :art_domains => [3], :art_audience => 80, :art_confound => 0.62,

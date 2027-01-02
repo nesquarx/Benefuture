@@ -59,6 +59,55 @@ _WIKI_CIT_NEEDED_RX = re.compile(r"\[citation needed\s*\]", re.I)
 _DUP_FOCUS_SURNAME_RX = re.compile(r"\b([A-Z][a-z]+\s+[A-Z][a-z]+)\s+\1\b")
 
 
+# A reference-list entry: an inverted author name (with any co-authors) then a parenthesised year, from the first character;
+# or a line carrying an ISBN. "Washington, D.C. (1963)" and prose that only mentions a year do not match.
+_AUTHOR = r"[A-Z][\w'’\-]+,\s+(?!D\.C\.)(?:[A-Z][\w'’\-]*\.?[\s\-]*){1,4}"
+_REFERENCE_RX = re.compile(
+    rf"^\W{{0,3}}{_AUTHOR}(?:;[^();]{{2,120}}){{0,6}}\((?:1[5-9]|20)\d\d[a-z]?\)\.|\bISBN(?:-1[03])?:?\s*97[89][\d\- ]{{9,}}"
+)
+
+
+def is_reference_entry(text: str) -> bool:
+    """True when the words are a bibliography line, which records no act in a life."""
+    return bool(_REFERENCE_RX.search(str(text or "").strip()))
+
+
+def _name_tokens(name: str) -> list[str]:
+    return [t.strip(".,;:()\"").casefold() for t in str(name or "").split() if t.strip(".,;:()\"")]
+
+
+def same_being(a: str, b: str) -> bool:
+    """One focus name is the other or a run of its words ("Sandberg", "Sheryl Sandberg").
+
+    A possessive keeps them apart ("Shackleton's father" is not Shackleton), and "I" matches only itself."""
+    x, y = _name_tokens(a), _name_tokens(b)
+    if len(x) > len(y):
+        x, y = y, x
+    if x == y:
+        return True
+    if not x or x == ["i"]:
+        return False
+    return any(y[i:i + len(x)] == x for i in range(len(y) - len(x) + 1))
+
+
+def same_focus_row(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Two rows label one paragraph for one being.
+
+    The rows of one multi-subject labelling (`<stem>.subj_N`) were set apart by the labeller ("Dewey", "Evelyn Dewey"),
+    so only an identical name repeats among them."""
+    if str(a.get("text") or "").strip() != str(b.get("text") or "").strip():
+        return False
+    fa, fb = str(a.get("focus") or ""), str(b.get("focus") or "")
+    ia, ib = str(a.get("id") or ""), str(b.get("id") or "")
+    stem = ia.rpartition(".subj_")[0]
+    if stem and stem == ib.rpartition(".subj_")[0] and ia != ib:
+        return _name_tokens(fa) == _name_tokens(fb)
+    return same_being(fa, fb)
+
+
+is_graduate_as_producer = attach.is_graduate_as_producer
+
+
 def has_contact_leak(text: str) -> bool:
     """Return True if text contains an email or non-ISBN/non-NPI phone number."""
     if _EMAIL_RX.search(text):
@@ -152,6 +201,8 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     cred_missing = 0
     cred_unknown = 0
     cred_bad_score_source = 0
+    bibliography_act = 0
+    graduate_as_producer = 0
     not_domains, cred_bank, cred_caps_rx = _credential_context()
     total_acts = 0
     focus_acts = 0
@@ -197,6 +248,10 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         for act in acts:
             total_acts += 1
             span = str(act.get("span") or "")
+            if is_reference_entry(span) or is_reference_entry(text):
+                bibliography_act += 1
+            if is_graduate_as_producer(act):
+                graduate_as_producer += 1
             verb = str(act.get("verb") or "")
             actor = str(act.get("actor") or "")
             ak = (span.strip().lower(), verb.strip().lower(), actor)
@@ -255,7 +310,7 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
                     src, scores = cred.get("score_source"), cred.get("scores")
                     if src not in SCORE_SOURCES or (src == "reported") != bool(scores):
                         cred_bad_score_source += 1
-            elif actor == "focus" and act.get("status") in ("occurred", "claimed"):
+            elif actor == "focus" and act.get("status") in ("occurred", "claimed") and act.get("agency") != "producer":
                 said = f"{span} {act.get('outcome_text') or ''}"
                 if _CRED_WORD_RX.search(said) or (cred_caps_rx and cred_caps_rx.search(said)):
                     cred_missing += 1
@@ -303,6 +358,8 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "credential_missing": cred_missing,
         "credential_unknown_record": cred_unknown,
         "credential_bad_score_source": cred_bad_score_source,
+        "bibliography_act": bibliography_act,
+        "graduate_as_producer": graduate_as_producer,
         "recurring_new_domains": recurring,
     }
 
@@ -319,6 +376,8 @@ def lint_bank_corpus(
     seen_texts: set[str] = set()
     dup_ids = 0
     dup_texts = 0
+    same_focus_repeat = 0
+    by_text: dict[str, list[dict[str, Any]]] = defaultdict(list)
     dev_ids: set[str] = set()
     dev_texts: set[str] = set()
     dev_overlap = 0
@@ -350,6 +409,9 @@ def lint_bank_corpus(
                 dup_texts += 1
             if t80:
                 seen_texts.add(t80)
+                same_text = by_text[str(rec.get("text") or "").strip()]
+                same_focus_repeat += any(same_focus_row(rec, other) for other in same_text)
+                same_text.append(rec)
             if pid in dev_ids or (t80 and t80 in dev_texts):
                 dev_overlap += 1
             all_records.append(rec)
@@ -358,6 +420,7 @@ def lint_bank_corpus(
     rep["files"] = [bp.name for bp in bank_paths]
     rep["dup_ids"] = dup_ids
     rep["dup_texts"] = dup_texts
+    rep["same_focus_repeat"] = same_focus_repeat
     rep["dev_overlap"] = dev_overlap
     return rep
 
@@ -388,7 +451,7 @@ def build_bank(
     for r in raw_rows:
         text = str(r.get("text") or "").strip()
         focus = str(r.get("focus") or "").strip() or infer_focus_for_paragraph(text)
-        if not focus:
+        if not focus or is_reference_entry(text):
             skipped_no_focus += 1
             continue
         candidates.append({**r, "focus": focus})
@@ -504,7 +567,9 @@ def main(argv: list[str] | None = None) -> int:
             "wiki_citation_needed",
             "duplicated_focus_surname",
             "dup_ids",
-            "dup_texts",
+            "same_focus_repeat",
+            "bibliography_act",
+            "graduate_as_producer",
             "dev_overlap",
         )
         return sum(int(rep.get(k, 0)) for k in keys)

@@ -75,6 +75,18 @@ function value_on_being(u::Real, h::Real, n::Real; harm_wt::Real,
 end
 
 """
+    fr_gate(value, hurt, irreparable, irreversible, longterm, passing, time_loss; confidence) -> Bool
+
+Freedom's gate on a proposal (Lean `fr_gate_ref`, 8.238): necessary harm (the plan's `value` above what it `hurt`s) passes;
+other harm passes as `fr_permissible` allows by kind.
+"""
+function fr_gate(value::Real, hurt::Real, irreparable::Real, irreversible::Real, longterm::Real, passing::Real, time_loss::Real; confidence::Real)
+    check(all(isfinite, (value, hurt, irreparable, irreversible, longterm, passing, time_loss, confidence)) && 0 <= confidence <= 1, "finite inputs, confidence in [0, 1]")
+    @lccall(sym(:bf_fr_gate), UInt8, (Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64),
+            value, hurt, irreparable, irreversible, longterm, passing, time_loss, confidence) == 0x01
+end
+
+"""
     fr_permissible(irreparable, irreversible, longterm, passing, time_loss; confidence, th_conf, th_high, severities) -> Bool
 
 The freedom gate on an action's predicted harm by kind (L136; Lean `fr_permissible_ref`): established

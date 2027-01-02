@@ -16,11 +16,12 @@ from lifeimage import credentials as creds
 
 CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
 CRED_WORD_RX = re.compile(
-    r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*)\b", re.I
+    r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e[ds]?|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*"
+    r"|graduat(?:ed|es|ing)|graduate(?!\s+(?:students?|schools?|programs?|programmes?|courses?|level|studies|education|medical))|b\.?\s?sc|m\.?\s?sc|mba)\b", re.I
 )
 # Case-sensitive degree abbreviations so lowercase prose ("ba", "ma", "ms") never triggers false positives.
 _DEG_ABBR_RX = re.compile(
-    r"(?<![A-Za-z])(Ph\.?\s?D\.?|D\.?Phil\.?|M\.?Sc\.?|M\.?Phil\.?|MBA|M\.A\.|M\.S\.|B\.?Sc\.?|B\.A\.|B\.S\.|A\.?A\.?S\.?|A\.A\.)(?![A-Za-z])"
+    r"(?<![A-Za-z])(Ph\.?\s?D\.?|D\.?Phil\.?|M\.?\s?Sc\.?|M\.?\s?Phil\.?|MBA|M\.A\.|M\.S\.|B\.?\s?Sc\.?|B\.A\.|B\.S\.|A\.?A\.?S\.?|A\.A\.)(?![A-Za-z])"
 )
 SCORE_SOURCES = ("reported", "assumed_min_pass")
 NODE_TO_RECORD = {
@@ -38,7 +39,7 @@ NODE_TO_RECORD = {
     "f.lower_secondary_general_education_completion": "cred.isced.2_lower_secondary",
     "f.medical_licence_to_practise": "cred.prof.medical_licence",
     "f.sat": "cred.sat.total",
-    "f.act": "cred.act.composite_30_plus",
+    "f.act": "cred.act.composite",
     "f.passing_a_specialty_board_examination": "cred.prof.medical_specialty_board",
     "f.teaching_licence": "cred.prof.teaching_licence",
     "f.national_university_entrance_examination": "cred.exam.national_university_entrance",
@@ -46,9 +47,9 @@ NODE_TO_RECORD = {
 }
 WORDS_TO_RECORD = [
     (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.?phil)\b", re.I), "cred.isced.8_doctorate"),
-    (re.compile(r"\b(master'?s|m\.?sc|mba|m\.?phil)\b", re.I), "cred.isced.7_masters"),
+    (re.compile(r"\b(master'?s|m\.?\s?sc|mba|m\.?\s?phil)\b", re.I), "cred.isced.7_masters"),
     (re.compile(r"(?<![A-Za-z])(M\.A\.|M\.S\.)(?![A-Za-z])"), "cred.isced.7_masters"),
-    (re.compile(r"\b(bachelor'?s?|b\.?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
+    (re.compile(r"\b(bachelor'?s?|b\.?\s?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
     (re.compile(r"(?<![A-Za-z])(B\.A\.|B\.S\.)(?![A-Za-z])"), "cred.isced.6_bachelors"),
     (re.compile(r"(?<![A-Za-z])(A\.?A\.?S\.?|A\.A\.)(?![A-Za-z])"), "cred.isced.5_associate"),
     (re.compile(r"\b(high school diploma|secondary school certificate)\b", re.I), "cred.isced.3_upper_secondary"),
@@ -115,12 +116,51 @@ def names_a_credential(text: str) -> bool:
     return bool(CRED_WORD_RX.search(text) or _DEG_ABBR_RX.search(text) or (caps_rx and caps_rx.search(text)))
 
 
-def attach_credential(act: dict[str, Any]) -> str:
-    """Moves a credential out of the act's domain slots into `credential`. Returns 'moved', 'matched', 'no_record' or ''."""
-    if isinstance(act.get("credential"), dict) or act.get("actor") != "focus":
+_GRADUATE_VERB_RX = re.compile(r"^\W*(?:graduat|earn|receiv|obtain|complet)(?:e|ed|es|ing|s)?\b", re.I)
+
+
+def is_graduate_as_producer(act: dict[str, Any]) -> bool:
+    """A focus act of taking a credential (graduated, earned, received) labelled as making it."""
+    return (act.get("actor") == "focus" and act.get("agency") == "producer"
+            and bool(_GRADUATE_VERB_RX.match(str(act.get("verb") or "")))
+            and names_a_credential(str(act.get("span") or "")))
+
+
+def field_patch(record: str, rels: dict[str, Any]) -> str | None:
+    """The field studied: the first content, then form, domain that `instantiate` paints as this qualification's field patch with a
+    sourced share of graduates at its level. The record's own domains are the achievement, not a field."""
+    rec = credential_context()[1].get(record) or {}
+    table = creds.field_table()
+    if rec.get("kind") != "qualification":
+        return None
+    code = table["record_level"].get(record) or (
+        table["level_of_frame"].get(rec["frame"]["level"]) if rec["frame"]["name"] == "ISCED-2011" else None)
+    own = {d["id"] for d in rec["domains"]}
+    for d in [*(rels.get("content") or []), *(rels.get("form") or [])]:
+        if code and d not in own and d in creds.graph_domain_ids() and table["percent"][code].get(creds.field_of(d), 0) > 0:
+            return d
+    return None
+
+
+def attach_credential(act: dict[str, Any], entity_kind: str | None = None) -> str:
+    """Moves a credential out of the act's domain slots into `credential`, with the field studied as its `patch`.
+    Returns 'moved', 'matched', 'patched' (an attached credential gained its patch), 'no_record' or ''."""
+    if act.get("actor") != "focus":
+        return ""
+    if entity_kind == "organisation":  # an organisation awards or teaches degrees, never holds one
+        if isinstance(act.get("credential"), dict) and act["credential"].get("migrated_from") == "words":
+            del act["credential"]
+            return "removed"
         return ""
     not_domains, bank, _ = credential_context()
     rels = act.get("relations") or {}
+    had = act.get("credential")
+    if isinstance(had, dict):
+        patch = None if had.get("patch") else field_patch(had.get("record"), rels)
+        if patch is None:
+            return ""
+        had["patch"] = patch
+        return "patched"
     found = [d for slot in list(rels) for d in (rels.get(slot) or []) if d in not_domains]
     mapped = [d for d in found if d in NODE_TO_RECORD]
     record = NODE_TO_RECORD[mapped[0]] if mapped else None
@@ -129,7 +169,8 @@ def attach_credential(act: dict[str, Any]) -> str:
         return "no_record"
     if record is None:
         said = f"{act.get('span') or ''} {act.get('outcome_text') or ''}"
-        if act.get("status") not in ("occurred", "claimed") or not names_a_credential(said):
+        # by words only for acts the focus undergoes: a producer naming a degree confers it on others (advised 76 Ph.D. graduates)
+        if act.get("status") not in ("occurred", "claimed") or act.get("agency") == "producer" or not names_a_credential(said):
             return ""
         record = record_named_in(said)
         if record is None:
@@ -141,7 +182,7 @@ def attach_credential(act: dict[str, Any]) -> str:
         if isinstance(act.get(key), dict):
             act[key] = {d: v for d, v in act[key].items() if d not in mapped}
     scored = bank[record].get("kind") in creds.SCORECARD_KINDS
-    act["credential"] = {"record": record, "patch": None, "scores": None,
+    act["credential"] = {"record": record, "patch": field_patch(record, rels), "scores": None,
                          "score_source": "assumed_min_pass" if scored else None, "migrated_from": mapped or "words"}
     if not any(rels.get(s) for s in rels):
         act["no_leaf_fits"] = True
@@ -153,5 +194,5 @@ def migrate_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = json.loads(json.dumps(rows))
     for r in out:
         for a in r.get("acts") or []:
-            attach_credential(a)
+            attach_credential(a, r.get("entity_kind"))
     return out

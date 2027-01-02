@@ -8,6 +8,7 @@ An accolade is acknowledgement of a [[sophont]] behaving in a way that advances 
 
 ==Examples==
 * An increase in social credit upon helping a fellow [[sophont]].
+* A reward for averting a harm that was someone else's to prevent, paid by them.
 * A currency award upon adding to universal [[understanding]] that contributes to further gains.
 
 ==Discussion==
@@ -18,9 +19,10 @@ At the same time, Goodhart's law warns that any simple proxy target ceases to be
 
 ==Formal reference==
 The rules on this page as written in Benefuture's code ([https://github.com/nesquarx/Benefuture Benefuture on GitHub]): the proofs in Lean, and the Lean reference functions that the [[Simulation|simulation]] calls.
+* Averted-harm reward and clawback: ([https://github.com/nesquarx/Benefuture/blob/main/Benefuture/Subgoals/Averted.lean <code>avertedReward</code>]; [https://github.com/nesquarx/Benefuture/blob/main/BenefutureReference/Averted.lean <code>averted_reward_ref</code>]).
 * An accolade acknowledges good beyond duty and is a merit only when no one would have done the same unprompted ([https://github.com/nesquarx/Benefuture/blob/main/Benefuture/Ontology/Law.lean <code>Accolade</code>, <code>Aco</code>]).
 * Carrying another's output on earns an accolade outside contract, and causal distribution settles contributions ([https://github.com/nesquarx/Benefuture/blob/main/BenefutureReference/Economy.lean <code>carry_fee_ref</code>, <code>cause_settlement_ref</code>]).
 
 ==References==
 <references/>
-----<small>AI Disclaimer: The definition, aspects and examples of this article are 100% human written; the discussion and formal reference are AI-written.</small>
+----<small>AI Disclaimer: The definition, aspects and examples of this article are human written, except the example on averted harm, worded by AI from the author's ruling; the discussion and formal reference are AI-written.</small>

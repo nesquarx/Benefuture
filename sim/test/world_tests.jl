@@ -3,13 +3,16 @@ using Test, BenefutureSim
 withenv("BF_WORLD_ONLY" => "1") do
     include(joinpath(@__DIR__, "..", "battery", "long_horizon.jl"))
 end
+# A parameter record holding arrays is compared field by field (`==` on it asks whether it is the same object).
+alike(x, y) = typeof(x) == typeof(y) && parentmodule(typeof(x)) === BenefutureSim && isstructtype(typeof(x)) ?
+    all(f -> alike(getfield(x, f), getfield(y, f)), fieldnames(typeof(x))) : isequal(x, y)
 @testset "world: bf vs status_quo differ only in mechanisms" begin
     for seed in 1:2, stress in (:stressed, :unstressed)
         a = world(seed; arm = :bf, stress = stress, steps = 100, decisions = 50)
         b = world(seed; arm = :status_quo, stress = stress, steps = 100, decisions = 50)
         for f in fieldnames(M3cParams)
             f in Main.ECON_MECHANISM_FIELDS && continue
-            @test getfield(a.econ, f) == getfield(b.econ, f)
+            @test alike(getfield(a.econ, f), getfield(b.econ, f))
         end
         @test any(f -> getfield(a.econ, f) != getfield(b.econ, f), Main.ECON_MECHANISM_FIELDS)
         @test a.econ.accuracy_rule == :decay && b.econ.accuracy_rule == :window

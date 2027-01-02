@@ -16,7 +16,7 @@ export check, check_vector, sy, net_synergy, squashed_synergy, phi
 export DetRNG, det_rng, stream_seed, stream_int_seed, det_ldexp, det_exp, det_log_dd, det_log, det_log1p, det_log2, det_pow, det_hypot
 export det_sum, det_mean, det_var, det_std, det_dot, det_cor, det_matvec, det_matvec_t, lean_det_exp, lean_det_log, lean_det_log1p, lean_det_pow
 export tiered_value, tier_schedules, run_programmes, meta_multiplier
-export HARM_SCHEDULE, assess, signed_synergy, harm_weight, value_on_being, fr_permissible
+export HARM_SCHEDULE, assess, signed_synergy, harm_weight, value_on_being, fr_permissible, fr_gate, freedom_ok
 export floor_quantile, tail_floor, g_choose, g_choose_lexical_fr, g_choose_dist
 export ToyParams, ToyState, ToyPlan, toy_state, choose, run_m0, floors_rise, assessed_value
 export mm_score, mm_adopt, MetricModel, M1Params, run_m1
@@ -28,6 +28,10 @@ export prediction_on_track, resolution_due, issuance_headroom, deliverable_value
 export projection_membership, classify_network, fallback_network, aggregate_at_parent, subsethood, COMPONENT_FALLBACKS
 export subgroup_find, subgroup_peel, group_verdict, unresolved_harm, clearance
 export privilege, surprise, privilege_observations, privilege_reading
+export basics_share, unmet_harm, month_harm, ra_surplus, false_supply, supply_correction, wrongly_drawn
+export SupplyParams, SupplyWorld, supply_world, supply_month!, supply_year!, run_supply
+export LivingSupply, LivingWorld, living_supply_world, living_month!, with_supply, living_birth_admits
+export DisasterParams, DisasterEvent, stress_disasters, disaster_events, averted_share, disaster_strike, disaster_bill, disaster_claim, run_disasters
 export LearnedParams, LearnedWorld, lw_make, lw_known, lw_record!, lw_size, lw_audit!, certain_change, lw_actor, lw_report, lw_trait, lw_spec!, lw_assess!, TechSpec
 export domain_gate, RES_MARGIN_DEFAULTS, decayed_murphy, murphy_eligible, resolution_test, murphy_gate, membership_rolling, accuracy, credence, credence_accuracy, record_credence, decayed_record_credence, decayed_rms, eb_credence, choice_skill, ratchet_bar, decay_halflife, decayed_accuracy, decayed_mean_se, currency_eligible, relative_bar, scarcity_cost, pinball_loss, quantile_score
 export voting_weight, voting_weight_sy, counted_impact, accumulate_capped, relative_reputation, vote_reputation, audited_out, source_weight, heard, heard_weights, contention_map, neg_share, credence_score, M5Params, run_m5
@@ -36,7 +40,14 @@ export split_trial, ability_caps, choice_noise, latin_hypercube, normal_quantile
 export CALIBRATED, draw_skills, lognormal_mean1, pareto_median1
 export run_m7, teaching_plan, personhood, base_vote, newborn_base_vote, record_standing, access_tier, tier_view_sigma, run_population_identities, run_population_world
 export FractalParams, fractal_world, fractal_verdict, run_fractal, unified_scope, unified_fractal, unified_fractal_levels, divergence_weight, TrustNetwork, IdentityParams, IdentityLayer, identity_setup, identity_ballots, identity_record!, identity_attention, identity_weighted, identity_advance!, build_trust_network, voter_rumour_defer, cluster_hierarchy, attention_normalise, cluster_levels, levels_nested, adjusted_rand_index, cluster_readings, soft_memberships, UnifiedParams, ih_truth_level, IhClaimsParams, run_ih_claims, IhWorldParams, run_ih_world, extended_self_feedback, harm_coupling_update, posthumous_commons_share, propagated_liability, end_of_horizon_score, end_of_horizon_predicted_score, ihz_access_risk, art_success_score, art_surplus_value, chain_truth_level, M8Params, run_m8, M8IhzParams, run_m8_ihz, M8ArtParams, run_m8_art, M8CultureParams, run_m8_culture, M8TruthParams, run_m8_truth, M8ArtConfoundParams, run_m8_art_confounders, M8EhrParams, run_m8_ehr, M8EnforcementParams, run_m8_enforcement
-export learning_gain, lasting_weight, happiness_step, happiness_keep, happiness_upkeep, LearningParams, run_learning
+export learning_gain, lasting_weight, happiness_step, happiness_keep, happiness_upkeep, happiness_shortage, LearningParams, run_learning
+export ComputeBackend, CPUSerialBackend, CPUThreadedBackend, register_gpu_backend!, gpu_available, backend_info, batch_learning_gain, batch_overflow, batch_being_values, batch_plan_values, run_seeds_parallel
+export WorkTimeParams, restraint_term_months
+export BodyParams, food_shortfall
+export DisputeParams, DisputeWorld, run_disputes
+export LawParams, LawDomain, LawWorld, run_laws, may_mandate
+export TrialParams, TrialArrivals, TrialWorld, run_trials, trial_verdict
+export AvertedParams, Account, AvertClaim, spendable, avert!, examine!, averted_reward, averted_justice
 export foreclosed, life_value, optimistic_average, birth_level, shortfall, birth_split, birth_escrow, birth_accrued_escrow, baseline_required, newborn_baseline, baseline_refine, pending_escrow_loss, accession_admissible, Newborn, PopPlan, pop_value, pop_choose, run_births
 export DomainAgent, M3Params, run_m3, M3bParams, run_m3b, M3cParams, run_m3c, recount, recount_μ, recount_models, recount_cc, Shock, shock, run_coupled, StatusQuoParams, run_status_quo
 export difference_in_differences, synthetic_control, combine_counterfactuals, AsOfRecord, AsOfStore, append_record!, records_as_of, replay_forecasts, diebold_mariano, load_replay_case, load_case_records, HistoricalCaseRecord, replay_decision, evaluate_replay_suite, replay_baselines, replay_scores, replay_sensitivity, replay_rule_battery, replay_credence, replay_credence_stats, contrast_check, QuantileForecastRecord, QuantileStore, replay_quantile_forecasts, load_archive_store, window_scores, rolling_report
@@ -53,11 +64,18 @@ include("domains.jl")
 include("m0.jl")
 include("m1.jl")
 include("learning.jl")
+include("body.jl")
+include("averted.jl")
+include("trials.jl")
+include("laws.jl")
+include("disputes.jl")
 include("analysis.jl")
 include("m2.jl")
 include("m3.jl")
 include("m3b.jl")
 include("learned.jl")
+include("supply.jl")
+include("disasters.jl")
 include("m3c.jl")
 include("subgroup.jl")
 include("privilege.jl")
@@ -81,6 +99,7 @@ include("replay.jl")
 include("forecast_archive.jl")
 include("dataset_adapters.jl")
 include("understanding.jl")
+include("gpu.jl")
 
 function __init__()
     load_lean_lib()

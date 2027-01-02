@@ -47,6 +47,7 @@ import Benefuture.Measurement.Threshold
 import Benefuture.Measurement.MetricModel
 import Benefuture.Economy.Currency
 import Benefuture.Economy.Pricing
+import Benefuture.Economy.Supply
 import Benefuture.Governance.Democracy
 import Benefuture.Governance.Adversarial
 import Benefuture.Subgoals.Freedom
@@ -56,6 +57,9 @@ import Benefuture.Subgoals.Diversity
 import Benefuture.Subgoals.Art
 import Benefuture.Subgoals.Continuity
 import Benefuture.Subgoals.Education
+import Benefuture.Subgoals.Body
+import Benefuture.Subgoals.Averted
+import Benefuture.Subgoals.Trials
 import Benefuture.Systems.Memory
 import Benefuture.Systems.Substrate
 import Benefuture.Systems.Economy

@@ -58,6 +58,16 @@ function world_p60(seed)   # as sim/test/probe_tests.jl, P60, binding on
     run_coupled(econ, gov; seed, epoch = 25, coupled = false, continuous = true, m5_decisions = 30, unified = up)
 end
 
+# The living world (UW14): `:bf` unified, its people, realistic learning and the living supply, a few months.
+const LIVING = Module()
+withenv("BF_WORLD_ONLY" => "1") do
+    Base.include(LIVING, joinpath(@__DIR__, "..", "..", "sim", "battery", "long_horizon.jl"))
+end
+function world_living(seed)
+    w = Base.invokelatest((args...; k...) -> Base.invokelatest(LIVING.world, args...; k...), seed; arm = :bf, steps = 18, decisions = 12, pop = true)
+    run_coupled(w.econ, w.gov; seed, epoch = 6, coupled = true, m5_decisions = 12, continuous = true, unified = w.unified)
+end
+
 # --- Lean-heavy sweep: fixed inputs, raw inputs and outputs of each ccall ---------------------------
 function lean_sweep()
     calls = Vector{Any}()
@@ -92,7 +102,7 @@ function main()
                "cpu" => Sys.CPU_NAME, "check_bounds" => Int(Base.JLOptions().check_bounds), "opt" => Int(Base.JLOptions().opt_level),
                "blas" => string(BS.LinearAlgebra.BLAS.get_config().loaded_libs), "lean_lib_sha" => (isfile(BS.STAMP) ? strip(read(BS.STAMP, String)) : ""))
     res = Dict{String,Any}("env" => env, "worlds" => Dict{String,Any}())
-    for (name, f) in (("m3d", world_m3d), ("p60", world_p60)), s in seeds
+    for (name, f) in (("m3d", world_m3d), ("p60", world_p60), ("living", world_living)), s in seeds
         @info "running" name s
         res["worlds"]["$name/seed$s"] = summarise(f(s))
     end

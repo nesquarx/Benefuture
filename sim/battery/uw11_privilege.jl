@@ -29,7 +29,7 @@ const UW11_SHARE, UW11_FACTOR, UW11_MISREAD = 0.3, 1.5, 0.1
 const UW11_LEVELS = L.PRIVILEGE_LEVELS
 
 function uw11_world(seed, log)
-    w = world(seed; arm = :bf, stress = :stressed, steps = 120, decisions = 60)
+    w = world(seed; pop = false, arm = :bf, stress = :stressed, steps = 120, decisions = 60)
     run_coupled(with_fields(w.econ, (privilege_log = log,)), w.gov; seed, epoch = 24, coupled = true, m5_decisions = 60, continuous = true, unified = w.unified)
 end
 

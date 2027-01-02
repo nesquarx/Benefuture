@@ -128,6 +128,13 @@ struct M5Params
     culture_init_mono::Bool       # true: 90% start locked on incumbent style 1 (local minimum); false: diverse uniform start
     culture_monoculture_threshold::Float64 # share threshold above which monoculture raises `novelty_bonus` by `culture_bonus_boost`
     culture_bonus_boost::Float64  # novelty bonus lift applied to `Di_N_Balance` when `max_share > culture_monoculture_threshold`
+    cal_min_records::Int          # governed (L115, PAR4): min audited outcomes before credence-ballot calibration applies
+    cal_prior::Float64            # governed (L115, PAR4): prior calibration weight below `cal_min_records`
+    cal_cap::Float64              # governed (L115, PAR4): upper clamp on calibration slope
+    log_odds_cap::Float64         # governed (L115, PAR4): symmetric cap on stated log-odds ballots
+    vote_turnout::Float64         # world (REAL-SQ v3): non-colluder turnout probability in (0, 1] (1.0 = full participation)
+    vote_wealth_weight::Float64   # world (REAL-SQ v3): multiplier on relative wealth in vote weight (>= 0; 0.0 = one-person-one-base)
+    wealth_weights::Vector{Float64} # world (REAL-SQ v3): normalized per-agent wealth weights (empty when vote_wealth_weight == 0)
 end
 
 function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, impact_weight::Real = 1.0,
@@ -159,7 +166,9 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
                   scope_within_harm::Bool = true, scope_locals = Int[], ih_vote::Bool = false,
                   network = nothing, defer_voter = Float64[], base_shares = nothing,
                   culture_di_n::Bool = false, culture_init_mono::Bool = true,
-                  culture_monoculture_threshold::Real = 0.75, culture_bonus_boost::Real = 0.9)
+                  culture_monoculture_threshold::Real = 0.75, culture_bonus_boost::Real = 0.9,
+                  cal_min_records::Integer = 5, cal_prior::Real = 0.5, cal_cap::Real = 2.0, log_odds_cap::Real = 10.0,
+                  vote_turnout::Real = 1.0, vote_wealth_weight::Real = 0.0, wealth_weights = Float64[])
     domains = collect(Int, domains)
     check(!isempty(domains) && all(d -> 1 <= d <= size(m3.relevance_leaf, 2), domains), "domains must be leaves of the run")
     check(decisions >= 1 && 0 <= p_delegate <= 1 && 0 < cap <= 1, "decisions positive, delegation chance in [0, 1], cap in (0, 1]")
@@ -213,6 +222,19 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
     check(isfinite(culture_monoculture_threshold) && 0 < culture_monoculture_threshold < 1 &&
           isfinite(culture_bonus_boost) && culture_bonus_boost >= 0,
           "culture_monoculture_threshold in (0, 1), culture_bonus_boost non-negative")
+    check(isfinite(vote_turnout) && 0 < vote_turnout <= 1 && isfinite(vote_wealth_weight) && vote_wealth_weight >= 0,
+          "vote_turnout in (0, 1], vote_wealth_weight non-negative")
+    ww_vec = if !isempty(wealth_weights)
+        collect(Float64, wealth_weights)
+    elseif vote_wealth_weight > 0.0 && hasproperty(m3, :balance)
+        raw_w = vec(max.(sum(m3.balance; dims = 2), 0.0))
+        mw = mean(raw_w)
+        mw > 0.0 ? raw_w ./ mw : zeros(length(agents))
+    else
+        Float64[]
+    end
+    check(isempty(ww_vec) || (length(ww_vec) == length(agents) && all(x -> isfinite(x) && x >= 0, ww_vec)),
+          "wealth_weights empty or one non-negative finite value per agent")
     M5Params(Float64.(reputation === nothing ? m3.relevance_leaf : reputation), skills, focus, domains, base, expertise_weight, impact_weight, optional_below,
              decisions, signal_σ, skill_gain, p_delegate, cap, impact_threshold, relative_expertise, collect(Int, colluders),
              p_apparent, vote_value, audit_window, audit_threshold, audit_min_records, pool_max, own_floor, stealth,
@@ -230,7 +252,9 @@ function M5Params(m3, domains; base::Real = 1.0, expertise_weight::Real = 5.0, i
              Float64(p_newcomer), Float64(p_reveal), Float64(p_sybil_attempt),
              nested_scopes, Float64(scope_share_min), Float64(scope_local_share), scope_within_harm, scope_locals_vec, ih_vote,
              network === nothing ? nothing : [collect(Int, c) for c in network], collect(Float64, defer_voter), bs_vec,
-             culture_di_n, culture_init_mono, Float64(culture_monoculture_threshold), Float64(culture_bonus_boost))
+             culture_di_n, culture_init_mono, Float64(culture_monoculture_threshold), Float64(culture_bonus_boost),
+             Int(cal_min_records), Float64(cal_prior), Float64(cal_cap), Float64(log_odds_cap),
+             Float64(vote_turnout), Float64(vote_wealth_weight), ww_vec)
 end
 
 """
@@ -248,6 +272,7 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_
     # average; each locale's ceiling; choices draw noise on their own stream.
     arng, crng = det_rng(seed, :ability), det_rng(seed, :choice)
     mrng = det_rng(seed, :misconception)  # correlated misconception among non-specialists (8.90)
+    turnout_rng = p.vote_turnout < 1.0 ? det_rng(seed, :vote_turnout) : nothing
     caps = ability_caps(arng, max.(p.skills, 0.0); base = p.signal_σ, gain = p.skill_gain, spread = p.ability_spread)
     local_caps = vec(ability_caps(arng, zeros(p.trial_units, 1); base = p.local_σ, gain = 0.0, spread = p.ability_spread))
     correct_trace = Bool[]
@@ -289,6 +314,10 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_
     right_now, hidden_flag = Bool[], Bool[]
     adv = (established = Ref(0), rewards = Ref(0.0), liability = Ref(0.0), gain_forgone = Ref(0.0), recounted = Ref(0))
     function record_vote!(i, k, right, held_i, total)
+        if total <= 0   # nobody with a voting weight (8.261: every actor's person has died): a decision with no votes credits nobody
+            @warn "Degraded: a decision with no voter left to credit" maxlog = 1
+            return
+        end
         delta = vote_reputation(right, p.vote_value, scale[k], na, held_i, total)  # Lean `vote_reputation_ref`
         delta != 0.0 && (reputation[i, k] += delta; rep_dirty[k] = true)
         push!(record[i, k], right)
@@ -434,6 +463,17 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_
                           optional_below = p.optional_below, need_optional = false)[1]
         end
         w = [vweight(i, expertise[i]) for i in 1:na]
+        if p.vote_wealth_weight > 0.0 && length(p.wealth_weights) == na
+            @inbounds for i in 1:na
+                w[i] *= 1.0 + p.vote_wealth_weight * p.wealth_weights[i]
+            end
+        end
+        if turnout_rng !== nothing
+            @inbounds for i in 1:na
+                i in p.colluders && continue
+                rand(turnout_rng) >= p.vote_turnout && (w[i] = 0.0)
+            end
+        end
         # Technology Network revelations and honest newcomers (8.70, L18)
         if tn_active
             if p.p_reveal > 0 && !isempty(tn_unrevealed)
@@ -616,8 +656,8 @@ function run_m5(p::M5Params; seed, records = nothing, truths = nothing, culture_
         # its own noise, Gaussian: 2 × reading / σ², times its overconfidence); `:credence_calibrated` shrinks
         # them by its record's calibration slope (outcome sign regressed on stated log-odds over apparent
         # outcomes), so stated confidence weighs only as far as it has proved calibrated.
-        stated(i) = (i in p.colluders && defect) ? 10.0 : clamp(p.overconfidence[i] * 2 * signal[i] / caps[i, k]^2, -10.0, 10.0)
-        cal_k(i) = (x = cal_rec[i]; length(x) < 5 ? 0.5 : clamp(sum(a * b for (a, b) in x) / max(1e-9, sum(a^2 for (a, _) in x)), 0.0, 2.0))
+        stated(i) = (i in p.colluders && defect) ? p.log_odds_cap : clamp(p.overconfidence[i] * 2 * signal[i] / caps[i, k]^2, -p.log_odds_cap, p.log_odds_cap)
+        cal_k(i) = (x = cal_rec[i]; length(x) < p.cal_min_records ? p.cal_prior : clamp(sum(a * b for (a, b) in x) / max(1e-9, sum(a^2 for (a, _) in x)), 0.0, p.cal_cap))
         ballot_w(i) = p.ballot == :vote ? vote(i) : p.ballot == :credence_stated ? stated(i) : cal_k(i) * stated(i)
         bw(i) = p.ballot == :vote ? held[i] * vote(i) : cfd_ballot_weight(held[i], p.ballot == :credence_stated ? 1.0 : cal_k(i), stated(i))
         tally = tag_tally === nothing || p.ballot != :vote ? sum((bw(i) for i in 1:na if !delegated[i] && !folded[i]); init = 0.0) : tag_tally
