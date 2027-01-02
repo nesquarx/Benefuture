@@ -4934,4 +4934,6 @@ include(joinpath(@__DIR__, "probe_p138_tests.jl"))
 
 # Disputes heard and settled (P139): alone: julia --project=sim sim/test/probe_p139.jl
 include(joinpath(@__DIR__, "probe_p139_tests.jl"))
-include("probe_p140_tests.jl")
+
+# An appeal against a finding of deceit (P140): alone: julia -t 4 --project=sim sim/test/probe_p140.jl
+include(joinpath(@__DIR__, "probe_p140_tests.jl"))

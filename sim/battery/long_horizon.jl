@@ -94,6 +94,10 @@ bf_unified() = UnifiedParams(liar_community = 1, identity = IdentityParams(newco
 const BF_JUDGES = [0.3, 0.5, 0.8, 0.5, 0.4, 0.6, 0.7, 0.5]
 panel_flags(on) = on ? (judges = BF_JUDGES, restraint_audit = true, acquittal_audit = true) : (;)
 
+# Everyone found to have deceived is examined again by others, up to seven times, until one of them establishes it again; seven that find nothing
+# clear them (8.291, `P140`): wrongful findings that stand fell 96% over 32 worlds, findings against deceivers and everything else unchanged.
+const BF_APPEALS = 7
+
 # People live in it by default (8.276: its gates passed and replicated, 8.273); `pop = false` is the world before, kept for the batteries that measured it.
 function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool = arm == :bf, stress::Symbol = :stressed, steps::Integer = 1200,
                n_agents::Integer = 12, decisions::Integer = 1200, ih::Bool = arm == :bf, dormant::Bool = arm == :bf, morality::Bool = arm == :bf, g_screen::Symbol = (arm == :bf || pop) ? :entity : :pooled, g_view_σ::Real = (arm == :bf || pop) ? CALIBRATED.view_σ : 0.0, admin_view_σ::Real = (arm == :bf || pop) && g_screen != :entity ? CALIBRATED.view_σ : 0.0,
@@ -173,6 +177,7 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
         morality_flags(morality && bf, n_agents, steps; total = na_all)...,
         privacy_flags(tiers && bf)..., newborn_flags(newborn && bf)...,
         panel_flags(panel && bf)...,
+        appeals = bf ? BF_APPEALS : 0,
         open_entry = entrants > 0, entrants = entrants, adaptive_proposals = adaptive_proposals, relative_bar = relative_bar,
         chain_attrib = chains ? [0.5, 1.0] : [1.0], chain_mode = chains ? :domain : :single,
         art_domains = art ? [3] : Int[], art_confound = art ? 0.25 : 0.0, art_deconvolve = true,

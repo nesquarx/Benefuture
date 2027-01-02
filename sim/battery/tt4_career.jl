@@ -13,7 +13,7 @@ const CAREER_ARMS = [:none => NO_PANEL, :none_m1 => (; NO_PANEL..., sanction_pat
 
 function tt4_reading(seed, over, steps)
     w = world(seed; arm = :bf, stress = :stressed, steps, decisions = steps ÷ 2)
-    econ = with_fields(w.econ, (launder = [a in CAREER ? 1.0 : 0.0 for a in eachindex(w.econ.agents)], over...))
+    econ = with_fields(w.econ, (launder = [a in CAREER ? 1.0 : 0.0 for a in eachindex(w.econ.agents)], appeals = 0, over...))   # as measured before appeals (8.291)
     tr = run_coupled(econ, w.gov; seed, epoch = 24, coupled = true, m5_decisions = steps ÷ 2, continuous = true, unified = w.unified)
     e = tr.econ_trace; z = e.pop.levels[end]; L = e.restraint_log; d = e.deed_crimes
     (dumped = e.laundered, traced = e.laundered_traced, deeds_career = sum(d[CAREER]), most = maximum(d[CAREER]), deeds_others = sum(d) - sum(d[CAREER]),

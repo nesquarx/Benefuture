@@ -6402,3 +6402,27 @@ Ten people dump harm on outsiders with every act for forty years (`sim/battery/t
 - **Nobody innocent was barred** but one in each of two arms' 32 runs of forty years, and no level or harm's peak differed in both sets.
 - **The strongest setting does not become the default, though it passed the rule fixed beforehand.** It raises escrow after one crime, and sanctions escalate on a repeated pattern (8.157 (i) [R]); opening the case alone that early would put restraint before the prices it is the last resort after (8.170, 8.238). The rule should have asked this before the run. The strictest setting those rulings allow is two crimes as the pattern, tried next.
 - **Two crimes as the pattern** (escrow from the second, a case on the third, a first bar of 60 months; 5165:5196, [results](../sim/battery/results/tt4b.csv)): dumping falls 16% against today's setting (z 6.4) and 12% against the same pricing without panels (z 2.5). The second falls short of the 3 fixed beforehand, so no default moves; 64 fresh seeds judge it alone (threshold tuning 4c).
+
+### 8.291 an appeal clears most people wrongly found to have deceived (2027-01-02) [P] finding
+
+**What people are wrongly charged for, measured first** (16 living worlds of ten years, seeds 5401:5416, with and without an attack, each charge beside what an exact reading would have charged). Charges for harm are close: 8 to 9% of the money is over, and nobody is charged for harm another did. The wrong charges are findings of deceit against people who did not deceive: 0.6 to 0.9 a world, of about 9.5 findings.
+
+**The appeal** (`appeals` in `sim/src/m3c.jl`, `P140`; no new rule: wrongful findings are repaired harms, 8.82, and another model reads again, 8.53-e). Before anything follows from a finding, others examine the case again, one after another, until one establishes it; seven in a row that find nothing clear the convicted. The convicted pay for a failed appeal, the commons for one that succeeds.
+
+Attacked world, 32 fresh paired seeds (5417:5448, [results](../sim/battery/results/uw23_appeals.csv)), predictions fixed before the run:
+
+| A world of ten years | No appeal | Appeal | Predicted |
+|---|---|---|---|
+| Wrongful findings that stand | 0.72 | 0.03 (-96%, z 4.0) | at least -80%: held |
+| Findings against deceivers | 7.25 | 7.38 (z 0.3) | no more than -5%: held |
+| Examinations on appeal, of what deceivers are charged | | 1.5% | under 5%: held |
+| Acts completed | 478 | 477 (z 0.9) | within 3%: held |
+
+No level of understanding or happiness, nor harm's peak, is worse at z = 2, so the living world has it on.
+
+- **Why seven, not a majority.** Failing to trace a lie proves little: a liar is traced half the time, so one further look frees half of them. At five, appealing would still pay a liar (3% of a charge of about 175 against two examinations paid for); at seven it does not. The number follows from the two rates, so it is governed with them.
+- **Clearing must settle the records examined.** Without it the same records are reported again the next month, and repetition convicts anyone: in the probe one further look then cut wrongful findings by 43% instead of 85%.
+- **Limit: examiners are assumed to err independently.** Someone honest is cleared 93 times in 100 when a further examiner errs one time in a hundred. If whatever misled the first misleads the next three times in ten, that is 8 in 100; at one time in ten it is already under half. So an appeal is worth what its examiners' independence is worth: other models on other evidence (8.121's shared errors), not the same look repeated. Not simulated.
+- **Gaming.** A friend's early report to get a liar cleared and the records settled needs seven misses in a row (1 in 128). Everyone appeals here; examiners in league with the convicted are not tried.
+- **Not covered:** charges for harm that are too high by noise, where the living world has no dispute yet (8.289); they are 8 to 9% of the money.
+- Candidate homes: L96 (`DisputeResolution`), Justice (Deliberation), Adversarial adaptation.
