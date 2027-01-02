@@ -5435,7 +5435,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                     world.accident_admin_rest[] += admin_rest
                                     avail_commons = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[])
                                     paid = min(avail_commons, admin_rest)
-                                    world.commons_spent[] += paid
+                                    world.commons_spent[] += paid; isempty(claims) || (claims[cur[]] += paid)
                                     world.accident_admin_paid[] += paid
                                 end
                                 pays === nothing ? (balance[g, :] .+= split_signed(st, -contrib_pay)[1]) : (balance[g, :] .-= pays)
@@ -5493,7 +5493,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         balance[g, c_dis] -= av_reward_paid
                         balance[av, c_dis] += av_reward_paid
                         reinvested[c_dis] -= adv_amt
-                        world.commons_spent[] += adv_amt
+                        world.commons_spent[] += adv_amt; isempty(claims) || (claims[cur[]] += adv_amt)
                     end
                     av_count[] += 1
                     av_rewards[] += av_reward_paid

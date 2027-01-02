@@ -10,7 +10,8 @@ coming to serious harm that stage 2 (a few volunteers) and stage 3 (more people,
 from the commons in all (person-months), `all_cap` what all trials together may draw a month; `new_share` the most of it new hypotheses take while others wait.
 With `balance` (8.295) no monthly cap is set: a trial is funded while it is worth more than its money kept in the commons. Until
 earlier trials say more, a hypothesis may give nothing with spread `start_sd` (SD a month) and its trial injures `start_hurt` people
-before it is answered or stopped, and both weigh as `start_n` trials; what works is expected to be used `horizon` months.
+before it is answered or stopped, and both weigh as `start_n` trials; what works is expected to be used `horizon` months. An injury to a volunteer weighs as any harm
+does, or with `accepted` no more than a good of its size (the author's question in 8.295).
 """
 Base.@kwdef struct TrialParams
     least_n::Int = 20
@@ -26,6 +27,7 @@ Base.@kwdef struct TrialParams
     start_hurt::Float64 = 1.0
     start_n::Int = 5
     horizon::Int = 120
+    accepted::Bool = false
 end
 
 function check(p::TrialParams)
@@ -305,7 +307,7 @@ function trial_balance(r::TrialRecord, standing::Real, past, p::TrialParams, t::
     gain, se = trial_gain(r)
     brings = standing * being_value(0.0, trial_prize(gain, se, past.mean, past.sd, p.least_gain) * unit / t.th, t) * people * p.horizon
     rate = (r.harmed + past.hurt) / (r.n + past.drawn)        # earlier trials stopped when harm showed, so their count already holds that
-    risks = -being_value(0.0, -injury / t.th, t) * rate * need
+    risks = (p.accepted ? being_value(0.0, injury / t.th, t) : -being_value(0.0, -injury / t.th, t)) * rate * need
     spend = need * cost
     kept = commons_kept(commons.claims, commons.months, commons.held, spend; refill = max(1.0, spend / max(commons.income, 1e-9)), worth = commons.worth)
     (fund = trial_funded(brings, risks, kept), brings = brings, risks = risks, kept = kept)

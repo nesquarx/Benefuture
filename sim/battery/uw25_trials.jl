@@ -10,7 +10,7 @@ const ARMS25 = length(ARGS) > 3 ? Symbol.(split(ARGS[4], ",")) : [:none, :cap, :
 function reading25(seed, arm)
     kind, more = (split(String(arm), "_")..., "")[1:2]
     w = world(seed; arm = :bf, stress = :stressed, steps = STEPS25, decisions = STEPS25 ÷ 2, uncovered = true, trials = kind != "none", flood = more == "flood" ? 5 : 0)
-    econ = kind == "balance" ? with_fields(w.econ, (trials_params = TrialParams(balance = true),)) : w.econ
+    econ = kind in ("balance", "accepted") ? with_fields(w.econ, (trials_params = TrialParams(balance = true, accepted = kind == "accepted"),)) : w.econ
     more == "heavy" && (econ = with_fields(econ, (p_hazard = min(1.0, 2 * econ.p_hazard),)))
     tr = run_coupled(econ, w.gov; seed, epoch = 24, coupled = true, m5_decisions = STEPS25 ÷ 2, continuous = true, unified = w.unified)
     e = tr.econ_trace; x, z = e.uncovered, e.pop.levels[end]
