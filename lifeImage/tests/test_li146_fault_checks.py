@@ -200,3 +200,180 @@ def test_apply_fixes_the_mechanical_part_once(tmp_path):
     assert acts[1]["outcome_text"] == "" and acts[1]["outcome_strength"] is None
     assert {json.loads(x)["category"] for x in first[1].splitlines()} == {"result_without_outcome"}
     assert ap.main(args) == 0 and (bank.read_text(), queue.read_text()) == first
+
+
+# --- second round (verdicts on two random samples of 50 acts): each case is a real bank act
+H = "f.honours_and_public_recognition"
+MOTHER = ('Secretary Giriraj Kishore said that "her first duty was to the Church and social service was incidental", '
+          'accusing her of favouring Christians and conducting "secret baptisms" of the dying.')
+KHAN = ("Khan was one of the nine personalities invited by India's Prime Minister Narendra Modi to promote the message of "
+        "cleanliness and Swachh Bharat Abhiyan when it was launched on 2 October 2014. In 2016, he agreed to campaign for "
+        "cleanliness.")
+CUSHING = ("She was working at a small food company and a TV producer approached her, asking her to audition for one of his "
+           "new shows. She hosted Christine Cushing Live.")
+KEELER = "Keeler attended Harrow School of Art, London from 1958 until 1963 where he was trained by Michael Casson."
+GRANT = ("What are criteria you will define success for your project, and how do you intend to measure for them? "
+         "What are your targets?")
+GRANDIN = "I think using animals for food is an ethical thing to do, but we've got to do it right."
+CURIE = "For the 25th anniversary of the discovery of radium, the French government established a stipend for her."
+
+
+def _case(focus, act, text=None, key=None):
+    row = _row(focus, act)
+    if text:
+        row["text"] = text
+    return row
+
+
+def _count(key, focus, act, text=None):
+    return bb.lint_bank_records([_case(focus, act, text)], {"f.x", H, "s.family", "c.y"})[key]
+
+
+def _guard(focus, act, text=None):
+    v = guard._precheck_bank_item(_case(focus, act, text), {"f.x", H, "s.family", "c.y"}, set(), set())
+    return v and v["category"]
+
+
+def _fixed(focus, act, text=None):
+    from lifeimage import li146_fault_checks as fc
+    a = json.loads(json.dumps(act))
+    out = fc.normalise_acts([a, _act("He sang", "sang", form=["f.x"])], focus, text or a["span"])
+    return out[0] if out and out[0]["span"] == act["span"] else None
+
+
+def _check(key, focus, act, text=None):
+    assert _count(key, focus, act, text) == 1, act["span"]
+    assert _guard(focus, act, text) == key, act["span"]
+
+
+def test_wrong_agency_of_results_and_injuries():
+    cases = [
+        ("Viswanathan Anand", _act("Anand received a $390,000 cash prize", "received", content=["f.x"]), "beneficiary"),
+        ("Maathai", _act("Maathai was chosen to serve as its chairperson", "serve as", form=["f.x"]), "beneficiary"),
+        ("Serena Williams", _act("withdrawing with an elbow injury", "withdrawing", form=["f.x"]), "affected"),
+    ]
+    for focus, a, want in cases:
+        _check("wrong_agency_result", focus, a)
+        assert _fixed(focus, a)["agency"] == want, a["span"]
+    for a in (_act("He appointed gay priests to senior positions", "appointed", form=["f.x"]),
+              _act("three selected by the community", "selected", form=["f.x"]),
+              _act("Navalny chose to be pegged by a party", "chose", form=["f.x"]),
+              _act("they organised to win change", "win", form=["f.x"]),
+              _act("Khan withdrew his tweets and apologised", "withdrew", form=["f.x"]),
+              _act("Obama awarded her the medal", "awarded", form=["f.x"])):
+        assert _count("wrong_agency_result", "X", a) == 0, a["span"]
+
+
+def test_outcome_text_must_be_the_texts_own_words():
+    span = "She graduated in 1991 summa cum laude with a Bachelor of Arts degree in economics"
+    a = _act(span, "graduated", agency="beneficiary", content=["f.x"], outcome_strength="strong",
+             outcome_text="received a Bachelor of Arts degree in economics")
+    _check("outcome_text_not_in_text", "Sheryl Sandberg", a)
+    assert _fixed("Sheryl Sandberg", a)["outcome_text"] == "a Bachelor of Arts degree in economics"
+    b = _act(CURIE, "received", agency="beneficiary", content=["f.x"], outcome_text="received a bursary")
+    assert _fixed("Marie Curie", b)["outcome_text"] == ""
+
+
+def test_top_level_nodes_are_not_placed():
+    a = _act("Pfeiffer reduced her workload to focus on her family", "reduced", form=["c.y"], content=["s.family"])
+    _check("top_level_node", "Michelle Pfeiffer", a)
+    assert _fixed("Michelle Pfeiffer", a)["relations"]["content"] == ["s.family"]  # no finer placement of it: queued
+    b = _act("He championed the Silver Rule", "championed", content=["f.x", "s.family"])
+    assert _fixed("Confucius", b)["relations"]["content"] == ["f.x"]
+
+
+def test_question_is_not_an_act():
+    q = _act("What are criteria you will define success for your project, and how do you intend to measure for them?",
+             "define", status="planned", form=["f.x"])
+    _check("question_span", "project team", q, GRANT)
+    assert _fixed("project team", q, GRANT) is None
+    assert _count("question_span", "X", _act('He wrote the song "Are You Lonesome Tonight?"', "wrote")) == 0
+
+
+def test_opinion_is_claimed():
+    a = _act("I think using animals for food is an ethical thing to do", "think", form=["f.x"])
+    _check("opinion_act", "Temple Grandin", a, GRANDIN)
+    assert _fixed("Temple Grandin", a, GRANDIN)["status"] == "claimed"
+    for b in (_act("He considered applying to Oxford", "considered"), _act("She was considered the best", "considered")):
+        assert _count("opinion_act", "X", b) == 0, b["span"]
+
+
+def test_invitation_is_not_the_deed():
+    for focus, a, text in (
+            ("Salman Khan", _act("promote the message of cleanliness and Swachh Bharat Abhiyan", "promote", form=["f.x"]), KHAN),
+            ("Christine Cushing", _act("audition for one of his new shows", "auditioned", form=["f.x"]), CUSHING)):
+        _check("invitation_not_done", focus, a, text)
+        assert _fixed(focus, a, text)["status"] == "planned"
+    inv = _act("She invited him to speak", "invited", form=["f.x"])
+    assert _count("invitation_not_done", "X", inv) == 0
+    took = _act("lecture at Oxford", "lectured", form=["f.x"])
+    assert _count("invitation_not_done", "X", took, "He was invited to lecture at Oxford and accepted the invitation.") == 0
+
+
+def test_passive_learner_is_beneficiary():
+    a = _act("where he was trained by Michael Casson", "was trained", agency="participant", form=["f.teaching_training"])
+    assert bb.lint_bank_records([_case("Walter Keeler", a, KEELER)], {"f.teaching_training"})["passive_learner"] == 1
+    assert _fixed("Walter Keeler", a, KEELER)["agency"] == "beneficiary"
+    t = _act("He trained nurses", "trained", form=["f.teaching_training"])
+    assert bb.lint_bank_records([_case("X", t)], {"f.teaching_training"})["passive_learner"] == 0
+
+
+def test_allegation_is_claimed():
+    a = _act("favouring Christians", "favouring", form=["f.x"])
+    _check("allegation_occurred", "Mother Teresa", a, MOTHER)
+    assert _fixed("Mother Teresa", a, MOTHER)["status"] == "claimed"
+    for b, text in ((_act("accused the government of corruption", "accused", form=["f.x"]), None),
+                    (_act("he moved to Paris", "moved", form=["f.x"]), "Accused of theft, he moved to Paris.")):
+        assert _count("allegation_occurred", "X", b, text) == 0, b["span"]
+
+
+def test_empty_focus_act_and_missing_outcome_are_counted():
+    a = _act("demanded a meeting with Governor Jack Williams", "demanded", no_leaf_fits=True)
+    assert _count("empty_focus_act", "Cesar Chavez", a) == 1
+    assert _count("empty_focus_act", "X", _act("awarded the medal", "awarded", agency="beneficiary")) == 0
+    b = _act("he stood first and won the gold medals in physics and English", "won", agency="beneficiary", form=["f.x"])
+    _check("outcome_slot_missing", "C. V. Raman", b)
+
+
+def test_credential_is_the_outcome():
+    a = _act("I completed my M.Sc in 2001", "completed", agency="beneficiary", content=["f.x"],
+             outcome_text="completed my M.Sc",
+             credential={"record": "cred.isced.7_masters", "patch": None, "scores": None, "score_source": None})
+    assert _count("outcome_slot_missing", "I", a) == 0
+    out = _fixed("I", a)
+    assert out["outcome_strength"] == "strong" and out["relations"]["outcome"] == []
+
+
+def test_honour_sits_in_the_outcome_slot():
+    a = _act("President Barack Obama presented her with the Presidential Medal of Freedom on May 29, 2012.", "presented",
+             agency="beneficiary", form=[H])
+    _check("honour_misplaced", "Toni Morrison", a)
+    out = _fixed("Toni Morrison", a)
+    assert out["relations"]["form"] == [] and out["relations"]["outcome"] == [H]
+    from lifeimage import li146_fault_checks as fc
+    b = _act("semi-finalist for the James Beard Awards", "was", agency="beneficiary", content=["f.x"])
+    b["relations"]["outcome"] = [H]
+    assert "honour_misplaced" in fc.review(b, "Cheryl Day")
+    org = _act("The Foundation runs an annual prize ceremony", "runs", form=[H])
+    assert _count("honour_misplaced", "X", org) == 0
+
+
+def test_labelling_places_every_act():
+    text = (bb.ROOT / "data/library/li146/LABELLING.md").read_text(encoding="utf-8")
+    assert "An empty relation is better than a loose one" not in text and "leave the relations empty" not in text
+
+
+def test_apply_second_round_once(tmp_path):
+    from tools import li146_fault_apply as ap
+    rows = [_case("Temple Grandin", _act("I think using animals for food is an ethical thing to do", "think", form=["f.x"]),
+                  GRANDIN),
+            _case("Marie Curie", _act(CURIE, "received", content=["f.x"], outcome_text="received a bursary"))]
+    rows[1]["id"] = "r2"
+    bank, queue = tmp_path / "bank.jsonl", tmp_path / "queue.jsonl"
+    bank.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    args = [str(bank), "--apply", "--no-sense", "--queue", str(queue)]
+    assert ap.main(args) == 0
+    first = (bank.read_text(), queue.read_text())
+    cats = {json.loads(x)["category"] for x in first[1].splitlines()}
+    assert {"opinion_act", "outcome_text_not_in_text", "outcome_slot_missing"} <= cats
+    assert ap.main(args) == 0 and (bank.read_text(), queue.read_text()) == first
