@@ -987,9 +987,9 @@ def runAll : IO Unit := do
     let along (p : List Nat) : List Float :=
       (List.range (n + 1)).map fun k => ratToFloat (vs.getD ((p.take k).foldl (fun s i => s + 2 ^ i) 0) 0)
     let vals := samples.foldl (fun a p => a ++ (along p).toArray) #[]
-    let φ := shapley_sampled_ref n (m + 1) perms vals
+    let φ := shapley_sampled_ref n (m + 1) ⟨perms⟩ ⟨vals⟩
     let fs := samples.map (toFin n)
-    ((List.finRange n).all fun i => close (φ.getD i.val 0) (sampledQ v fs i), g)
+    ((List.finRange n).all fun i => close (φ.data.getD i.val 0) (sampledQ v fs i), g)
   -- Exact over ℚ: the mean over all n! orderings is the subset form of Shapley.
   checkAll "shapley orderings = subsets (exact, ℚ)" 60 9 fun g =>
     let (n, g) := g.below 6
