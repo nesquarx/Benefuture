@@ -1,0 +1,97 @@
+{
+ "batches": [
+  "placement_judge.v1.stage1.part0.jsonl"
+ ],
+ "tasks": {
+  "placement_judge:0af003487dd23d00": {
+   "file": "data/library/li146/samples_local_neon_batch2.jsonl",
+   "row_id": "mund_tr.bias_in_bios_test_25.p0",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.health_mental_psychiatry",
+   "span": "completing his doctoral training at the Institute of Psychiatry, Psychology and Neuroscience, King’s College London, in 2012",
+   "text_hash": "5fbbad118b2b8666"
+  },
+  "placement_judge:141dc7f5f26552cf": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.jacob_van_deventer.p0",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.topography_and_terrain_mapping",
+   "span": "systematically cartographing all towns and cities of the Habsburg Netherlands",
+   "text_hash": "c62983ae3e525889"
+  },
+  "placement_judge:66f0b706e6c2a25b": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "li146.bias_in_bios_test_0.0",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.econometrics_economics",
+   "span": "He specializes in development economics, household economics, and personnel economics",
+   "text_hash": "f73d375b35041e68"
+  },
+  "placement_judge:02df90924fbbda65": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "wiki_ec.johnnie_tillmon.p0",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "c.welfare_benefits",
+   "span": "was an American welfare rights activist",
+   "text_hash": "89ca06ad291c09d7"
+  },
+  "placement_judge:c55fd47f647331ea": {
+   "file": "data/library/li146/samples_local_qwen35b_batch14.jsonl",
+   "row_id": "wiki_tr.nelson_mandela.p19",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.student_union",
+   "span": "Mandela began studying law at the University of the Witwatersrand",
+   "text_hash": "52e844a6fa5e6d7d"
+  },
+  "placement_judge:bad0a8eee0ea5ff7": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "li146.c_v_raman.22",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.acoustics_ultrasonics",
+   "span": "He wrote a critical research on vibrations of the pianoforte string that was known as Kaufmann's theory",
+   "text_hash": "e030900a089e7b5d"
+  },
+  "placement_judge:cfac82e4c163b7d5": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "wiki_ec.jean_michel_basquiat.p2",
+   "act_index": 1,
+   "slot": "content",
+   "domain": "f.integration_migrant",
+   "span": "explored dichotomies such as wealth versus poverty and integration versus segregation",
+   "text_hash": "5c0177862f743dee"
+  },
+  "placement_judge:16f1f6c1d28c6e25": {
+   "file": "data/library/li146/samples_local_qwen35b_batch11.jsonl",
+   "row_id": "wiki_tr.c_v_raman.p7",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.scientific_society_prize_or_medal",
+   "span": "where he stood first and won the gold medals in physics and English",
+   "text_hash": "7a1172711c8c7bb8"
+  },
+  "placement_judge:3c0fc354b473843c": {
+   "file": "data/library/li146/samples_local_qwen35b_batch13.jsonl",
+   "row_id": "wiki_tr.johann_sebastian_bach.p45",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.composition_musical_work",
+   "span": "Bach wrote virtuoso music for specific instruments as well as music independent of instrumentation.",
+   "text_hash": "7f96960129bedf0f"
+  },
+  "placement_judge:7e82e04c225f40a4": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "src.orcid_cv_10k.0000-0002-5609-3248.named",
+   "act_index": 1,
+   "slot": "content",
+   "domain": "f.scientometrics_and_research_evaluation",
+   "span": "Held role: Research and Evaluation Co-ordinator at North of England Commissioning Support Unit (2018–2021)",
+   "text_hash": "482c41fe5aa2fe3e"
+  }
+ }
+}
