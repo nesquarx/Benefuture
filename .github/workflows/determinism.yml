@@ -81,6 +81,7 @@ jobs:
           exit 1
 
       - name: Probe
+        timeout-minutes: 75   # about 17 minutes when healthy; a hung job would otherwise hold `verify` back for six hours
         env:
           JULIA_NUM_THREADS: ${{ matrix.threads }}
           OPENBLAS_NUM_THREADS: ${{ matrix.threads }}
@@ -91,6 +92,14 @@ jobs:
           TAG="${{ matrix.os }}-j${{ matrix.julia }}-t${{ matrix.threads }}"
           if [ -n "${{ matrix.cpu_flag }}" ]; then
             TAG="${TAG}-gen"
+          fi
+          if [ "$(uname)" = Darwin ]; then   # where a slow or hung macOS probe is, said before the time limit ends it
+            ( for m in 30 60; do
+                sleep 1800; echo "== still running after $m minutes"
+                sysctl -n hw.memsize vm.swapusage
+                ps -axo pid,rss,%cpu,etime,command | grep '[j]ulia' | cut -c1-200
+                for q in $(pgrep -x julia); do sample "$q" 5 2>/dev/null | sed -n '/Call graph/,/Total number/p' | cut -c1-160 | head -150; done
+              done ) >&2 &
           fi
           julia ${{ matrix.cpu_flag }} --project=sim tools/determinism/trace_probe.jl "out/${TAG}.json" "${SEEDS}" | tee out/summary.txt
           julia ${{ matrix.cpu_flag }} --project=sim tools/determinism/gp_probe.jl | tee "out/${TAG}.gp"
