@@ -52,6 +52,8 @@ For a `fine_audit` batch the line carries no extra keys: the verdict is one of t
 
 For a `final_match` batch (LI.122, the only task that reads rarity research notes) the line also carries `"domains"`, `"roles"`, `"rarity"`, `"confidence"` and optionally `"new_domains"` as the prefix describes (domain ids from the task's shortlist only; rarity figures copied from the task's notes, never estimated) with the verdict `matched`.
 
+For a `placement_judge` batch (LI.146) the line carries no extra keys: the verdict is one of the task's `allowed_verdicts` (`keep`, `replace:<id>` with an id of the task's `input.alternatives`, or `remove`), judged by each domain's description and not by shared words, and the reason is one line of words only (no digit, percent sign or url). Check these with the command under Check for `placement_judge`, not the generic one.
+
 For a `statement` batch the line also carries `"statement"` (one line, as the prefix describes) with the verdict `written`.
 
 For a `statement_rewrite` batch (LI.127) the line also carries `"rewritten"` (one line, as the prefix describes), `"confidence"` (strictly between 0 and 1) and `"class_kept"` (true) with the verdict `rewritten`.
@@ -107,6 +109,8 @@ For a `source_statement` batch use `python3 tools/source_first.py --check BATCH.
 For a `source_depth` batch use `python3 tools/source_depth.py --check BATCH.jsonl ANSWERS.jsonl`.
 
 For a `hetus_match` batch use `python3 tools/hetus_match.py --check BATCH.jsonl ANSWERS.jsonl`.
+
+For a `placement_judge` batch use `python3 tools/li146_placement_judge.py check BATCH.jsonl ANSWERS.jsonl`.
 
 For a `bank_write` or `bank_label` batch (the training bank) the line carries the keys the prefix names (`statement` and `focus`; `acts` and `life_stage`). Check these with `python3 tools/bank_v5.py check BATCH.jsonl ANSWERS.jsonl`.
 

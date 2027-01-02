@@ -1,0 +1,100 @@
+{"task_id": "placement_judge:c59b6c6dd8cbf915", "verdict": "replace:c.creative_writing", "confident": false, "note": "Writing short stories is literary composition, not literary study."}
+{"task_id": "placement_judge:aadc4bc3929881ab", "verdict": "replace:f.scientific_society", "confident": false, "note": "RCSI fellowship is professional body membership, not community organizing."}
+{"task_id": "placement_judge:a023fc742902e348", "verdict": "keep", "confident": true, "note": "Acting/voice performance."}
+{"task_id": "placement_judge:2557b6db6d2b68c0", "verdict": "keep", "confident": true, "note": "Listening to and supporting survivors."}
+{"task_id": "placement_judge:ef5cba37181114aa", "verdict": "keep", "confident": true, "note": "Court reporting work."}
+{"task_id": "placement_judge:8a84cef41023a567", "verdict": "replace:c.socialising", "confident": false, "note": "Act is a visit; winemaking is topic, not form."}
+{"task_id": "placement_judge:67152626a63bcf2b", "verdict": "replace:f.higher_education_administration_and_management", "confident": true, "note": "Headed a university department."}
+{"task_id": "placement_judge:e96afc3613f2fc4d", "verdict": "replace:f.medical_specialist_practice", "confident": true, "note": "Surgeon's hospital affiliation, not nursing."}
+{"task_id": "placement_judge:1a1ccc4539059d06", "verdict": "keep", "confident": true, "note": "Applying engineering skills."}
+{"task_id": "placement_judge:53efb6d72df0e061", "verdict": "replace:c.exams_assessment", "confident": true, "note": "Sitting national exams, not report cards."}
+{"task_id": "placement_judge:1f59658f2b68eb48", "verdict": "replace:f.modeling_simulation", "confident": false, "note": "Computer simulation is the act; 'Working' is generic."}
+{"task_id": "placement_judge:88ee8bfebcec4859", "verdict": "remove", "confident": false, "note": "Holding teaching in esteem; profession is topic, not act."}
+{"task_id": "placement_judge:bcb178a84df46ab7", "verdict": "keep", "confident": true, "note": "Economics professorship and consulting."}
+{"task_id": "placement_judge:4ffd0db5236f5fb7", "verdict": "keep", "confident": true, "note": "Senior nurse role."}
+{"task_id": "placement_judge:895401292bebf4f0", "verdict": "keep", "confident": true, "note": "Librarian role."}
+{"task_id": "placement_judge:07fb6e395923e1b3", "verdict": "keep", "confident": true, "note": "Stage, film and television performance."}
+{"task_id": "placement_judge:44b4f5770ccf6e61", "verdict": "keep", "confident": true, "note": "Purchase of business premises."}
+{"task_id": "placement_judge:d8ad68f345251b28", "verdict": "replace:f.sexism", "confident": true, "note": "Topic is sex discrimination, not gender as concept."}
+{"task_id": "placement_judge:be6edbe5aa26dcea", "verdict": "keep", "confident": false, "note": "Winery purchase is property acquisition for business."}
+{"task_id": "placement_judge:74764dc7a5866e43", "verdict": "keep", "confident": true, "note": "Recognition concerns ceramics."}
+{"task_id": "placement_judge:18d3e6d2d4aec497", "verdict": "replace:f.senior_government_officials", "confident": true, "note": "Taking government office; forestry is topic."}
+{"task_id": "placement_judge:019a7975c621abb2", "verdict": "remove", "confident": false, "note": "No venue stated."}
+{"task_id": "placement_judge:c887971a6ccd8fd7", "verdict": "keep", "confident": true, "note": "University faculty role."}
+{"task_id": "placement_judge:7acd247f77c76a03", "verdict": "replace:f.immigration", "confident": true, "note": "Muhajirun is an unrelated ethnic group."}
+{"task_id": "placement_judge:1ecf960879a9bf39", "verdict": "keep", "confident": false, "note": "A religious community leaving its mission."}
+{"task_id": "placement_judge:30c2d196cfa9b4fa", "verdict": "keep", "confident": true, "note": "Government aid denied."}
+{"task_id": "placement_judge:002b27f12224c40d", "verdict": "keep", "confident": false, "note": "Topic is a youth generation and contesters."}
+{"task_id": "placement_judge:4d09535ba885f86b", "verdict": "keep", "confident": true, "note": "Officer commanding squadron operations."}
+{"task_id": "placement_judge:ba95b0af916292f5", "verdict": "replace:f.artistic_creating_instructive_material_visual", "confident": false, "note": "Illustrated botanical work, not a novel."}
+{"task_id": "placement_judge:030c1b1cc4ad2499", "verdict": "replace:f.promoting_purchasing_selling", "confident": false, "note": "Ambassador promotes an idea; makes no ads."}
+{"task_id": "placement_judge:3231458dbc487132", "verdict": "remove", "confident": true, "note": "Cautioning in a lecture; no alternative names that form."}
+{"task_id": "placement_judge:1f2b478b754a280c", "verdict": "replace:f.international_political_relation_science", "confident": true, "note": "Degree study of political science, not research."}
+{"task_id": "placement_judge:e38cc73785fe8ab4", "verdict": "replace:f.children_trafficking", "confident": true, "note": "Campaign against child trafficking, not childcare."}
+{"task_id": "placement_judge:3c5def2c9eff53b7", "verdict": "keep", "confident": true, "note": "Qualified social worker."}
+{"task_id": "placement_judge:a9c116d0c8903672", "verdict": "replace:f.eye_care_and_optical_services", "confident": true, "note": "Eye hospital; 'Charity' is just its name."}
+{"task_id": "placement_judge:2fe1408e07c7dfcf", "verdict": "keep", "confident": false, "note": "Interpreting visions and dreams as premonitions."}
+{"task_id": "placement_judge:65fde112a9990469", "verdict": "keep", "confident": true, "note": "Produced illustration plates."}
+{"task_id": "placement_judge:7c273711e84ef92f", "verdict": "keep", "confident": true, "note": "Carving violin scrolls."}
+{"task_id": "placement_judge:e3295abce0a95121", "verdict": "keep", "confident": false, "note": "Venue is schooling; medical school not attended."}
+{"task_id": "placement_judge:a48863ddf51ce014", "verdict": "keep", "confident": false, "note": "Family obligations partly fit; also aided the formerly enslaved."}
+{"task_id": "placement_judge:d8926641a53e59bf", "verdict": "replace:f.physics_and_astronomy_research_work", "confident": true, "note": "Physics measurements, not methodology design."}
+{"task_id": "placement_judge:8bd49f8ba54d1b93", "verdict": "keep", "confident": true, "note": "Diplomatic appointment."}
+{"task_id": "placement_judge:25cee9c23e595de1", "verdict": "keep", "confident": false, "note": "Professional athlete competing at Olympics."}
+{"task_id": "placement_judge:45f038de3657d321", "verdict": "replace:c.political_discourse", "confident": false, "note": "Voicing views in conversation; antisemitism is topic."}
+{"task_id": "placement_judge:a6b0c847ae0efdd6", "verdict": "keep", "confident": false, "note": "Food for Life teaches plant-based cooking."}
+{"task_id": "placement_judge:f310c651dce0e974", "verdict": "keep", "confident": true, "note": "Argument about euthanasia."}
+{"task_id": "placement_judge:4f755c031a9b2a94", "verdict": "keep", "confident": true, "note": "Hydrates are solid-phase materials."}
+{"task_id": "placement_judge:86190232b58df43c", "verdict": "keep", "confident": true, "note": "Started own workshop."}
+{"task_id": "placement_judge:50ba37b05b8f8c8e", "verdict": "replace:c.serious_illness", "confident": false, "note": "Patient experience, not surgical practice."}
+{"task_id": "placement_judge:7c7c4e42308b05c8", "verdict": "keep", "confident": true, "note": "Providing medical care."}
+{"task_id": "placement_judge:1d640b9a8dd7c2e3", "verdict": "keep", "confident": false, "note": "Biography of a labour leader."}
+{"task_id": "placement_judge:e8725929137b044d", "verdict": "remove", "confident": true, "note": "Venue is Indiana, not Tibet."}
+{"task_id": "placement_judge:6df0b697d05449c3", "verdict": "replace:c.income_earning", "confident": true, "note": "Topic is earnings; Peace Prize is not arts."}
+{"task_id": "placement_judge:ca35980144cf65d7", "verdict": "keep", "confident": true, "note": "Tennis tournament."}
+{"task_id": "placement_judge:e7a334e1b366f221", "verdict": "replace:c.religious_community", "confident": false, "note": "Lay church ministry lead, not ordained clergy."}
+{"task_id": "placement_judge:4f45e6c4829ba026", "verdict": "keep", "confident": true, "note": "Taught midwifery."}
+{"task_id": "placement_judge:add13e49e586ee7b", "verdict": "keep", "confident": false, "note": "Royal appointment is a public-life setting."}
+{"task_id": "placement_judge:de58825509af65bd", "verdict": "keep", "confident": true, "note": "UN peacekeeping creation."}
+{"task_id": "placement_judge:9a107c52a213f029", "verdict": "keep", "confident": false, "note": "Officer serving at corps headquarters."}
+{"task_id": "placement_judge:2ea3392044fbb795", "verdict": "keep", "confident": true, "note": "Fitness book and instruction."}
+{"task_id": "placement_judge:d5d0c0c6d6299d14", "verdict": "keep", "confident": false, "note": "Surveyor laying out a channel route."}
+{"task_id": "placement_judge:d9f5bcba65299ece", "verdict": "replace:f.public_speaking", "confident": true, "note": "Speeches are public speaking."}
+{"task_id": "placement_judge:43ffcdb12a064df8", "verdict": "keep", "confident": true, "note": "Book on teaching arithmetic."}
+{"task_id": "placement_judge:16ea68d661b016f7", "verdict": "keep", "confident": true, "note": "Blacksmithing."}
+{"task_id": "placement_judge:3f2f145ff32f2948", "verdict": "keep", "confident": true, "note": "Urban planning projects."}
+{"task_id": "placement_judge:2d392b524b6aa91b", "verdict": "keep", "confident": true, "note": "Sample applications and developer kits."}
+{"task_id": "placement_judge:72f3a82af490be8c", "verdict": "keep", "confident": true, "note": "Proposal resolving a dispute."}
+{"task_id": "placement_judge:5b325911576a0cfd", "verdict": "replace:f.genealogical_research_and_family_history", "confident": true, "note": "Tracing ancestry is genealogy."}
+{"task_id": "placement_judge:dac5c56fc9083007", "verdict": "keep", "confident": false, "note": "Weaving and textile craft."}
+{"task_id": "placement_judge:d22d366c09601428", "verdict": "keep", "confident": true, "note": "Spatial data analysis."}
+{"task_id": "placement_judge:36fc2cfc99a97189", "verdict": "keep", "confident": true, "note": "Became a minister."}
+{"task_id": "placement_judge:2de07b67fc56f464", "verdict": "keep", "confident": true, "note": "Software development at Autodesk."}
+{"task_id": "placement_judge:c5e76fd6992579e1", "verdict": "keep", "confident": true, "note": "Community organizing."}
+{"task_id": "placement_judge:a459cf776aad1d4e", "verdict": "replace:f.law", "confident": true, "note": "Several law areas; real estate is only one."}
+{"task_id": "placement_judge:ed82cf027056c3d9", "verdict": "keep", "confident": true, "note": "Antarctic crossing."}
+{"task_id": "placement_judge:57f506491d6b628d", "verdict": "replace:f.genetics", "confident": true, "note": "Genetic regulation of X chromosome."}
+{"task_id": "placement_judge:5adbe7ad62e4868a", "verdict": "replace:f.asceticism", "confident": true, "note": "Became an ascetic."}
+{"task_id": "placement_judge:0318d90cff2d3a99", "verdict": "keep", "confident": true, "note": "Chemistry research."}
+{"task_id": "placement_judge:c81129f7de78a39b", "verdict": "remove", "confident": true, "note": "Networking with traders; no foraging, no fitting alternative."}
+{"task_id": "placement_judge:61ba83d5f1d298ea", "verdict": "keep", "confident": true, "note": "Model featured in magazines."}
+{"task_id": "placement_judge:f6897f788591a094", "verdict": "replace:c.air_travel", "confident": false, "note": "Staying aboard is not operating the aircraft."}
+{"task_id": "placement_judge:feadc064f5a4ff78", "verdict": "replace:c.language_learning", "confident": true, "note": "Acquiring English fluency."}
+{"task_id": "placement_judge:6e131a7926b54ea5", "verdict": "keep", "confident": false, "note": "Filmmaker's films screened."}
+{"task_id": "placement_judge:570576528ed779f7", "verdict": "keep", "confident": true, "note": "Going through job interview."}
+{"task_id": "placement_judge:3f78c25c2edb2aea", "verdict": "keep", "confident": true, "note": "Hearing rehabilitation research."}
+{"task_id": "placement_judge:f66ec4496d6173c9", "verdict": "keep", "confident": true, "note": "Board games."}
+{"task_id": "placement_judge:587c0863695a9957", "verdict": "keep", "confident": true, "note": "English degree."}
+{"task_id": "placement_judge:f986365d2e1fd353", "verdict": "replace:f.philanthropic_founding_and_giving", "confident": false, "note": "Shares, not cash, endowing family foundations."}
+{"task_id": "placement_judge:9a07fb76ab5510c0", "verdict": "replace:f.library_and_information_work", "confident": false, "note": "Library section; 'statistics' is its name."}
+{"task_id": "placement_judge:5b422963b0c78e9a", "verdict": "keep", "confident": false, "note": "Close study of myth motifs."}
+{"task_id": "placement_judge:aa15b8eb5b85c8cd", "verdict": "keep", "confident": true, "note": "Negotiation."}
+{"task_id": "placement_judge:3a41798193696fb3", "verdict": "replace:f.audio_visual_and_interactive_media_production", "confident": true, "note": "Making film work, not watching films."}
+{"task_id": "placement_judge:241dedcbc8b7bba5", "verdict": "remove", "confident": false, "note": "No venue stated."}
+{"task_id": "placement_judge:cd4b331c84d49a58", "verdict": "replace:c.neighbours_community", "confident": false, "note": "Local community is the venue; no leadership claimed."}
+{"task_id": "placement_judge:eb0c57179502c554", "verdict": "keep", "confident": true, "note": "Health content and communication."}
+{"task_id": "placement_judge:d80ee02099607ecb", "verdict": "keep", "confident": true, "note": "Family suffering from absence."}
+{"task_id": "placement_judge:3f9092477ebcd3d0", "verdict": "keep", "confident": false, "note": "Expanding a religious order's mission."}
+{"task_id": "placement_judge:9b5b9e1f16a0704b", "verdict": "keep", "confident": false, "note": "Childhood family home; only loosely family relations."}
+{"task_id": "placement_judge:40a37dcdb0a9e39d", "verdict": "keep", "confident": true, "note": "Founded a political party."}
+{"task_id": "placement_judge:bbde05a492abb620", "verdict": "remove", "confident": true, "note": "Birthplace; being born builds no childbirth knowledge."}

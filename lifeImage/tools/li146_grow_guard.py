@@ -35,6 +35,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from lifeimage import li146_credential_attach as attach
+from lifeimage import li146_sense
 from lifeimage import li146_step1_parse as step1
 from tools import li146_bank_build as bb
 from tools import li146_graph_lint as gl
@@ -277,6 +278,7 @@ def _precheck_bank_item(
     valid_ids: set[str],
     dev_ids: set[str],
     dev_texts: set[str],
+    sense: Any | None = None,
 ) -> dict[str, Any] | None:
     pid = str(item.get("id") or "")
     t80 = str(item.get("text") or "").strip()[:80]
@@ -287,7 +289,7 @@ def _precheck_bank_item(
             "reason": "Paragraph overlaps paragraphs_dev.jsonl",
             "confidence": 1.0,
         }
-    rep = bb.lint_bank_records([item], valid_ids)
+    rep = bb.lint_bank_records([item], valid_ids, sense=sense)
     for key in ("invalid_domain_ids", "non_verbatim_spans", "contact_leaks", "empty_text", "other_acts_with_relations",
                 "credential_unknown_record"):
         if rep.get(key, 0) > 0:
@@ -316,8 +318,10 @@ def _precheck_bank_item(
         "credential_bad_score_source",
         "bibliography_act",
         "graduate_as_producer",
+        *bb.FAULT_KEYS,
+        "sense_suspect",
     ):
-        if rep.get(key, 0) > 0:
+        if (rep.get(key) or 0) > 0:
             return {
                 "verdict": "bad",
                 "category": key,
@@ -515,6 +519,7 @@ def process_batch(
     accepted_out: Path | None = None,
     llm_fn: LLMCallable | None = None,
     dry_run: bool = False,
+    sense: Any | None = None,
 ) -> dict[str, Any]:
     """Run two-stage grow-loop guard over a batch of bank or map additions."""
     if kind not in {"bank", "map"}:
@@ -549,7 +554,7 @@ def process_batch(
     for idx, item in enumerate(items, 1):
         if kind == "bank":
             item = _with_credentials(item)
-        pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item, _load_graph(cfg.li146_dir))
+        pre = _precheck_bank_item(item, v_ids, d_ids, d_texts, sense=sense) if kind == "bank" else _precheck_map_item(item, _load_graph(cfg.li146_dir))
         if pre is not None:
             result = pre
             source = "deterministic_precheck"
@@ -739,6 +744,7 @@ def eval_all_resumable(
     dev_texts: set[str] | None = None,
     llm_fn: LLMCallable | None = None,
     dry_run: bool = False,
+    sense: Any | None = None,
 ) -> dict[str, Any]:
     """Resumably evaluate every item in a corpus, flushing each JSONL row immediately with suggestions."""
     if kind not in {"bank", "map"}:
@@ -780,7 +786,7 @@ def eval_all_resumable(
     newly_done = 0
     with out_all.open("a", encoding="utf-8") as fh:
         for idx, item in enumerate(pending, 1):
-            pre = _precheck_bank_item(item, v_ids, d_ids, d_texts) if kind == "bank" else _precheck_map_item(item, _load_graph(cfg.li146_dir))
+            pre = _precheck_bank_item(item, v_ids, d_ids, d_texts, sense=sense) if kind == "bank" else _precheck_map_item(item, _load_graph(cfg.li146_dir))
             if pre is not None:
                 result = {
                     **pre,
@@ -940,8 +946,10 @@ def main(argv: list[str] | None = None) -> int:
     items = [json.loads(l) for l in args.input.read_text(encoding="utf-8").splitlines() if l.strip()]
     valid_ids: set[str] = set()
     labels_by_id: dict[str, str] = {}
+    sense = None
     if args.kind == "bank" and args.graph.exists():
         g = step1.load_domain_graph(args.graph)
+        sense = li146_sense.try_scorer(g)
         for n in g.get("nodes") or []:
             if isinstance(n, dict) and n.get("id"):
                 nid = str(n["id"])
@@ -975,6 +983,7 @@ def main(argv: list[str] | None = None) -> int:
             dev_ids=dev_ids,
             dev_texts=dev_texts,
             dry_run=args.dry_run,
+            sense=sense,
         )
         print(json.dumps(report, indent=2), flush=True)
         return 0
@@ -989,6 +998,7 @@ def main(argv: list[str] | None = None) -> int:
         dev_texts=dev_texts,
         accepted_out=args.accepted_out,
         dry_run=args.dry_run,
+        sense=sense,
     )
     print(json.dumps(report, indent=2), flush=True)
     return 2 if report["status"] == "PAUSE_FOR_SYSTEMIC_FIX" else 0

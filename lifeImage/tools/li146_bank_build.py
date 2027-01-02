@@ -24,6 +24,8 @@ from typing import Any
 from lifeimage import credentials as creds
 from lifeimage import li146_credential_attach as attach
 from lifeimage import li146_extractor as ext
+from lifeimage import li146_fault_checks as fault_checks
+from lifeimage import li146_sense
 from lifeimage import li146_prestep as prestep
 from lifeimage import li146_step1_parse as step1
 
@@ -174,7 +176,13 @@ def _credential_context():
     return attach.credential_context()
 
 
-def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dict[str, Any]:
+# categorical faults of the LI.122 reviews: counted, not part of the exit status while their queue awaits judgment
+FAULT_KEYS = ("fragment_act", "role_as_credential", "result_without_outcome", "act_of_another", "wrong_agency_result",
+              "outcome_text_not_in_text", "top_level_node", "question_span", "opinion_act", "invitation_not_done",
+              "passive_learner", "allegation_occurred", "empty_focus_act", "outcome_slot_missing", "honour_misplaced")
+
+
+def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str], *, sense: Any | None = None) -> dict[str, Any]:
     """Check bank invariants and aggregate recurring `new_domains` suggestions."""
     empty_text = 0
     zero_act_para = 0
@@ -203,6 +211,10 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
     cred_bad_score_source = 0
     bibliography_act = 0
     graduate_as_producer = 0
+    faults: Counter[str] = Counter()
+    sense_suspect = 0
+    if sense is not None:
+        sense.prime(records)
     not_domains, cred_bank, cred_caps_rx = _credential_context()
     total_acts = 0
     focus_acts = 0
@@ -247,6 +259,9 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         seen_act_keys: set[tuple[str, str, str]] = set()
         for act in acts:
             total_acts += 1
+            faults.update(fault_checks.flags(act, focus, text))
+            if sense is not None:
+                sense_suspect += bool(sense.flags(act))
             span = str(act.get("span") or "")
             if is_reference_entry(span) or is_reference_entry(text):
                 bibliography_act += 1
@@ -312,7 +327,8 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
                         cred_bad_score_source += 1
             elif actor == "focus" and act.get("status") in ("occurred", "claimed") and act.get("agency") != "producer":
                 said = f"{span} {act.get('outcome_text') or ''}"
-                if _CRED_WORD_RX.search(said) or (cred_caps_rx and cred_caps_rx.search(said)):
+                if (_CRED_WORD_RX.search(said) or (cred_caps_rx and cred_caps_rx.search(said))) \
+                        and not fault_checks.role_without_completion(span):
                     cred_missing += 1
         for nd in rec.get("new_domains") or []:
             name = str(nd.get("name") or "").strip().lower()
@@ -360,6 +376,8 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str]) -> dic
         "credential_bad_score_source": cred_bad_score_source,
         "bibliography_act": bibliography_act,
         "graduate_as_producer": graduate_as_producer,
+        **{k: faults[k] for k in FAULT_KEYS},
+        "sense_suspect": sense_suspect if sense is not None else None,
         "recurring_new_domains": recurring,
     }
 
@@ -369,6 +387,7 @@ def lint_bank_corpus(
     valid_ids: set[str],
     *,
     dev_path: Path | None = None,
+    sense: Any | None = None,
 ) -> dict[str, Any]:
     """Lint multiple bank files together, enforcing zero cross-file duplicates and zero dev overlap."""
     all_records: list[dict[str, Any]] = []
@@ -416,7 +435,7 @@ def lint_bank_corpus(
                 dev_overlap += 1
             all_records.append(rec)
 
-    rep = lint_bank_records(all_records, valid_ids)
+    rep = lint_bank_records(all_records, valid_ids, sense=sense)
     rep["files"] = [bp.name for bp in bank_paths]
     rep["dup_ids"] = dup_ids
     rep["dup_texts"] = dup_texts
@@ -472,6 +491,7 @@ def build_bank(
     if pending:
         shortlister = ext.GraniteShortlister(graph, model_name=embedder_name)
         engine = ext.SharedMLXEngine(model_name=model_name)
+        sense = li146_sense.SenseScorer(graph, embedder=shortlister.embedder)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         t_start = time.time()
         t_hb = t_start
@@ -481,6 +501,7 @@ def build_bank(
                 rec, meta = ext.extract_paragraph(
                     para,
                     graph=graph,
+                    sense=sense,
                     shortlister=shortlister,
                     step1_backend=engine.step1_backend,
                     step3_backend=engine.step3_backend,
@@ -545,6 +566,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lint", type=Path, default=None, help="Lint an existing bank JSONL file and exit")
     ap.add_argument("--lint-corpus", nargs="+", type=Path, default=None, help="Lint multiple bank JSONL files together")
     ap.add_argument("--check-dev", type=Path, default=None, help="Dev JSONL path to verify 0 overlap with --lint-corpus")
+    ap.add_argument("--sense", action="store_true", help="Also run the embedder sense check (needs sentence_transformers)")
     args = ap.parse_args(argv)
 
     def _fault_total(rep: dict[str, Any]) -> int:
@@ -578,7 +600,8 @@ def main(argv: list[str] | None = None) -> int:
         gpath = args.graph if args.graph.exists() else ext.DEFAULT_FALLBACK_GRAPH
         graph = step1.load_domain_graph(gpath)
         valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
-        rep = lint_bank_corpus(args.lint_corpus, valid_ids, dev_path=args.check_dev)
+        rep = lint_bank_corpus(args.lint_corpus, valid_ids, dev_path=args.check_dev,
+                               sense=li146_sense.try_scorer(graph) if args.sense else None)
         print(json.dumps(rep, indent=2), flush=True)
         return 1 if _fault_total(rep) else 0
 
@@ -588,7 +611,7 @@ def main(argv: list[str] | None = None) -> int:
         graph = step1.load_domain_graph(gpath)
         valid_ids = {str(n["id"]) for n in (graph.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
         records = [json.loads(x) for x in args.lint.read_text(encoding="utf-8").splitlines() if x.strip()]
-        rep = lint_bank_records(records, valid_ids)
+        rep = lint_bank_records(records, valid_ids, sense=li146_sense.try_scorer(graph) if args.sense else None)
         print(json.dumps(rep, indent=2), flush=True)
         return 1 if _fault_total(rep) else 0
 
