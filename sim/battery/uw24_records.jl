@@ -1,12 +1,12 @@
 # Does Benefuture's lead stand when models know only what was recorded (8.294)? Both arms of the living world, each with plans
 # priced from their true effect (`none`, the default), from the true effect in the technique world (`truth`, the control), from
 # the recorded mean (`average`) and from the recorded outcomes (`distribution`). Rows are written as runs end; a rerun resumes.
-# julia -t 4 --project=sim sim/battery/uw24_records.jl 5601:5664 out.csv [steps]
+# julia -t 4 --project=sim sim/battery/uw24_records.jl 5601:5664 out.csv [steps] [modes, by comma]
 include("uw17_step7_attack_suite.jl")
 const SEEDS = UnitRange(parse.(Int, split(ARGS[1], ":"))...)
 const OUT = ARGS[2]
 const STEPS = length(ARGS) > 2 ? parse(Int, ARGS[3]) : 120
-const MODES = (:none, :truth, :average, :distribution)
+const MODES = length(ARGS) > 3 ? Symbol.(split(ARGS[4], ",")) : [:none, :truth, :average, :distribution]
 
 function one_run(seed, arm, mode)
     w = world(seed; arm, stress = :stressed, steps = STEPS, decisions = STEPS ÷ 2)

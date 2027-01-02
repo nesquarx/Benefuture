@@ -6463,5 +6463,6 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 | not behind on happiness (0.5) | ahead on both | held |
 
 - **What ignorance costs.** Within `:bf`, records against true effects in the same world: 2.6% fewer acts, floor and median of understanding -0.23 and -0.11 levels, median happiness -0.45. Small: most of what Benefuture does here does not rest on its models being right about each plan.
-- **No default moved on this run.** The end state keeps no toy assumptions, and a model that knows the true effect is one, so records-only is the candidate default [P]; first, why the median's lead goes, then fifty years.
+- **No default moved on this run.** The end state keeps no toy assumptions, and a model that knows the true effect is one, so records-only is the candidate default [P]; fifty years decide (COORDINATION, UW24b).
+- **Where the median's lead goes (read after the fact on 21 of the same seeds, [`uw24_trace.csv`](../sim/battery/results/uw24_trace.csv); a lead, not a cause).** Each act teaches about as much in either arm. What differs is who acts: `:bf` spreads work over 17 to 18 more people (z > 10), and those acting know less than in the status quo, by 0.22 levels where models know true effects (z -2.8) and by 0.57 where they know records (z -3.7). Work lifts nobody past its actor (8.261), so those in the middle have less to learn from it; where true effects are known, more acts make up for it.
 - Candidate homes: [CLAIMS](CLAIMS.md), README, [WORLD_COVERAGE](WORLD_COVERAGE.md).
