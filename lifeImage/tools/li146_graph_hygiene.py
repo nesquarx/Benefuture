@@ -35,7 +35,7 @@ DEFAULT_OUT_LINT_FIXES = ROOT / "data/library/li146/domain_lint_fixes.jsonl"
 DEFAULT_OUT_FINISH_FIXES = ROOT / "data/library/li146/domain_finish_fixes.jsonl"
 DEFAULT_OUT_PARENT_DECISIONS = ROOT / "data/library/li146/domain_parent_decisions.jsonl"
 DEFAULT_OUT_PROPOSALS = ROOT / "data/library/li146/domain_parent_and_alias_proposals.json"
-DEFAULT_PROMOTED_PATH = ROOT / "data/library/li146/domain_proposals_promoted.jsonl"
+DEFAULT_PROMOTED_DOMAINS = ROOT / "data/library/li146/domain_proposals_promoted.jsonl"
 DEFAULT_OVERRIDE_FILES: tuple[Path, ...] = (
     DEFAULT_OUT_WIKI_DESCS,
     DEFAULT_OUT_PILOT,
@@ -1150,25 +1150,63 @@ def _renormalize_upstream_weights(edges: list[dict[str, Any]]) -> list[dict[str,
     return edges
 
 
-def add_promoted_domains(graph: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """The map plus the promoted domains (LI.146(b)) as fine nodes, upstream of their parents in equal shares."""
-    nodes = list(graph.get("nodes") or [])
-    edges = list(graph.get("edges") or [])
-    present = {str(n["id"]) for n in nodes}
-    for row in rows:
-        nid = str(row["id"])
-        if nid in present:
+def apply_promoted_domains(
+    clean_graph: dict[str, Any],
+    promoted_path: Path | None = DEFAULT_PROMOTED_DOMAINS,
+) -> dict[str, int]:
+    """Append validated `f.*` domains from `domain_proposals_promoted.jsonl` with upstream edges."""
+    if promoted_path is None or not Path(promoted_path).exists():
+        return {"promoted_added": 0, "promoted_edges_added": 0}
+    nodes = list(clean_graph.get("nodes") or [])
+    edges = list(clean_graph.get("edges") or [])
+    by_id = {str(n["id"]): n for n in nodes if isinstance(n, dict) and n.get("id")}
+    seen_edges = {
+        (str(e.get("source") or ""), str(e.get("target") or ""), str(e.get("rel") or "upstream"))
+        for e in edges
+    }
+    added = 0
+    edges_added = 0
+    for line in Path(promoted_path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
             continue
-        parents = [p for p in row.get("parents") or [] if p in present]
-        if len(parents) != len(row.get("parents") or []) or not parents:
-            print(f"[DEGRADED] promoted domain {nid}: a parent is not in the map; kept under {parents or 'no parent'}", flush=True)
-        nodes.append({
-            "id": nid, "label": row["label"], "description": row["description"], "aliases": list(row.get("aliases") or []),
-            "level": "fine", "status": "promoted", **({"confidence": row["confidence"]} if "confidence" in row else {}),
-        })
-        edges += [{"source": nid, "target": p, "rel": "upstream", "weight": 1.0 / len(parents)} for p in parents]
-        present.add(nid)
-    return {**graph, "nodes": nodes, "edges": edges}
+        row = json.loads(line)
+        if row.get("valid") is False:
+            continue
+        nid = str(row.get("id") or "").strip()
+        if not nid.startswith("f.") or nid in by_id:
+            continue
+        label = str(row.get("label") or "").strip()
+        desc = str(row.get("description") or "").strip()
+        parents = [str(p).strip() for p in (row.get("parents") or []) if str(p).strip() in by_id and str(p).strip() != nid]
+        if len(parents) != len(row.get("parents") or []) or not (label and desc and parents):
+            print(f"[DEGRADED] promoted domain {nid}: missing label, definition or parent in the map; "
+                  f"{'kept under ' + str(parents) if label and desc and parents else 'left out'}", flush=True)
+        if not label or not desc or not parents:
+            continue
+        aliases = [str(a).strip() for a in (row.get("aliases") or []) if str(a).strip() and _name_key(str(a)) != _name_key(label)]
+        node = {
+            "id": nid,
+            "label": label,
+            "level": "fine",
+            "description": desc,
+            "aliases": aliases,
+            "source": "li146_promoted",
+            "status": "promoted",
+            **({"confidence": row["confidence"]} if "confidence" in row else {}),
+        }
+        nodes.append(node)
+        by_id[nid] = node
+        added += 1
+        w = round(1.0 / len(parents), 4)
+        for p in parents:
+            key = (nid, p, "upstream")
+            if key not in seen_edges:
+                edges.append({"source": nid, "target": p, "rel": "upstream", "weight": w})
+                seen_edges.add(key)
+                edges_added += 1
+    clean_graph["nodes"] = sorted(nodes, key=lambda x: str(x.get("id") or ""))
+    clean_graph["edges"] = _renormalize_upstream_weights(edges)
+    return {"promoted_added": added, "promoted_edges_added": edges_added}
 
 
 def hygienize_graph(
@@ -1176,6 +1214,7 @@ def hygienize_graph(
     *,
     merge_map: dict[str, str] = DEFAULT_MERGE_MAP,
     overrides: dict[str, dict[str, Any]] | None = None,
+    promoted_path: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, str], dict[str, int]]:
     """Merge duplicate & merge_to_parent nodes as aliases, redirect edges, renormalize weights, and apply overrides."""
     raw_nodes = graph.get("nodes") or []
@@ -1330,15 +1369,17 @@ def hygienize_graph(
         "nodes": clean_nodes,
         "edges": clean_edges,
     }
+    prom_stats = apply_promoted_domains(clean_graph, promoted_path)
     stats = {
         "nodes_before": len(raw_nodes),
-        "nodes_after": len(clean_nodes),
+        "nodes_after": len(clean_graph["nodes"]),
         "merged_nodes": len(active_map),
         "edges_before": len(raw_edges),
-        "edges_after": len(clean_edges),
+        "edges_after": len(clean_graph["edges"]),
         "definitions_applied": defs_applied,
         "labels_renamed": labels_renamed,
         "aliases_dropped": aliases_dropped,
+        **prom_stats,
     }
     return clean_graph, active_map, stats
 
@@ -1349,7 +1390,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-graph", type=Path, default=DEFAULT_OUT_GRAPH)
     ap.add_argument("--out-map", type=Path, default=DEFAULT_OUT_MAP)
     ap.add_argument("--model", default=DEFAULT_MODEL)
-    ap.add_argument("--promoted", type=Path, default=DEFAULT_PROMOTED_PATH, help="Promoted domains (JSONL) added to the map")
+    ap.add_argument("--promoted", type=Path, default=DEFAULT_PROMOTED_DOMAINS, help="Promoted domains (JSONL) added to the map")
     ap.add_argument("--pilot-50", action="store_true", help="Generate 50 definitional descriptions chosen evenly across sorted fragments")
     ap.add_argument("--out-pilot", type=Path, default=DEFAULT_OUT_PILOT)
     ap.add_argument("--fix-person-nouns", action="store_true", help="Rewrite person-noun fine domains into field/practice/phenomenon labels & definitions")
@@ -1371,9 +1412,6 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     graph = json.loads(args.graph.read_text(encoding="utf-8"))
-    if args.promoted.exists():
-        rows = [json.loads(x) for x in args.promoted.read_text(encoding="utf-8").splitlines() if x.strip()]
-        graph = add_promoted_domains(graph, rows)
 
     if args.pilot_50:
         frags = select_pilot_fragments(graph, n=50)
@@ -1602,7 +1640,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ov_paths = list(args.overrides) if args.overrides else list(DEFAULT_OVERRIDE_FILES)
     overrides = load_override_files(ov_paths)
-    clean, id_map, stats = hygienize_graph(graph, overrides=overrides or None)
+    clean, id_map, stats = hygienize_graph(graph, overrides=overrides or None, promoted_path=args.promoted)
     print(json.dumps({"stats": stats, "id_map": id_map}, indent=2, sort_keys=True))
     if args.apply:
         args.out_graph.parent.mkdir(parents=True, exist_ok=True)

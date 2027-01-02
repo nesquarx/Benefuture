@@ -73,6 +73,8 @@ LAYOUTS = {
     "axes_v1": None,
     "seriation_v1": "data/coarse/layout_seriation_v1.json",
     "tessellation_v1": "data/coarse/layout_seriation_v1.json",
+    "harmonious_v2": "data/coarse/layout_harmonious_v2.json",
+    "tessellation_v2": "data/coarse/layout_harmonious_v2.json",
 }
 LAYOUT_ORIENTATION = {
     "axes_v0": "v0",
@@ -80,10 +82,14 @@ LAYOUT_ORIENTATION = {
     "axes_v1": "v1",
     "seriation_v1": "v1",
     "tessellation_v1": "v1",
+    "harmonious_v2": "v1",
+    "tessellation_v2": "v1",
 }
 DEFAULT_LAYOUT = "seriation_v0"
 V1_DEFAULT_LAYOUT = "seriation_v1"
 TESSELLATION_LAYOUT = "tessellation_v1"
+V2_DEFAULT_LAYOUT = "harmonious_v2"
+TESSELLATION_V2_LAYOUT = "tessellation_v2"
 
 
 def layout_version(card_version, layout):
@@ -416,6 +422,8 @@ def build_v0(root=ROOT, by_depth=False, fine=True, log=None, layout=DEFAULT_LAYO
     seriation order (version `<card version>+seriation_v0`), `"axes_v0"` rebuilds the earlier basemap (the bare card version)."""
     if layout == TESSELLATION_LAYOUT:
         return build_tessellation_v1(root=root, fine=fine, log=log)
+    if layout == TESSELLATION_V2_LAYOUT:
+        return build_tessellation_v2(root=root, fine=fine, log=log)
     cards = load_cards(root / "data/coarse/seed_v3.jsonl")
     fine_cards = load_fine(root / "data/fine/fine_v1.jsonl")
     bm = build(cards, axes_means(cards, root / "data/answers/axes.jsonl", [root / f"data/coarse/seed_v{v}.jsonl" for v in (0, 1, 2)],
@@ -441,18 +449,18 @@ def load_depth_profiles(root=ROOT):
     return {}
 
 
-def build_tessellation_v1(root=ROOT, fine=True, log=None):
+def build_tessellation_v1(root=ROOT, fine=True, log=None, *, _layout=V1_DEFAULT_LAYOUT, _version_layout=TESSELLATION_LAYOUT):
     """Overlapping multi-level full-circle tessellation on LI.80 axes + LI.82 event-depth profiles (`tessellation_v1`).
 
     Sectors and coarse fields each tessellate [0, 1] completely (`r0=0.0, r1=1.0`), fine domains sit inside their main
     parent's angular arc and inside [0, 1], and empirical `depth_profiles` (`v2`/`v1`) metadata is attached where supported.
     """
-    bm = build_v1(root=root, by_depth=False, fine=fine, log=log, layout=V1_DEFAULT_LAYOUT)
+    bm = build_v1(root=root, by_depth=False, fine=fine, log=log, layout=_layout)
     profiles = load_depth_profiles(root)
     src_tag = "depth_v2" if (Path(root) / "data/events/depth_profiles_v2.json").exists() else "depth_v1"
     hs = float(gv.governed("tessellation.fallback_half_span"))
 
-    bm.version = layout_version(load_cards(Path(root) / "data/coarse/seed_v3.jsonl")[0]["basemap_version"], TESSELLATION_LAYOUT)
+    bm.version = layout_version(load_cards(Path(root) / "data/coarse/seed_v3.jsonl")[0]["basemap_version"], _version_layout)
     new_slices = {}
     for i, s in bm.slices.items():
         p = profiles.get(i)
@@ -483,10 +491,15 @@ def build_tessellation_v1(root=ROOT, fine=True, log=None):
     bm.fine = new_fine
     if fallback_fine:
         shown = ", ".join(sorted(fallback_fine)[:5]) + (f" and {len(fallback_fine) - 5} more" if len(fallback_fine) > 5 else "")
-        record_degradation(f"tessellation_v1: {shown}", "depth_profile", "composite half-span or full radius",
+        record_degradation(f"{_version_layout}: {shown}", "depth_profile", "composite half-span or full radius",
                            f"no {src_tag} depth profile on {len(fallback_fine)} of {len(bm.fine)} fine domains", log)
     bm.extent = round(1.0 + EXTENT_MARGIN, 3)
     return bm
+
+
+def build_tessellation_v2(root=ROOT, fine=True, log=None):
+    """Overlapping multi-level full-circle tessellation on LI.80 axes + harmonious v2 ring order (`tessellation_v2`)."""
+    return build_tessellation_v1(root=root, fine=fine, log=log, _layout=V2_DEFAULT_LAYOUT, _version_layout=TESSELLATION_V2_LAYOUT)
 
 
 def load_all_cards(root=ROOT):

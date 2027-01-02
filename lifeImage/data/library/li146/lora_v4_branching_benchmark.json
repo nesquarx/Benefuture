@@ -1,0 +1,597 @@
+{
+  "milestone": "li146_lora_v4_branching_study",
+  "model": "mlx-community/Qwen3-4B-4bit",
+  "graph": "bf_domain_graph_v1_clean.json (2661 nodes, 7990 edges, 18 promoted domains)",
+  "canonical_valid_set": {
+    "examples": 653,
+    "step1": 167,
+    "step3": 486,
+    "shared_across_branches": true
+  },
+  "sealed_test_touched": false,
+  "root_causes_diagnosed": [
+    "v3 train.jsonl was unshuffled and --resume-adapter-file reset the data iterator/Adam state, replaying the first 400 rows 3x and collapsing dev10 agency (0.639->0.389).",
+    "Teacher distribution mismatch: neon (460 rows, 2.24 doms/act, 2.0% empty, 10.8% beneficiary) vs qwen35b (1267 rows, 1.41 doms/act, 9.2% empty, 0.0% beneficiary).",
+    "Joint Step 1 / Step 3 interference: r16/L12 + 2x Step 1 dominates Step 1 (actor=1.000/0.900, act_f1=0.774/0.800-0.842) but depresses dev11_20 leaf_exact to 0.085-0.088; r8/L8 excels on Step 3."
+  ],
+  "recommended_production": {
+    "balanced_overall": "v4d_c300_a150 (Step1=li146_v4c_curated_blend/0000300_adapters.safetensors, Step3=li146_v4a_shuffled_7k/0000150_adapters.safetensors)",
+    "highest_leaf_family": "v4d_c300_b300 (Step1=li146_v4c_curated_blend/0000300_adapters.safetensors, Step3=li146_v4b_gold_neon/0000300_adapters.safetensors)"
+  },
+  "runs": [
+    {
+      "name": "v2_base_post_merge_0347f7fe",
+      "branch": "baseline_or_v3",
+      "iters": 0,
+      "val_loss": 0.995,
+      "dev10": {
+        "act_f1": 0.698,
+        "actor": 0.886,
+        "agency": 0.676,
+        "status": 0.765,
+        "leaf_exact": 0.105,
+        "leaf_family": 0.513,
+        "relation": 0.357,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      },
+      "dev11_20": {
+        "act_f1": 0.782,
+        "actor": 0.882,
+        "agency": 0.5,
+        "status": 0.769,
+        "leaf_exact": 0.24,
+        "leaf_family": 0.376,
+        "relation": 0.31,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      }
+    },
+    {
+      "name": "li146_v3_it100",
+      "branch": "baseline_or_v3",
+      "iters": 100,
+      "val_loss": 0.212,
+      "dev10": {
+        "act_f1": 0.714,
+        "actor": 0.95,
+        "agency": 0.618,
+        "status": 0.824,
+        "leaf_exact": 0.062,
+        "leaf_family": 0.302,
+        "relation": 1.0,
+        "n": {
+          "actor": 40,
+          "agency": 34,
+          "status": 34,
+          "leaf_exact": 96,
+          "leaf_family": 96,
+          "relation": 3
+        },
+        "avg_s_per_para": 39.88,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      },
+      "dev11_20": {
+        "act_f1": 0.791,
+        "actor": 0.882,
+        "agency": 0.577,
+        "status": 0.808,
+        "leaf_exact": 0.115,
+        "leaf_family": 0.184,
+        "relation": 1.0,
+        "n": {
+          "actor": 34,
+          "agency": 26,
+          "status": 26,
+          "leaf_exact": 87,
+          "leaf_family": 87,
+          "relation": 5
+        },
+        "avg_s_per_para": 33.6,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      }
+    },
+    {
+      "name": "li146_v3_it200",
+      "branch": "baseline_or_v3",
+      "iters": 200,
+      "val_loss": 0.143,
+      "dev10": {
+        "act_f1": 0.73,
+        "actor": 0.976,
+        "agency": 0.639,
+        "status": 0.889,
+        "leaf_exact": 0.205,
+        "leaf_family": 0.564,
+        "relation": 0.471,
+        "n": {
+          "actor": 42,
+          "agency": 36,
+          "status": 36,
+          "leaf_exact": 117,
+          "leaf_family": 117,
+          "relation": 17
+        },
+        "avg_s_per_para": 45.1,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      },
+      "dev11_20": {
+        "act_f1": 0.789,
+        "actor": 0.9,
+        "agency": 0.696,
+        "status": 0.826,
+        "leaf_exact": 0.095,
+        "leaf_family": 0.298,
+        "relation": 0.6,
+        "n": {
+          "actor": 30,
+          "agency": 23,
+          "status": 23,
+          "leaf_exact": 84,
+          "leaf_family": 84,
+          "relation": 5
+        },
+        "avg_s_per_para": 30.9,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      }
+    },
+    {
+      "name": "li146_v3_it400",
+      "branch": "baseline_or_v3",
+      "iters": 400,
+      "val_loss": 0.126,
+      "dev10": {
+        "act_f1": 0.754,
+        "actor": 0.977,
+        "agency": 0.389,
+        "status": 0.806,
+        "leaf_exact": 0.105,
+        "leaf_family": 0.571,
+        "relation": 0.357,
+        "n": {
+          "actor": 43,
+          "agency": 36,
+          "status": 36,
+          "leaf_exact": 133,
+          "leaf_family": 133,
+          "relation": 14
+        },
+        "avg_s_per_para": 44.27,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      },
+      "dev11_20": {
+        "act_f1": 0.789,
+        "actor": 0.9,
+        "agency": 0.591,
+        "status": 0.818,
+        "leaf_exact": 0.138,
+        "leaf_family": 0.414,
+        "relation": 0.625,
+        "n": {
+          "actor": 30,
+          "agency": 22,
+          "status": 22,
+          "leaf_exact": 87,
+          "leaf_family": 87,
+          "relation": 8
+        },
+        "avg_s_per_para": 30.05,
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0
+      }
+    },
+    {
+      "name": "v4a_it150",
+      "branch": "A_shuffled_7k",
+      "iters": 150,
+      "val_loss": 0.176,
+      "data": "lora_data_v4a (6160 train, 25.5% S1, empty S3 dropped)",
+      "config": "r8/L8 adamw lr=2e-5 cosine",
+      "dev10": {
+        "act_f1": 0.768,
+        "actor": 0.953,
+        "agency": 0.667,
+        "status": 0.722,
+        "leaf_exact": 0.2,
+        "leaf_family": 0.545,
+        "relation": 0.533,
+        "n": {
+          "actor": 43,
+          "agency": 36,
+          "status": 36,
+          "leaf_exact": 110,
+          "leaf_family": 110,
+          "relation": 15
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 43.51
+      },
+      "dev11_20": {
+        "act_f1": 0.762,
+        "actor": 0.875,
+        "agency": 0.583,
+        "status": 0.75,
+        "leaf_exact": 0.23,
+        "leaf_family": 0.46,
+        "relation": 0.667,
+        "n": {
+          "actor": 32,
+          "agency": 24,
+          "status": 24,
+          "leaf_exact": 87,
+          "leaf_family": 87,
+          "relation": 12
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 31.79
+      }
+    },
+    {
+      "name": "v4a_it300",
+      "branch": "A_shuffled_7k",
+      "iters": 300,
+      "val_loss": 0.147,
+      "data": "lora_data_v4a (6160 train, 25.5% S1, empty S3 dropped)",
+      "config": "r8/L8 adamw lr=2e-5 cosine",
+      "dev10": {
+        "act_f1": 0.761,
+        "actor": 0.93,
+        "agency": 0.649,
+        "status": 0.757,
+        "leaf_exact": 0.291,
+        "leaf_family": 0.701,
+        "relation": 0.286,
+        "n": {
+          "actor": 43,
+          "agency": 37,
+          "status": 37,
+          "leaf_exact": 117,
+          "leaf_family": 117,
+          "relation": 28
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 49.04
+      },
+      "dev11_20": {
+        "act_f1": 0.765,
+        "actor": 0.903,
+        "agency": 0.667,
+        "status": 0.75,
+        "leaf_exact": 0.188,
+        "leaf_family": 0.388,
+        "relation": 0.417,
+        "n": {
+          "actor": 31,
+          "agency": 24,
+          "status": 24,
+          "leaf_exact": 85,
+          "leaf_family": 85,
+          "relation": 12
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 32.32
+      }
+    },
+    {
+      "name": "v4b_it150",
+      "branch": "B_gold_neon",
+      "iters": 150,
+      "val_loss": 0.155,
+      "data": "lora_data_v4b (2208 train, 38.7% S1, neon+claude+diverse)",
+      "config": "r8/L8 adamw lr=2e-5 cosine",
+      "dev10": {
+        "act_f1": 0.716,
+        "actor": 0.923,
+        "agency": 0.588,
+        "status": 0.794,
+        "leaf_exact": 0.183,
+        "leaf_family": 0.505,
+        "relation": 0.75,
+        "n": {
+          "actor": 39,
+          "agency": 34,
+          "status": 34,
+          "leaf_exact": 109,
+          "leaf_family": 109,
+          "relation": 12
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 44.73
+      },
+      "dev11_20": {
+        "act_f1": 0.805,
+        "actor": 0.848,
+        "agency": 0.64,
+        "status": 0.72,
+        "leaf_exact": 0.258,
+        "leaf_family": 0.441,
+        "relation": 0.562,
+        "n": {
+          "actor": 33,
+          "agency": 25,
+          "status": 25,
+          "leaf_exact": 93,
+          "leaf_family": 93,
+          "relation": 16
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 33.33
+      }
+    },
+    {
+      "name": "v4b_it300",
+      "branch": "B_gold_neon",
+      "iters": 300,
+      "val_loss": 0.149,
+      "data": "lora_data_v4b (2208 train, 38.7% S1, neon+claude+diverse)",
+      "config": "r8/L8 adamw lr=2e-5 cosine",
+      "dev10": {
+        "act_f1": 0.754,
+        "actor": 0.93,
+        "agency": 0.649,
+        "status": 0.784,
+        "leaf_exact": 0.241,
+        "leaf_family": 0.652,
+        "relation": 0.333,
+        "n": {
+          "actor": 43,
+          "agency": 37,
+          "status": 37,
+          "leaf_exact": 141,
+          "leaf_family": 141,
+          "relation": 27
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 49.88
+      },
+      "dev11_20": {
+        "act_f1": 0.795,
+        "actor": 0.897,
+        "agency": 0.652,
+        "status": 0.739,
+        "leaf_exact": 0.163,
+        "leaf_family": 0.602,
+        "relation": 0.545,
+        "n": {
+          "actor": 29,
+          "agency": 23,
+          "status": 23,
+          "leaf_exact": 98,
+          "leaf_family": 98,
+          "relation": 11
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 30.27
+      }
+    },
+    {
+      "name": "v4c_it150",
+      "branch": "C_curated_blend",
+      "iters": 150,
+      "val_loss": 0.139,
+      "data": "lora_data_v4c (12148 train, 39.9% S1, 3x neon+cl+div + 1x qwen35b)",
+      "config": "r16/L12 dropout=0.05 adamw lr=1.5e-5 cosine",
+      "dev10": {
+        "act_f1": 0.761,
+        "actor": 0.977,
+        "agency": 0.639,
+        "status": 0.806,
+        "leaf_exact": 0.213,
+        "leaf_family": 0.639,
+        "relation": 0.556,
+        "n": {
+          "actor": 43,
+          "agency": 36,
+          "status": 36,
+          "leaf_exact": 122,
+          "leaf_family": 122,
+          "relation": 18
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 45.68
+      },
+      "dev11_20": {
+        "act_f1": 0.842,
+        "actor": 0.906,
+        "agency": 0.64,
+        "status": 0.76,
+        "leaf_exact": 0.088,
+        "leaf_family": 0.44,
+        "relation": 0.6,
+        "n": {
+          "actor": 32,
+          "agency": 25,
+          "status": 25,
+          "leaf_exact": 91,
+          "leaf_family": 91,
+          "relation": 5
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 31.45
+      }
+    },
+    {
+      "name": "v4c_it300",
+      "branch": "C_curated_blend",
+      "iters": 300,
+      "val_loss": 0.142,
+      "data": "lora_data_v4c (12148 train, 39.9% S1, 3x neon+cl+div + 1x qwen35b)",
+      "config": "r16/L12 dropout=0.05 adamw lr=1.5e-5 cosine",
+      "dev10": {
+        "act_f1": 0.774,
+        "actor": 1.0,
+        "agency": 0.657,
+        "status": 0.829,
+        "leaf_exact": 0.188,
+        "leaf_family": 0.68,
+        "relation": 0.421,
+        "n": {
+          "actor": 41,
+          "agency": 35,
+          "status": 35,
+          "leaf_exact": 128,
+          "leaf_family": 128,
+          "relation": 19
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 43.33
+      },
+      "dev11_20": {
+        "act_f1": 0.8,
+        "actor": 0.9,
+        "agency": 0.609,
+        "status": 0.826,
+        "leaf_exact": 0.085,
+        "leaf_family": 0.447,
+        "relation": 1.0,
+        "n": {
+          "actor": 30,
+          "agency": 23,
+          "status": 23,
+          "leaf_exact": 94,
+          "leaf_family": 94,
+          "relation": 4
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 32.61
+      }
+    },
+    {
+      "name": "v4d_c300_b300",
+      "branch": "D_split_adapter",
+      "iters": null,
+      "val_loss": null,
+      "data": "Step1=v4c_it300, Step3=v4b_it300",
+      "config": "Dual adapter (--adapter-path + --step3-adapter-path)",
+      "dev10": {
+        "act_f1": 0.774,
+        "actor": 1.0,
+        "agency": 0.657,
+        "status": 0.829,
+        "leaf_exact": 0.231,
+        "leaf_family": 0.715,
+        "relation": 0.231,
+        "n": {
+          "actor": 41,
+          "agency": 35,
+          "status": 35,
+          "leaf_exact": 130,
+          "leaf_family": 130,
+          "relation": 26
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 42.74
+      },
+      "dev11_20": {
+        "act_f1": 0.8,
+        "actor": 0.9,
+        "agency": 0.609,
+        "status": 0.826,
+        "leaf_exact": 0.143,
+        "leaf_family": 0.541,
+        "relation": 0.556,
+        "n": {
+          "actor": 30,
+          "agency": 23,
+          "status": 23,
+          "leaf_exact": 98,
+          "leaf_family": 98,
+          "relation": 9
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 32.24
+      }
+    },
+    {
+      "name": "v4d_c300_a150",
+      "branch": "D_split_adapter",
+      "iters": null,
+      "val_loss": null,
+      "data": "Step1=v4c_it300, Step3=v4a_it150",
+      "config": "Dual adapter (--adapter-path + --step3-adapter-path)",
+      "dev10": {
+        "act_f1": 0.774,
+        "actor": 1.0,
+        "agency": 0.657,
+        "status": 0.829,
+        "leaf_exact": 0.22,
+        "leaf_family": 0.642,
+        "relation": 0.286,
+        "n": {
+          "actor": 41,
+          "agency": 35,
+          "status": 35,
+          "leaf_exact": 109,
+          "leaf_family": 109,
+          "relation": 21
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 42.37
+      },
+      "dev11_20": {
+        "act_f1": 0.8,
+        "actor": 0.9,
+        "agency": 0.609,
+        "status": 0.826,
+        "leaf_exact": 0.209,
+        "leaf_family": 0.57,
+        "relation": 0.583,
+        "n": {
+          "actor": 30,
+          "agency": 23,
+          "status": 23,
+          "leaf_exact": 86,
+          "leaf_family": 86,
+          "relation": 12
+        },
+        "degraded": 0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "avg_s_per_para": 32.1
+      }
+    }
+  ]
+}

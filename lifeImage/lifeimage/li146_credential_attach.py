@@ -19,6 +19,10 @@ CRED_WORD_RX = re.compile(
     r"\b(degree|doctorate|doctoral|ph\.?d|diploma|licen[cs]e[ds]?|certificat\w*|bachelor\S*|master'?s|matric\w*|baccalaur\w*"
     r"|graduat(?:ed|es|ing)|graduate(?!\s+(?:students?|schools?|programs?|programmes?|courses?|level|studies|education|medical))|b\.?\s?sc|m\.?\s?sc|mba)\b", re.I
 )
+# Case-sensitive degree abbreviations so lowercase prose ("ba", "ma", "ms") never triggers false positives.
+_DEG_ABBR_RX = re.compile(
+    r"(?<![A-Za-z])(Ph\.?\s?D\.?|D\.?Phil\.?|M\.?\s?Sc\.?|M\.?\s?Phil\.?|MBA|M\.A\.|M\.S\.|B\.?\s?Sc\.?|B\.A\.|B\.S\.|A\.?A\.?S\.?|A\.A\.)(?![A-Za-z])"
+)
 SCORE_SOURCES = ("reported", "assumed_min_pass")
 NODE_TO_RECORD = {
     "f.bachelor_s_degree": "cred.isced.6_bachelors",
@@ -42,9 +46,12 @@ NODE_TO_RECORD = {
     "f.apprenticeship_completion_certificate": "cred.voc.apprenticeship_completion",
 }
 WORDS_TO_RECORD = [
-    (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.phil)\b", re.I), "cred.isced.8_doctorate"),
+    (re.compile(r"\b(ph\.?\s?d|doctorate|doctoral degree|d\.?phil)\b", re.I), "cred.isced.8_doctorate"),
     (re.compile(r"\b(master'?s|m\.?\s?sc|mba|m\.?\s?phil)\b", re.I), "cred.isced.7_masters"),
+    (re.compile(r"(?<![A-Za-z])(M\.A\.|M\.S\.)(?![A-Za-z])"), "cred.isced.7_masters"),
     (re.compile(r"\b(bachelor'?s?|b\.?\s?sc|undergraduate degree)\b", re.I), "cred.isced.6_bachelors"),
+    (re.compile(r"(?<![A-Za-z])(B\.A\.|B\.S\.)(?![A-Za-z])"), "cred.isced.6_bachelors"),
+    (re.compile(r"(?<![A-Za-z])(A\.?A\.?S\.?|A\.A\.)(?![A-Za-z])"), "cred.isced.5_associate"),
     (re.compile(r"\b(high school diploma|secondary school certificate)\b", re.I), "cred.isced.3_upper_secondary"),
 ]
 
@@ -69,12 +76,22 @@ def _name_index() -> list[tuple[re.Pattern[str], str]]:
     return [(rx, rid) for _, rx, rid in sorted(pairs, key=lambda x: -x[0])]
 
 
+_SPORTS_MASTERS_RX = re.compile(
+    r"\b(?:cincinnati|indian\s+wells|monte[- ]carlo|madrid|rome|paris|miami|shanghai|canada|canadian|open|atp|wta|tournament|golf|tennis|snooker|squash|polo|chess|augusta)\b.{0,20}\bmasters\b"
+    r"|\bmasters\s+(?:series|1000|tournament|cup|open|title|championship|semifinal|quarterfinal|final)\b",
+    re.I,
+)
+
+
 def record_named_in(text: str) -> str | None:
     """The credential record the words name: the bank's names first, then generic degree words."""
+    sports_masters = bool(_SPORTS_MASTERS_RX.search(text or ""))
     for rx, rid in _name_index():
+        if rid == "cred.isced.7_masters" and sports_masters:
+            continue
         if rx.search(text):
             return rid
-    return next((r for rx, r in WORDS_TO_RECORD if rx.search(text)), None)
+    return next((r for rx, r in WORDS_TO_RECORD if not (r == "cred.isced.7_masters" and sports_masters) and rx.search(text)), None)
 
 
 @lru_cache(maxsize=1)
@@ -96,7 +113,7 @@ def credential_context() -> tuple[frozenset[str], dict[str, dict[str, Any]], re.
 
 def names_a_credential(text: str) -> bool:
     _, _, caps_rx = credential_context()
-    return bool(CRED_WORD_RX.search(text) or (caps_rx and caps_rx.search(text)))
+    return bool(CRED_WORD_RX.search(text) or _DEG_ABBR_RX.search(text) or (caps_rx and caps_rx.search(text)))
 
 
 _GRADUATE_VERB_RX = re.compile(r"^\W*(?:graduat|earn|receiv|obtain|complet)(?:e|ed|es|ing|s)?\b", re.I)

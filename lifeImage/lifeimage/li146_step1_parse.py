@@ -153,8 +153,10 @@ def verify_and_normalize_parse(
     dropped_spans = 0
     snapped_near = 0
     dropped_ids = 0
+    dropped_dup_acts = 0
     missing_agency = 0
     clean_acts: list[dict[str, Any]] = []
+    seen_act_keys: set[tuple[str, str, str]] = set()
 
     top_stage = str(raw.get("life_stage") or "unspecified").strip().lower()
     if top_stage not in VALID_LIFE_STAGES:
@@ -173,6 +175,11 @@ def verify_and_normalize_parse(
         actor = str(act.get("actor") or "focus").strip().lower()
         if actor not in VALID_ACTORS:
             actor = "focus"
+        ak = (snapped.strip().lower(), verb.strip().lower(), actor)
+        if ak in seen_act_keys:
+            dropped_dup_acts += 1
+            continue
+        seen_act_keys.add(ak)
         status = str(act.get("status") or "occurred").strip().lower()
         if status not in VALID_STATUSES:
             status = "occurred"
@@ -236,6 +243,7 @@ def verify_and_normalize_parse(
         "raw_acts": len(raw.get("acts") or []),
         "kept_acts": len(clean_acts),
         "dropped_non_verbatim_spans": dropped_spans,
+        "dropped_dup_acts": dropped_dup_acts,
         "snapped_near_miss_spans": snapped_near,
         "dropped_invalid_ids": dropped_ids,
         "missing_or_invalid_agency": missing_agency,
@@ -295,7 +303,7 @@ def _extract_json_obj(text: str) -> dict[str, Any]:
     raise ValueError("No valid JSON object in model output")
 
 
-def make_mlx_outlines_backend(model_name: str = DEFAULT_MODEL, *, max_tokens: int = 1200) -> Callable[[str, dict[str, Any]], dict[str, Any]]:
+def make_mlx_outlines_backend(model_name: str = DEFAULT_MODEL, *, max_tokens: int = 2400) -> Callable[[str, dict[str, Any]], dict[str, Any]]:
     """Load local small MLX model with Outlines grammar-constrained JSON decoding."""
     import mlx.core as mx
     import mlx_lm
@@ -366,16 +374,20 @@ def parse_paragraph(
     use_prestep: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     pid = str(para_row.get("id") or "")
-    focus = str(para_row.get("focus") or para_row.get("person") or "the focus person").strip()
+    entity_kind = str(para_row.get("entity_kind") or "person").strip().lower()
+    is_org = entity_kind == "organisation"
+    default_focus = "the focus organisation" if is_org else "the focus person"
+    focus_label = "Focus organisation" if is_org else "Focus person"
+    focus = str(para_row.get("focus") or para_row.get("person") or default_focus).strip()
     text = str(para_row.get("text") or "").strip()
     if use_prestep:
         from lifeimage import li146_prestep
 
-        ann = li146_prestep.annotate_paragraph(text, focus)
-        user_prompt = f"Focus person: {focus}\n{li146_prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
+        ann = li146_prestep.annotate_paragraph(text, focus, entity_kind=entity_kind)
+        user_prompt = f"{focus_label}: {focus}\n{li146_prestep.format_prestep_context(ann)}\n\nParagraph:\n{text}"
         prestep_ms = ann["elapsed_ms"]
     else:
-        user_prompt = f"Focus person: {focus}\nParagraph:\n{text}"
+        user_prompt = f"{focus_label}: {focus}\nParagraph:\n{text}"
         prestep_ms = 0.0
     schema = build_step1_schema()
 

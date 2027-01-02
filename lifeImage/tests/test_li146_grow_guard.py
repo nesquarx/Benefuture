@@ -216,3 +216,24 @@ def test_format_bank_item_preserves_entity_kind():
     f_def = gg._format_bank_item_for_llm({"id": "p1", "focus": "Ada", "acts": []}, {})
     assert f_org["entity_kind"] == "organisation"
     assert f_def["entity_kind"] == "person"
+
+
+def test_summarize_guard_failures_ranks_categories_and_writes_digest(tmp_path):
+    results = [
+        {"id": "p1", "verdict": "good", "category": "ok", "reason": ""},
+        {"id": "p2", "verdict": "bad", "category": "wrong_domain_slot", "reason": "f.region_tibet in content"},
+        {"id": "p3", "verdict": "bad", "category": "wrong_domain_slot", "reason": "setting mismatch"},
+        {"id": "p4", "verdict": "bad", "category": "credential_as_domain", "reason": "BSc missed credential slot"},
+        {"id": "p5", "verdict": "severe", "category": "nsfw_content", "reason": "explicit text"},
+    ]
+    digest = gg.summarize_guard_failures(results)
+    assert digest["total"] == 5
+    assert digest["good"] == 1
+    assert digest["bad"] == 3
+    assert digest["severe"] == 1
+    assert digest["pass_rate"] == 0.2
+    assert digest["top_issues"][0]["category"] == "wrong_domain_slot"
+    assert digest["top_issues"][0]["count"] == 2
+    assert "f.region_*" in digest["top_issues"][0]["hint"]
+    assert len(digest["top_issues"][0]["examples"]) == 2
+

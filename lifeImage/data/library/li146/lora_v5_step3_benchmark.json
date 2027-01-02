@@ -1,0 +1,561 @@
+{
+  "study": "li146_v5_step3_only_and_bge_reranker",
+  "step1_adapter": "li146_v5_step1_only/0000150_adapters.safetensors",
+  "step3_adapter_winner": "li146_v5_step3_only/0000100_adapters.safetensors",
+  "reranker_winner": "BAAI/bge-reranker-v2-m3",
+  "top_k": 15,
+  "dev_runs": {
+    "v5_s1_it150_a150": {
+      "tag": "v5_s1_it150_a150",
+      "ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only/0000150_adapters.safetensors",
+      "step3_ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v4a_shuffled_7k/0000150_adapters.safetensors",
+      "dev10": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_a150_dev10.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 43.43,
+        "peak_rss_mb": 3960.7,
+        "peak_mlx_mb": 5843.0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 56,
+            "b": 53,
+            "matched": 41
+          },
+          "act_f1": 0.752,
+          "actor": 1.0,
+          "agency": 0.714,
+          "status": 0.6,
+          "leaf_exact": 0.27,
+          "leaf_family": 0.658,
+          "relation": 0.391,
+          "n": {
+            "actor": 41,
+            "agency": 35,
+            "status": 35,
+            "leaf_exact": 111,
+            "leaf_family": 111,
+            "relation": 23
+          }
+        }
+      },
+      "dev11_20": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_a150_dev11_20.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 30.81,
+        "peak_rss_mb": 5160.2,
+        "peak_mlx_mb": 5843.0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 34,
+            "b": 39,
+            "matched": 30
+          },
+          "act_f1": 0.822,
+          "actor": 0.9,
+          "agency": 0.583,
+          "status": 0.75,
+          "leaf_exact": 0.176,
+          "leaf_family": 0.473,
+          "relation": 0.636,
+          "n": {
+            "actor": 30,
+            "agency": 24,
+            "status": 24,
+            "leaf_exact": 91,
+            "leaf_family": 91,
+            "relation": 11
+          }
+        }
+      }
+    },
+    "v5_s1_it150_a150_bge": {
+      "tag": "v5_s1_it150_a150_bge",
+      "ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only/0000150_adapters.safetensors",
+      "step3_ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v4a_shuffled_7k/0000150_adapters.safetensors",
+      "reranker": "BAAI/bge-reranker-v2-m3",
+      "top_k": 15,
+      "dev10": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_a150_bge_dev10.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 43.68,
+        "peak_rss_mb": 7233.8,
+        "peak_mlx_mb": 5780.8,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 56,
+            "b": 53,
+            "matched": 41
+          },
+          "act_f1": 0.752,
+          "actor": 1.0,
+          "agency": 0.714,
+          "status": 0.6,
+          "leaf_exact": 0.193,
+          "leaf_family": 0.684,
+          "relation": 0.438,
+          "n": {
+            "actor": 41,
+            "agency": 35,
+            "status": 35,
+            "leaf_exact": 114,
+            "leaf_family": 114,
+            "relation": 16
+          }
+        }
+      },
+      "dev11_20": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_a150_bge_dev11_20.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 30.16,
+        "peak_rss_mb": 7121.9,
+        "peak_mlx_mb": 5792.1,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 34,
+            "b": 39,
+            "matched": 30
+          },
+          "act_f1": 0.822,
+          "actor": 0.9,
+          "agency": 0.583,
+          "status": 0.75,
+          "leaf_exact": 0.184,
+          "leaf_family": 0.494,
+          "relation": 0.636,
+          "n": {
+            "actor": 30,
+            "agency": 24,
+            "status": 24,
+            "leaf_exact": 87,
+            "leaf_family": 87,
+            "relation": 11
+          }
+        }
+      }
+    },
+    "v5_s1_it150_s3_it100": {
+      "tag": "v5_s1_it150_s3_it100",
+      "ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only/0000150_adapters.safetensors",
+      "step3_ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step3_only/0000100_adapters.safetensors",
+      "reranker": null,
+      "top_k": null,
+      "dev10": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_dev10.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 43.44,
+        "peak_rss_mb": 5317.2,
+        "peak_mlx_mb": 5843.0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 56,
+            "b": 53,
+            "matched": 41
+          },
+          "act_f1": 0.752,
+          "actor": 1.0,
+          "agency": 0.714,
+          "status": 0.6,
+          "leaf_exact": 0.248,
+          "leaf_family": 0.723,
+          "relation": 0.303,
+          "n": {
+            "actor": 41,
+            "agency": 35,
+            "status": 35,
+            "leaf_exact": 137,
+            "leaf_family": 137,
+            "relation": 33
+          }
+        }
+      },
+      "dev11_20": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_dev11_20.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 30.37,
+        "peak_rss_mb": 5545.8,
+        "peak_mlx_mb": 5843.0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 34,
+            "b": 39,
+            "matched": 30
+          },
+          "act_f1": 0.822,
+          "actor": 0.9,
+          "agency": 0.583,
+          "status": 0.75,
+          "leaf_exact": 0.236,
+          "leaf_family": 0.573,
+          "relation": 0.5,
+          "n": {
+            "actor": 30,
+            "agency": 24,
+            "status": 24,
+            "leaf_exact": 110,
+            "leaf_family": 110,
+            "relation": 18
+          }
+        }
+      }
+    },
+    "v5_s1_it150_s3_it200": {
+      "tag": "v5_s1_it150_s3_it200",
+      "ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only/0000150_adapters.safetensors",
+      "step3_ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step3_only/0000200_adapters.safetensors",
+      "reranker": null,
+      "top_k": null,
+      "dev10": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it200_dev10.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 43.75,
+        "peak_rss_mb": 5290.2,
+        "peak_mlx_mb": 5843.0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 56,
+            "b": 53,
+            "matched": 41
+          },
+          "act_f1": 0.752,
+          "actor": 1.0,
+          "agency": 0.714,
+          "status": 0.6,
+          "leaf_exact": 0.211,
+          "leaf_family": 0.634,
+          "relation": 0.375,
+          "n": {
+            "actor": 41,
+            "agency": 35,
+            "status": 35,
+            "leaf_exact": 123,
+            "leaf_family": 123,
+            "relation": 24
+          }
+        }
+      },
+      "dev11_20": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it200_dev11_20.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 31.12,
+        "peak_rss_mb": 5340.1,
+        "peak_mlx_mb": 5843.0,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 34,
+            "b": 39,
+            "matched": 30
+          },
+          "act_f1": 0.822,
+          "actor": 0.9,
+          "agency": 0.583,
+          "status": 0.75,
+          "leaf_exact": 0.178,
+          "leaf_family": 0.495,
+          "relation": 0.385,
+          "n": {
+            "actor": 30,
+            "agency": 24,
+            "status": 24,
+            "leaf_exact": 101,
+            "leaf_family": 101,
+            "relation": 13
+          }
+        }
+      }
+    },
+    "v5_s1_it150_s3_it100_bge": {
+      "tag": "v5_s1_it150_s3_it100_bge",
+      "ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only/0000150_adapters.safetensors",
+      "step3_ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step3_only/0000100_adapters.safetensors",
+      "reranker": "BAAI/bge-reranker-v2-m3",
+      "top_k": 15,
+      "dev10": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_bge_dev10.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 42.62,
+        "peak_rss_mb": 6853.5,
+        "peak_mlx_mb": 5780.8,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 56,
+            "b": 53,
+            "matched": 41
+          },
+          "act_f1": 0.752,
+          "actor": 1.0,
+          "agency": 0.714,
+          "status": 0.6,
+          "leaf_exact": 0.224,
+          "leaf_family": 0.748,
+          "relation": 0.37,
+          "n": {
+            "actor": 41,
+            "agency": 35,
+            "status": 35,
+            "leaf_exact": 143,
+            "leaf_family": 143,
+            "relation": 27
+          }
+        }
+      },
+      "dev11_20": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_bge_dev11_20.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 29.13,
+        "peak_rss_mb": 7394.1,
+        "peak_mlx_mb": 5792.2,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 34,
+            "b": 39,
+            "matched": 30
+          },
+          "act_f1": 0.822,
+          "actor": 0.9,
+          "agency": 0.583,
+          "status": 0.75,
+          "leaf_exact": 0.294,
+          "leaf_family": 0.55,
+          "relation": 0.346,
+          "n": {
+            "actor": 30,
+            "agency": 24,
+            "status": 24,
+            "leaf_exact": 109,
+            "leaf_family": 109,
+            "relation": 26
+          }
+        }
+      }
+    },
+    "v5_s1_it150_s3_it100_bge_clean": {
+      "tag": "v5_s1_it150_s3_it100_bge_clean",
+      "ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only/0000150_adapters.safetensors",
+      "step3_ckpt": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_adapters/li146_v5_step3_only/0000100_adapters.safetensors",
+      "reranker": "BAAI/bge-reranker-v2-m3",
+      "top_k": 15,
+      "dev10": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_bge_clean_dev10.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 42.68,
+        "peak_rss_mb": 7658.5,
+        "peak_mlx_mb": 5780.8,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 56,
+            "b": 53,
+            "matched": 41
+          },
+          "act_f1": 0.752,
+          "actor": 1.0,
+          "agency": 0.714,
+          "status": 0.6,
+          "leaf_exact": 0.224,
+          "leaf_family": 0.748,
+          "relation": 0.333,
+          "n": {
+            "actor": 41,
+            "agency": 35,
+            "status": 35,
+            "leaf_exact": 143,
+            "leaf_family": 143,
+            "relation": 24
+          }
+        }
+      },
+      "dev11_20": {
+        "out": "/Users/arko.sen/Desktop/BfTest/wt-local-loop/lifeImage/data/library/li146/lora_v5_s1_it150_s3_it100_bge_clean_dev11_20.jsonl",
+        "backend": "mlx",
+        "model": "mlx-community/Qwen3-4B-4bit",
+        "graph": "bf_domain_graph_v1_clean.json",
+        "paragraphs": 10,
+        "newly_processed": 10,
+        "avg_s_per_para": 29.23,
+        "peak_rss_mb": 7649.1,
+        "peak_mlx_mb": 5792.2,
+        "dropped_invalid_domains": 0,
+        "dropped_non_verbatim": 0,
+        "degraded": 0,
+        "auto_high_conf": 9,
+        "needs_review": 1,
+        "score": {
+          "acts": {
+            "a": 34,
+            "b": 39,
+            "matched": 30
+          },
+          "act_f1": 0.822,
+          "actor": 0.9,
+          "agency": 0.583,
+          "status": 0.75,
+          "leaf_exact": 0.294,
+          "leaf_family": 0.55,
+          "relation": 0.28,
+          "n": {
+            "actor": 30,
+            "agency": 24,
+            "status": 24,
+            "leaf_exact": 109,
+            "leaf_family": 109,
+            "relation": 25
+          }
+        }
+      }
+    }
+  },
+  "guard_24_previously_flagged": {
+    "before_v5_s1_it150_a150": {
+      "total": 24,
+      "good": 0,
+      "bad": 24,
+      "severe": 0,
+      "categories": {
+        "wrong_domain": 8,
+        "wrong_domain_slot": 5,
+        "wrong_focus": 3,
+        "dup_act_in_para": 2,
+        "wrong_actor": 1,
+        "credential_missing": 1,
+        "wrong_domain_label": 1,
+        "outcome_text_without_outcome": 1,
+        "wrong_life_stage": 1,
+        "zero_act_para": 1
+      }
+    },
+    "after_v5_s1_it150_s3_it100_bge": {
+      "total": 24,
+      "good": 5,
+      "bad": 19,
+      "severe": 0,
+      "categories": {
+        "wrong_domain_slot": 6,
+        "dup_domain_across_slots": 5,
+        "wrong_focus": 4,
+        "dup_act_in_para": 2,
+        "wrong_focus_actor": 1,
+        "zero_act_para": 1
+      }
+    },
+    "after_v5_s1_it150_s3_it100_bge_clean": {
+      "total": 24,
+      "good": 8,
+      "bad": 16,
+      "severe": 0,
+      "categories": {
+        "wrong_domain_slot": 8,
+        "wrong_focus": 4,
+        "wrong_focus_actor": 1,
+        "wrong_domain": 1,
+        "credential_missing": 1,
+        "non_verb_token": 1
+      }
+    }
+  },
+  "notes": [
+    "All dev10/dev11_20 runs completed with degraded=0 and locked Step 1 scores (dev10 act_f1=0.752, actor=1.0, agency=0.714, status=0.6; dev11_20 act_f1=0.822, actor=0.9, agency=0.583, status=0.75).",
+    "Step 3-only LoRA saturated early: it100 decisively beat it200 on both dev10 and dev11_20.",
+    "Adding BAAI/bge-reranker-v2-m3 (top_k=15) on top of s3_it100 gave the best combined leaf_exact (0.259) and leaf_family (0.649).",
+    "On the 24 previously guard-flagged unseen bank rows, wrong_domain dropped 8->0, wrong_domain_label 1->0, bad 24->19 (5 flipped to good), severe=0.",
+    "Remaining Step 3 guard flags are slot placement (wrong_domain_slot=6, dup_domain_across_slots=5).",
+    "Deterministic hygiene pass (dropped_dup_acts, step1_max_tokens=2400, cross-slot dedup across form>content>setting and outcome\u2229setting): dev10/dev11_20 leaf_exact and leaf_family unchanged, bank24 degraded 1->0, auto_high_conf 22->23/24, dup_domain_across_slots 5->0, dup_act_in_para 2->0, zero_act_para 1->0, good 5->8 (vs 0 baseline), bad 19->16 (vs 24 baseline), severe=0."
+  ]
+}

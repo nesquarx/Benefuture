@@ -40,6 +40,24 @@ from . import tileview as V
 from . import shape
 
 
+def diff_ab_pixel(rgb_a, rgb_b):
+    """Compose A and B RGB (0..255) onto a #808080 neutral gray disc.
+
+    A values are halved and added; B values are halved and their complement subtracted
+    (subtracting the chroma complement plus the neutral floor) so pure B red renders as
+    dark red (#800000) rather than cyan.
+    """
+    r_a, g_a, b_a = rgb_a
+    r_b, g_b, b_b = rgb_b
+    m_b = max(r_b, g_b, b_b)
+    n_b = min(r_b, g_b, b_b)
+    return (
+        max(0, min(255, int(round(128.0 + r_a * 0.5 - ((m_b - r_b) + n_b) * 0.5)))),
+        max(0, min(255, int(round(128.0 + g_a * 0.5 - ((m_b - g_b) + n_b) * 0.5)))),
+        max(0, min(255, int(round(128.0 + b_a * 0.5 - ((m_b - b_b) + n_b) * 0.5)))),
+    )
+
+
 def radial_band_label(r):
     """Map normalized radius r in [0, 1] to its human-readable LI.100 calibration band label."""
     if isinstance(r, bool) or not isinstance(r, (int, float)) or not math.isfinite(float(r)) or not 0.0 <= float(r) <= 1.0:
@@ -260,6 +278,104 @@ def parse_wikipedia_target(query):
             raise ValueError("Could not extract a Wikipedia page title from URL.")
         return lang, title
     return "en", raw.replace("_", " ").strip()
+
+
+def split_li146_paragraphs(text, *, max_words=180, max_paragraphs=25):
+    """Split arbitrary prose/Wikipedia text into clean paragraph chunks for LI.146 extraction."""
+    raw_paras = [p.strip() for p in re.split(r"\n\s*\n+", str(text or "").strip()) if p.strip()]
+    if not raw_paras:
+        raw_paras = [str(text or "").strip()] if str(text or "").strip() else []
+    chunks = []
+    for p in raw_paras:
+        words = p.split()
+        if len(words) < 6:
+            continue
+        if len(words) <= max_words:
+            chunks.append(p)
+        else:
+            sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", p) if s.strip()]
+            buf = []
+            buf_w = 0
+            for s in sents:
+                sw = len(s.split())
+                if buf and buf_w + sw > max_words:
+                    chunks.append(" ".join(buf))
+                    buf = [s]
+                    buf_w = sw
+                else:
+                    buf.append(s)
+                    buf_w += sw
+            if buf:
+                chunks.append(" ".join(buf))
+        if len(chunks) >= max_paragraphs:
+            break
+    return chunks[:max_paragraphs]
+
+
+def li146_acts_to_rows(rec, *, entity, entity_kind="person", source="wikipedia", valid_time="2026-01-01"):
+    """Convert an LI.146 extracted paragraph record into playground-compatible evidence rows."""
+    out = []
+    kind = "organisation" if entity_kind == "organisation" else "person"
+    for act in rec.get("acts") or []:
+        if act.get("actor") != "focus":
+            continue
+        rels = act.get("relations") or {}
+        dw = act.get("domain_weights") or {}
+        dc = act.get("domain_confidences") or {}
+        mems = []
+        for rel in ("form", "content", "outcome"):
+            for dom in rels.get(rel) or []:
+                w = float(dw.get(dom, 0.8) or 0.8)
+                if w > 0:
+                    mems.append({"domain": dom, "rel": rel, "weight": round(w, 6)})
+        if not mems:
+            continue
+        raw_ag = str(act.get("agency") or "participant").strip().lower()
+        status = str(act.get("status") or "occurred").strip().lower()
+        tier = "claimed" if status == "claimed" else "attested"
+        act_conf = float(act.get("confidence") or 0.78)
+        dom_confs = [float(dc[m["domain"]]) for m in mems if m["domain"] in dc]
+        conf = round(max(0.05, min(0.99, (sum(dom_confs) / len(dom_confs)) if dom_confs else act_conf)), 4)
+        span = str(act.get("span") or "").strip() or str(act.get("verb") or "")
+        out.append({
+            "entity": entity,
+            "entity_kind": kind,
+            "channel": "positive",
+            "sign": 1,
+            "relation": "causal",
+            "revoked": False,
+            "tier": tier,
+            "production": "produced" if raw_ag == "producer" else "consumed",
+            "confidence": conf,
+            "magnitude": round(max(0.2, min(1.0, 0.35 + 0.55 * conf)), 4),
+            "valid_time": valid_time,
+            "record_time": "2026-12-30",
+            "memberships": mems,
+            "provenance": {"source": source, "span": span},
+        })
+    return out
+
+
+def _compute_parse_pct(stage, done, total):
+    """Map (stage, done, total) onto a strictly monotonic determinate percentage in [0, 100]."""
+    d = max(0, int(done or 0))
+    t = max(1, int(total or 1))
+    frac = min(1.0, d / t)
+    if stage == "starting":
+        return 2
+    if stage == "fetching":
+        return 5 + round(7 * frac)
+    if stage == "loading_model":
+        return 14 + round(8 * frac)
+    if stage == "splitting":
+        return 23 + round(2 * frac)
+    if stage == "extracting":
+        return 25 + round(70 * frac)
+    if stage == "normalizing":
+        return 96
+    if stage == "done":
+        return 100
+    return 0
 
 
 def _bts_record_to_row(bts_rec, *, entity):
@@ -562,8 +678,8 @@ class PlaygroundState:
         self.by = self.ctx["by"]
         self.ents = self.ctx["ents"]
         self.asof = self.ctx["asof"]
-        self.default_layout = bmod.TESSELLATION_LAYOUT
-        self.bm_default = bmod.build_tessellation_v1(self.root)
+        self.default_layout = bmod.TESSELLATION_V2_LAYOUT
+        self.bm_default = bmod.build_tessellation_v2(self.root)
         self._bms = {bmod.DEFAULT_LAYOUT: self.ctx["bm"], self.default_layout: self.bm_default}
         self._pmtiles = {}
         self._children = {}
@@ -594,8 +710,86 @@ class PlaygroundState:
         self._clf_mtime = None
         self._local_prop_up = None
         self._local_prop_mtime = None
+        self._li146_bundle = None
+        self._li146_lock = threading.Lock()
         self._jobs = {}
         self._jobs_lock = threading.Lock()
+
+    def _resolve_li146_adapters(self):
+        """Resolve best local LI.146 Step 1 and Step 3 LoRA adapter directories if present."""
+        base = self.root / "data" / "library" / "li146" / "lora_adapters"
+        s1_pref = [
+            ("li146_v5_step1_only", "0000150_adapters.safetensors"),
+            ("li146_v4c_curated_blend", "0000300_adapters.safetensors"),
+            ("li146_v3", "0000200_adapters.safetensors"),
+        ]
+        s3_pref = [
+            ("li146_v5_step3_only", "0000100_adapters.safetensors"),
+            ("li146_v5_step3_only", "0000200_adapters.safetensors"),
+            ("li146_v4a_shuffled_7k", "0000150_adapters.safetensors"),
+            ("li146_v4b_gold_neon", "0000300_adapters.safetensors"),
+        ]
+        def _pick(prefs):
+            for folder, ckpt in prefs:
+                p = base / folder
+                if (p / ckpt).exists() and (p / "adapter_config.json").exists():
+                    return p, ckpt
+                if (p / "adapters.safetensors").exists() and (p / "adapter_config.json").exists():
+                    return p, "adapters.safetensors"
+            return None, None
+        return _pick(s1_pref), _pick(s3_pref)
+
+    def li146_engine(self):
+        """Lazy-load the updated LI.146 dual-adapter MLX extractor + GraniteShortlister once."""
+        with self._li146_lock:
+            if self._li146_bundle is not None:
+                return self._li146_bundle
+            import tempfile
+            from lifeimage import li146_extractor as ext
+            from lifeimage import li146_step1_parse as step1
+
+            graph_path = ext.DEFAULT_GRAPH_PATH if ext.DEFAULT_GRAPH_PATH.exists() else ext.DEFAULT_FALLBACK_GRAPH
+            graph = step1.load_domain_graph(graph_path)
+            shortlister = ext.GraniteShortlister(graph)
+            reranker = None
+            try:
+                reranker = ext.CrossEncoderReranker("BAAI/bge-reranker-v2-m3")
+            except Exception:
+                reranker = None
+            id_map = json.loads(ext.DEFAULT_ID_MAP_PATH.read_text(encoding="utf-8")) if ext.DEFAULT_ID_MAP_PATH.exists() else None
+            (s1_dir, s1_ckpt), (s3_dir, s3_ckpt) = self._resolve_li146_adapters()
+
+            def _materialize(adir, ckpt):
+                if adir is None:
+                    return None
+                if ckpt == "adapters.safetensors":
+                    return adir
+                tmp = Path(tempfile.mkdtemp(prefix=f"pg_li146_{adir.name}_"))
+                (tmp / "adapters.safetensors").symlink_to((adir / ckpt).resolve())
+                (tmp / "adapter_config.json").symlink_to((adir / "adapter_config.json").resolve())
+                return tmp
+
+            s1_path = _materialize(s1_dir, s1_ckpt)
+            s3_path = _materialize(s3_dir, s3_ckpt)
+            engine = ext.SharedMLXEngine(
+                model_name=ext.DEFAULT_MODEL,
+                adapter_path=s1_path,
+                step3_adapter_path=s3_path,
+            )
+            label = f"li146:{s1_dir.name}/{s1_ckpt}" if s1_dir else "li146:base"
+            if s3_dir:
+                label += f"+{s3_dir.name}/{s3_ckpt}"
+            if reranker is not None:
+                label += "+bge"
+            self._li146_bundle = {
+                "graph": graph,
+                "shortlister": shortlister,
+                "reranker": reranker,
+                "engine": engine,
+                "id_map": id_map,
+                "label": label,
+            }
+            return self._li146_bundle
 
     def latest_classifier(self):
         """Return a cached NeurosymbolicClassifier backed by the latest local_loop model or full bank."""
@@ -655,7 +849,7 @@ class PlaygroundState:
                     merged[(pid, rel)] = merged.get((pid, rel), 0.0) + w * (pw / tot)
         if not merged:
             return None
-        mems = [{"domain": d, "rel": r, "weight": round(wt, 6)} for (d, r), wt in sorted(merged.items())]
+        mems = [{"domain": d, "rel": r, "weight": round(min(1.0, wt), 6)} for (d, r), wt in sorted(merged.items())]
         out = dict(row)
         out["basemap_version"] = basemap_version
         out["memberships"] = mems
@@ -670,11 +864,105 @@ class PlaygroundState:
         doc_type="biography",
         entity_kind="person",
         use_llm=False,
+        extractor="auto",
+        li146_runner=None,
         url=None,
         lang="en",
         require_citations_for_attested=False,
         on_progress=None,
     ):
+        ent_kind = "organisation" if entity_kind == "organisation" else "person"
+        chosen_ext = str(extractor or "auto").strip().lower()
+        if chosen_ext not in ("li146", "classifier", "auto"):
+            chosen_ext = "auto"
+
+        if chosen_ext == "li146" or (chosen_ext == "auto" and li146_runner is not None):
+            if on_progress is not None:
+                on_progress("splitting", 0, 1, "Splitting text into paragraphs...")
+            chunks = split_li146_paragraphs(text)
+            total = max(1, len(chunks))
+            slug = re.sub(r"[^a-z0-9]+", "_", subject.lower()).strip("_") or "subject"
+            src_name = "wikipedia" if url else "pasted_text"
+            ver = self.bm_default.version
+            valid_rows = []
+            extracted_count = 0
+            splitter_label = "li146_paragraphs"
+
+            if li146_runner is None:
+                if on_progress is not None:
+                    on_progress("loading_model", 0, 1, "Loading LI.146 dual-adapter MLX extractor...")
+                bundle = self.li146_engine()
+                from lifeimage import li146_extractor as ext
+                splitter_label = bundle["label"]
+                def _run_one(para_row):
+                    rec, _ = ext.extract_paragraph(
+                        para_row,
+                        graph=bundle["graph"],
+                        shortlister=bundle["shortlister"],
+                        step1_backend=bundle["engine"].step1_backend,
+                        step3_backend=bundle["engine"].step3_backend,
+                        id_map=bundle["id_map"],
+                        use_prestep=True,
+                        reranker=bundle.get("reranker"),
+                        top_k=15,
+                    )
+                    return rec
+            else:
+                splitter_label = "li146_custom"
+                _run_one = li146_runner
+
+            for idx, chunk in enumerate(chunks, 1):
+                if on_progress is not None:
+                    on_progress("extracting", idx - 1, total, f"Extracting paragraph {idx}/{total} ({subject})...")
+                para_row = {
+                    "id": f"pg.{slug}.p{idx}",
+                    "focus": subject,
+                    "entity_kind": ent_kind,
+                    "text": chunk,
+                }
+                try:
+                    rec = _run_one(para_row)
+                except (json.JSONDecodeError, ValueError):
+                    continue
+                extracted_count += len(rec.get("acts") or [])
+                for raw_row in li146_acts_to_rows(rec, entity=slug, entity_kind=ent_kind, source=src_name):
+                    normed = self._normalize_extracted_row(raw_row, rec, ver)
+                    if normed is not None:
+                        normed["entity_kind"] = ent_kind
+                        valid_rows.append(normed)
+                if on_progress is not None:
+                    on_progress("extracting", idx, total, f"Extracted paragraph {idx}/{total} ({len(valid_rows)} events)")
+
+            if on_progress is not None:
+                on_progress("normalizing", 1, 1, "Mapping extracted events onto basemap...")
+            return {
+                "title": subject,
+                "url": url,
+                "lang": lang,
+                "subject": subject,
+                "entity_kind": ent_kind,
+                "extractor": "li146",
+                "text_chars": len(text),
+                "splitter": splitter_label,
+                "filter_stats": {"paragraphs": len(chunks)},
+                "kept_count": len(chunks),
+                "rejected_count": 0,
+                "extracted_count": extracted_count,
+                "bts_count": len(valid_rows),
+                "proposed_domains_count": 0,
+                "basemap_version": ver,
+                "rows": valid_rows,
+                "events_preview": [
+                    {
+                        "statement": (r.get("provenance") or {}).get("span", ""),
+                        "domains": [m["domain"] for m in r.get("memberships", [])],
+                        "production": r.get("production", ""),
+                        "tier": r.get("tier", ""),
+                    }
+                    for r in valid_rows[:12]
+                ],
+            }
+
         backend = None
         if use_llm:
             from tools import local_runner as lr
@@ -708,7 +996,7 @@ class PlaygroundState:
             ev_row = _bts_record_to_row(b_rec, entity=doc_res["slug"])
             if ev_row is None:
                 continue
-            ev_row["entity_kind"] = "organisation" if entity_kind == "organisation" else "person"
+            ev_row["entity_kind"] = ent_kind
             normed = self._normalize_extracted_row(ev_row, rec, ver)
             if normed is not None:
                 normed["entity_kind"] = ev_row["entity_kind"]
@@ -718,7 +1006,8 @@ class PlaygroundState:
             "url": url,
             "lang": lang,
             "subject": subject,
-            "entity_kind": "organisation" if entity_kind == "organisation" else "person",
+            "entity_kind": ent_kind,
+            "extractor": "classifier",
             "text_chars": len(text),
             "splitter": doc_res["splitter"],
             "filter_stats": doc_res["filter_stats"],
@@ -740,7 +1029,7 @@ class PlaygroundState:
             ],
         }
 
-    def parse_wikipedia(self, payload, *, fetcher=None, on_progress=None):
+    def parse_wikipedia(self, payload, *, fetcher=None, on_progress=None, li146_runner=None):
         """Fetch a Wikipedia URL or page title, split + extract with latest bank, and return basemap rows."""
         if not isinstance(payload, dict):
             raise ValueError("payload must be a JSON object")
@@ -751,22 +1040,27 @@ class PlaygroundState:
         if doc_type not in ("biography", "resume", "prospectus"):
             doc_type = "biography"
         use_llm = bool(payload.get("use_llm", False))
+        extractor = str(payload.get("extractor") or "auto").strip().lower()
 
         if on_progress is not None:
             on_progress("fetching", 0, 1, f"Fetching Wikipedia page {query!r}...")
         page = fetcher(query) if fetcher is not None else fetch_wikipedia_page(query)
+        if on_progress is not None:
+            on_progress("fetching", 1, 1, f"Fetched {page['title']!r} ({len(page['text'])} chars).")
         return self._ingest_text_to_result(
             text=page["text"],
             subject=page["title"],
             doc_type=doc_type,
             use_llm=use_llm,
+            extractor=extractor,
+            li146_runner=li146_runner,
             url=page["url"],
             lang=page["lang"],
             require_citations_for_attested=True,
             on_progress=on_progress,
         )
 
-    def parse_text(self, payload, *, on_progress=None):
+    def parse_text(self, payload, *, on_progress=None, li146_runner=None):
         """Split + extract arbitrary pasted text for a given subject using latest bank & basemap."""
         if not isinstance(payload, dict):
             raise ValueError("payload must be a JSON object")
@@ -780,6 +1074,7 @@ class PlaygroundState:
         if doc_type not in ("biography", "resume", "prospectus"):
             doc_type = "biography"
         use_llm = bool(payload.get("use_llm", False))
+        extractor = str(payload.get("extractor") or "auto").strip().lower()
         entity_kind = "organisation" if str(payload.get("entity_kind") or "person").strip().lower() == "organisation" else "person"
         return self._ingest_text_to_result(
             text=text,
@@ -787,13 +1082,15 @@ class PlaygroundState:
             doc_type=doc_type,
             entity_kind=entity_kind,
             use_llm=use_llm,
+            extractor=extractor,
+            li146_runner=li146_runner,
             url=None,
             lang="en",
             require_citations_for_attested=False,
             on_progress=on_progress,
         )
 
-    def parse_text_multi_subject(self, payload, *, on_progress=None):
+    def parse_text_multi_subject(self, payload, *, on_progress=None, li146_runner=None):
         """Parse pasted text for multiple comma-separated subjects (or auto-detected PERSON/ORG spans) and return per-subject results."""
         if not isinstance(payload, dict):
             raise ValueError("payload must be a JSON object")
@@ -828,21 +1125,34 @@ class PlaygroundState:
             doc_type = "biography"
         entity_kind = "organisation" if str(payload.get("entity_kind") or "person").strip().lower() == "organisation" else "person"
         use_llm = bool(payload.get("use_llm", False))
+        extractor = str(payload.get("extractor") or "auto").strip().lower()
 
         by_subject = {}
+        n_subj = len(subjects)
         for idx, subj in enumerate(subjects):
+            def _sub_prog(stage, done, total, msg, _idx=idx, _subj=subj):
+                if on_progress is None:
+                    return
+                if stage == "extracting":
+                    frac = (_idx + (done / max(1, total))) / n_subj
+                    on_progress("extracting", round(frac * 100), 100, f"[{_subj}] {msg}")
+                else:
+                    on_progress(stage, done, total, msg)
+
             if on_progress is not None:
-                on_progress("extracting", idx, len(subjects), f"Extracting for {subj} ({idx+1}/{len(subjects)})...")
+                on_progress("extracting", round((idx / n_subj) * 100), 100, f"Extracting for {subj} ({idx+1}/{n_subj})...")
             by_subject[subj] = self._ingest_text_to_result(
                 text=text,
                 subject=subj,
                 doc_type=doc_type,
                 entity_kind=entity_kind,
                 use_llm=use_llm,
+                extractor=extractor,
+                li146_runner=li146_runner,
                 url=None,
                 lang="en",
                 require_citations_for_attested=False,
-                on_progress=None,
+                on_progress=_sub_prog,
             )
         active = subjects[0]
         base = dict(by_subject[active])
@@ -851,9 +1161,9 @@ class PlaygroundState:
         base["by_subject"] = by_subject
         return base
 
-    def start_parse_job(self, kind, payload, *, fetcher=None):
-        """Start an async parse job (`wikipedia` or `text`) and return its job metadata."""
-        if kind not in ("wikipedia", "text"):
+    def start_parse_job(self, kind, payload, *, fetcher=None, li146_runner=None):
+        """Start an async parse job (`wikipedia`, `text`, or `multi_subject`) with strictly monotonic determinate `pct`."""
+        if kind not in ("wikipedia", "text", "multi_subject"):
             raise ValueError(f"unknown parse job kind {kind!r}")
         job_id = uuid.uuid4().hex[:12]
         t0 = time.monotonic()
@@ -865,6 +1175,7 @@ class PlaygroundState:
                 "stage": "starting",
                 "done": 0,
                 "total": 1,
+                "pct": 2,
                 "message": "Starting...",
                 "started_at": t0,
                 "elapsed_s": 0.0,
@@ -879,20 +1190,25 @@ class PlaygroundState:
                     j["stage"] = stage
                     j["done"] = int(done)
                     j["total"] = max(1, int(total))
+                    new_pct = _compute_parse_pct(stage, done, total)
+                    j["pct"] = max(int(j.get("pct") or 0), min(99, new_pct))
                     j["message"] = str(msg)
                     j["elapsed_s"] = round(time.monotonic() - t0, 1)
 
         def _worker():
             try:
                 if kind == "wikipedia":
-                    res = self.parse_wikipedia(payload, fetcher=fetcher, on_progress=_prog)
+                    res = self.parse_wikipedia(payload, fetcher=fetcher, on_progress=_prog, li146_runner=li146_runner)
+                elif kind == "multi_subject":
+                    res = self.parse_text_multi_subject(payload, on_progress=_prog, li146_runner=li146_runner)
                 else:
-                    res = self.parse_text(payload, on_progress=_prog)
+                    res = self.parse_text(payload, on_progress=_prog, li146_runner=li146_runner)
                 with self._jobs_lock:
                     j = self._jobs[job_id]
                     j["state"] = "done"
                     j["stage"] = "done"
                     j["done"] = j["total"]
+                    j["pct"] = 100
                     j["message"] = f"Done ({res['bts_count']} events)."
                     j["elapsed_s"] = round(time.monotonic() - t0, 1)
                     j["result"] = res
@@ -905,7 +1221,7 @@ class PlaygroundState:
                     j["error"] = str(exc)
 
         threading.Thread(target=_worker, daemon=True).start()
-        return {"job_id": job_id, "state": "running", "stage": "starting"}
+        return {"job_id": job_id, "state": "running", "stage": "starting", "pct": 2}
 
     def get_parse_job(self, job_id):
         with self._jobs_lock:
@@ -1195,9 +1511,31 @@ class PlaygroundState:
         cmp_sets = it.compare_levels(lv_a, lv_b)
         title_a = " + ".join(labels_a) if labels_a else "Set A (empty)"
         title_b = " + ".join(labels_b) if labels_b else "Set B (empty)"
+        def _enrich_view(lf, analyses):
+            nb = int(lv.gv.governed("tessellation.radial_bins"))
+            if analyses:
+                all_rows = [r for a in analyses for r in a["member"]["rows"]]
+                ann_rows = [{**r, "_patch": a["member"]["name"]} for a in analyses for r in a["member"]["rows"]]
+                rad = lv.radial_channel_levels(all_rows, self.cards, profiles=self._depth_profiles)
+                ev_d = lv.event_points(ann_rows, self.cards, bm, profiles=self._depth_profiles)
+                for ev in ev_d["events"]:
+                    ev["radial_band"] = radial_band_label(ev["depth"])
+                    ev["agency"] = ev.get("agency", "")
+                    ev["blue_pending"] = bool(ev.get("blue_pending", False))
+            else:
+                rad = {"bins": nb, "solid": {}, "claimed": {}}
+                ev_d = {"events": [], "points": [], "hit_px": int(lv.gv.governed("tessellation.point_hit_px"))}
+            lf["radial"] = rad
+            lf["points"] = ev_d["points"]
+            lf["hit_px"] = ev_d["hit_px"]
+            lf["events"] = ev_d["events"] if disclosure == "full" else []
+            return lf
+
+        view_a = _enrich_view(self._attach_disclosure(T.levels_file(lv_a, bm.version, title_a), disclosure, analyses_a, lv_a), analyses_a)
+        view_b = _enrich_view(self._attach_disclosure(T.levels_file(lv_b, bm.version, title_b), disclosure, analyses_b, lv_b), analyses_b)
         views = {
-            "a": self._attach_disclosure(T.levels_file(lv_a, bm.version, title_a), disclosure, analyses_a, lv_a),
-            "b": self._attach_disclosure(T.levels_file(lv_b, bm.version, title_b), disclosure, analyses_b, lv_b),
+            "a": view_a,
+            "b": view_b,
             "overlap": self._attach_disclosure(T.levels_file(cmp_sets["overlap"], bm.version, "Overlap"), "summary" if disclosure == "full" else disclosure),
             "a_only": self._attach_disclosure(T.levels_file(cmp_sets["a_only"], bm.version, f"Only {title_a}"), "summary" if disclosure == "full" else disclosure),
             "b_only": self._attach_disclosure(T.levels_file(cmp_sets["b_only"], bm.version, f"Only {title_b}"), "summary" if disclosure == "full" else disclosure),
@@ -1321,7 +1659,7 @@ class PlaygroundState:
             key=lambda x: (x["ring"], x["label"].lower()),
         )
         return {
-            "layouts": ["tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
+            "layouts": ["tessellation_v2", "harmonious_v2", "tessellation_v1", "seriation_v1", "axes_v1", "seriation_v0", "axes_v0"],
             "default_layout": self.default_layout,
             "basemap_version": self.bm_default.version,
             "blur_sigma": round(shape.blur_sigma(shape.granularity(self.bm_default)), 6),
@@ -1740,12 +2078,21 @@ _PLAYGROUND_JS = r"""
   const errEl = document.getElementById('compose-err');
   const TILE = 256;
   const LAYERS = ['sector', 'aggregate', 'field', 'fine'];
-  const pg = window.__pg = { ready: false, idle: false, errors: [], selected: null, hover: null, selectedEvent: null, hoverEvent: null, litDomains: 0, eventPoints: 0 };
+  function diffPixel(rA, gA, bA, rB, gB, bB) {
+    const mB = Math.max(rB, gB, bB);
+    const nB = Math.min(rB, gB, bB);
+    return [
+      Math.max(0, Math.min(255, Math.round(128 + rA * 0.5 - ((mB - rB) + nB) * 0.5))),
+      Math.max(0, Math.min(255, Math.round(128 + gA * 0.5 - ((mB - gB) + nB) * 0.5))),
+      Math.max(0, Math.min(255, Math.round(128 + bA * 0.5 - ((mB - bB) + nB) * 0.5))),
+    ];
+  }
+  const pg = window.__pg = { ready: false, idle: false, errors: [], selected: null, hover: null, selectedEvent: null, hoverEvent: null, litDomains: 0, eventPoints: 0, diffPixel };
   window.addEventListener('error', e => pg.errors.push(String(e.message)));
   window.addEventListener('unhandledrejection', e => pg.errors.push(String(e.reason)));
 
   let CAT = null;
-  let LAYOUT = 'tessellation_v1';
+  let LAYOUT = 'tessellation_v2';
   let SHAPE_MODE = 'points';
   let MODE = 'overlay';
   let CMP_VIEW = 'a';
@@ -2010,7 +2357,7 @@ _PLAYGROUND_JS = r"""
     });
   }
 
-  let cl = null, gl = null, gc = null;
+  let cl = null, gl = null, gc = null, clA = null, clB = null, clAB = null, clBB = null, clDiff = null;
   const GRID_STYLE = {
     0: ['rgba(148,163,184,0.34)', 1.15],
     1: ['rgba(148,163,184,0.18)', 0.75],
@@ -2106,24 +2453,25 @@ _PLAYGROUND_JS = r"""
     }
   }
 
-  function drawVector() {
+  function renderLayerToCanvas(lvObj, idsMap, targetCanvas, claimedOut) {
     const z = tileZ(), k = TILE * Math.pow(2, z) / cam.wpx, o = origin();
     const need = viewTiles(z, o[0] * k, o[1] * k, W * k, H * k);
-    const claimed = [];
-    if (!cl) cl = document.createElement('canvas');
-    if (cl.width !== cv.width || cl.height !== cv.height) { cl.width = cv.width; cl.height = cv.height; }
-    const sg = cl.getContext('2d');
+    if (targetCanvas.width !== cv.width || targetCanvas.height !== cv.height) {
+      targetCanvas.width = cv.width;
+      targetCanvas.height = cv.height;
+    }
+    const sg = targetCanvas.getContext('2d');
     sg.setTransform(1, 0, 0, 1, 0, 0);
-    sg.clearRect(0, 0, cl.width, cl.height);
+    sg.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
     sg.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     if (META && META.overlapping) {
       sg.globalCompositeOperation = 'lighter';
-      const ptsMode = SHAPE_MODE === 'points' && LV && Array.isArray(LV.points) && !LV.all_humanity;
+      const ptsMode = SHAPE_MODE === 'points' && lvObj && Array.isArray(lvObj.points) && !lvObj.all_humanity;
       if (ptsMode) {
         const oPt = origin(), ppuPt = cam.wpx / (2 * EXT);
         const cxPt = 0.5 * cam.wpx - oPt[0], cyPt = 0.5 * cam.wpx - oPt[1];
-        LV.points.forEach(p => {
+        lvObj.points.forEach(p => {
           const sl = IDX[p.id];
           if (!sl || !RINGS[sl[4]]) return;
           const v = [p.rgb[0], p.rgb[1], p.rgb[2], p.sat];
@@ -2143,15 +2491,15 @@ _PLAYGROUND_JS = r"""
             sg.arc(px, py, rPx, 0, Math.PI * 2);
             sg.fill();
           }
-          if (clv > 0) claimed.push({ pt: true, px, py, rPx, cl: clv });
+          if (claimedOut && clv > 0) claimedOut.push({ pt: true, px, py, rPx, cl: clv });
         });
       } else {
-        const radMap = LV && LV.radial && LV.radial.solid;
-        const nBins = (LV && LV.radial && LV.radial.bins) || 10;
+        const radMap = lvObj && lvObj.radial && lvObj.radial.solid;
+        const nBins = (lvObj && lvObj.radial && lvObj.radial.bins) || 10;
         for (let ring = 0; ring <= 2; ring++) {
           if (!RINGS[ring]) continue;
           for (const id in IDX) {
-            const v = IDS[id];
+            const v = idsMap[id];
             if (!v) continue;
             const s = IDX[id];
             if (s[4] !== ring) continue;
@@ -2173,7 +2521,7 @@ _PLAYGROUND_JS = r"""
               slicePath(sg, s, id);
               sg.fill();
             }
-            if (CH.r && CH.grain && v[4] > 0) claimed.push([s, id, v[4]]);
+            if (claimedOut && CH.r && CH.grain && v[4] > 0) claimedOut.push([s, id, v[4]]);
           }
         }
       }
@@ -2193,28 +2541,75 @@ _PLAYGROUND_JS = r"""
               sg.fillStyle = fc[0]; sg.strokeStyle = fc[0]; sg.lineWidth = 0.4;
               pathOf(sg, zt, x, y, f.rings); sg.fill(); sg.stroke();
             }
-            if (fc[1]) claimed.push([f, zt, x, y, fc[1]]);
+            if (claimedOut && fc[1]) claimedOut.push([f, zt, x, y, fc[1]]);
           });
         });
         sg.restore();
       });
     }
+  }
 
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  function _blurInto(src, dst) {
+    if (dst.width !== src.width || dst.height !== src.height) { dst.width = src.width; dst.height = src.height; }
+    const g = dst.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, dst.width, dst.height);
+    if (BLUR_PX > 0) g.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
+    g.drawImage(src, 0, 0);
+    g.filter = 'none';
+  }
+
+  function drawVector() {
+    const o = origin();
+    const claimed = [];
     const oC = origin(), ppuC = cam.wpx / (2 * EXT), rdC = discRadius() * ppuC;
     if (BLUR_AUTO && BLUR_SIGMA > 0) {
       BLUR_PX = Math.min(12, Math.max(0, Math.round(BLUR_SIGMA * ppuC)));
       document.getElementById('blur-px').value = BLUR_PX;
       document.getElementById('blur-val').textContent = BLUR_PX + 'px';
     }
-    ctx.beginPath();
-    ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
-    ctx.clip();
-    if (BLUR_PX > 0) ctx.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
-    ctx.drawImage(cl, 0, 0);
-    ctx.filter = 'none';
-    ctx.restore();
+
+    if (MODE === 'compare' && CMP_VIEW === 'diff' && COMPOSED && COMPOSED.views && COMPOSED.views.a && COMPOSED.views.b) {
+      if (!clA) { clA = document.createElement('canvas'); clB = document.createElement('canvas'); clAB = document.createElement('canvas'); clBB = document.createElement('canvas'); clDiff = document.createElement('canvas'); }
+      const vA = COMPOSED.views.a, vB = COMPOSED.views.b;
+      renderLayerToCanvas(vA, vA.ids || {}, clA, null);
+      renderLayerToCanvas(vB, vB.ids || {}, clB, null);
+      _blurInto(clA, clAB);
+      _blurInto(clB, clBB);
+      if (clDiff.width !== cv.width || clDiff.height !== cv.height) { clDiff.width = cv.width; clDiff.height = cv.height; }
+      const wPx = cv.width, hPx = cv.height;
+      const dA = clAB.getContext('2d').getImageData(0, 0, wPx, hPx).data;
+      const dB = clBB.getContext('2d').getImageData(0, 0, wPx, hPx).data;
+      const dOutImg = clDiff.getContext('2d').createImageData(wPx, hPx);
+      const dOut = dOutImg.data;
+      for (let i = 0; i < dOut.length; i += 4) {
+        const px = diffPixel(dA[i], dA[i + 1], dA[i + 2], dB[i], dB[i + 1], dB[i + 2]);
+        dOut[i] = px[0];
+        dOut[i + 1] = px[1];
+        dOut[i + 2] = px[2];
+        dOut[i + 3] = 255;
+      }
+      clDiff.getContext('2d').putImageData(dOutImg, 0, 0);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath();
+      ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(clDiff, 0, 0);
+      ctx.restore();
+    } else {
+      if (!cl) cl = document.createElement('canvas');
+      renderLayerToCanvas(LV, IDS, cl, claimed);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath();
+      ctx.arc((0.5 * cam.wpx - oC[0]) * DPR, (0.5 * cam.wpx - oC[1]) * DPR, rdC * DPR, 0, Math.PI * 2);
+      ctx.clip();
+      if (BLUR_PX > 0) ctx.filter = 'blur(' + (BLUR_PX * DPR) + 'px)';
+      ctx.drawImage(cl, 0, 0);
+      ctx.filter = 'none';
+      ctx.restore();
+    }
 
     if (claimed.length) {
       if (!gl) { gl = document.createElement('canvas'); gc = document.createElement('canvas'); }
@@ -2377,7 +2772,7 @@ _PLAYGROUND_JS = r"""
     const o = origin(), ppu = cam.wpx / (2 * EXT);
     const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
     const rim = (discRadius() + 0.04) * ppu;
-    const v1 = LAYOUT.endsWith('_v1') || LAYOUT === 'tessellation_v1';
+    const v1 = LAYOUT.endsWith('_v1') || LAYOUT.endsWith('_v2') || LAYOUT.startsWith('tessellation_v');
     const poles = v1
       ? [
           ['N · Personal', 0, -1, 'center', 'bottom', 0, -8],
@@ -2415,7 +2810,7 @@ _PLAYGROUND_JS = r"""
       const cx = 0.5 * cam.wpx - o[0], cy = 0.5 * cam.wpx - o[1];
       ctx.beginPath();
       ctx.arc(cx, cy, discRadius() * ppu, 0, Math.PI * 2);
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = (MODE === 'compare' && CMP_VIEW === 'diff') ? '#808080' : '#000';
       ctx.fill();
       drawVector();
       drawCompass();
@@ -2735,12 +3130,21 @@ _PLAYGROUND_JS = r"""
 
   function applyComposedView() {
     if (!COMPOSED) return;
+    const flipBadge = document.getElementById('cmp-flip-badge');
     if (COMPOSED.mode === 'compare') {
-      LV = COMPOSED.views[CMP_VIEW];
+      LV = (CMP_VIEW === 'diff') ? COMPOSED.views.a : COMPOSED.views[CMP_VIEW];
       cmpEl.style.display = 'flex';
+      document.querySelectorAll('[data-cmp]').forEach(b => b.classList.toggle('active', b.getAttribute('data-cmp') === CMP_VIEW));
+      if (flipBadge) {
+        const s = COMPOSED.stats;
+        const la = (s.labels_a || []).join(' + ') || 'A';
+        const lb = (s.labels_b || []).join(' + ') || 'B';
+        flipBadge.textContent = CMP_VIEW === 'b' ? ('Showing B: ' + lb) : (CMP_VIEW === 'a' ? ('Showing A: ' + la) : (CMP_VIEW === 'diff' ? 'Diff (#808080): lighter=A, darker=B' : ''));
+      }
     } else {
       LV = COMPOSED.levels;
       cmpEl.style.display = 'none';
+      if (flipBadge) flipBadge.textContent = '';
     }
     IDS = (LV && LV.ids) || {};
     pg.litDomains = Object.keys(IDS).length;
@@ -2750,7 +3154,9 @@ _PLAYGROUND_JS = r"""
       statsEl.textContent = s.lit_domains + ' lit domains · ' + s.total_rows + ' rows · ' + pg.eventPoints + ' pts · L(R/G/B/Gr) ' + s.luminosity.red + '/' + s.luminosity.green + '/' + s.luminosity.blue + '/' + s.luminosity.claimed;
     } else {
       const s = COMPOSED.stats;
-      statsEl.textContent = 'Compare: A=' + s.lit_a + ' · B=' + s.lit_b + ' · Overlap=' + s.lit_overlap + ' (' + CMP_VIEW + ')';
+      statsEl.textContent = CMP_VIEW === 'diff'
+        ? ('Diff (#808080): A=' + s.lit_a + ' (lighter +A/2) · B=' + s.lit_b + ' (darker −B comp/2) · Overlap=' + s.lit_overlap)
+        : ('Compare: A=' + s.lit_a + ' · B=' + s.lit_b + ' · Overlap=' + s.lit_overlap + ' (' + CMP_VIEW + ')');
     }
     renderPatchPills();
     if (SEL_EV !== null && !(COMPOSED.mode === 'overlay' && LV && Array.isArray(LV.events) && SEL_EV < LV.events.length)) {
@@ -2992,6 +3398,20 @@ _PLAYGROUND_JS = r"""
     CMP_VIEW = btn.getAttribute('data-cmp');
     applyComposedView();
   }));
+  function flipCompareAB() {
+    if (MODE !== 'compare') return;
+    CMP_VIEW = (CMP_VIEW === 'a') ? 'b' : 'a';
+    applyComposedView();
+  }
+  const cmpFlipBtn = document.getElementById('cmp-flip');
+  if (cmpFlipBtn) cmpFlipBtn.addEventListener('click', flipCompareAB);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F') {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (MODE === 'compare') flipCompareAB();
+    }
+  });
 
   ['ev-q', 'ev-sector', 'ev-band', 'ev-ch', 'ev-tier'].forEach(id => {
     document.getElementById(id).addEventListener(id === 'ev-q' ? 'input' : 'change', loadEvents);
@@ -3017,8 +3437,9 @@ _PLAYGROUND_JS = r"""
     errEl.textContent = '';
     btn.disabled = true;
     progWrap.style.display = 'grid';
-    progBar.removeAttribute('value');
-    progText.textContent = 'Starting...';
+    progBar.max = 100;
+    progBar.value = 2;
+    progText.textContent = '2% · [starting · 0.0s] Starting...';
     statusEl.textContent = 'Running...';
     try {
       const startRes = await fetch('/api/parse_start', {
@@ -3035,37 +3456,34 @@ _PLAYGROUND_JS = r"""
         const stRes = await fetch('/api/parse_status/' + encodeURIComponent(jobId));
         const st = await stRes.json();
         if (!stRes.ok) throw new Error(st.error || ('HTTP ' + stRes.status));
-        if (st.total > 0 && st.stage === 'extracting') {
-          progBar.max = st.total;
-          progBar.value = Math.min(st.total, st.done || 0);
-        } else if (st.state === 'done') {
-          progBar.max = 100;
-          progBar.value = 100;
-        } else {
-          progBar.removeAttribute('value');
-        }
-        progText.textContent = '[' + (st.stage || 'working') + ' · ' + (st.elapsed_s || 0).toFixed(1) + 's] ' + (st.message || '');
+        const pct = Math.max(0, Math.min(100, Number(st.pct != null ? st.pct : (st.state === 'done' ? 100 : 0))));
+        progBar.max = 100;
+        progBar.value = pct;
+        progText.textContent = pct + '% · [' + (st.stage || 'working') + ' · ' + (st.elapsed_s || 0).toFixed(1) + 's] ' + (st.message || '');
         if (st.state === 'done') { data = st.result; break; }
         if (st.state === 'error') { throw new Error(st.error || 'Parse failed'); }
       }
       if (!data.rows || !data.rows.length) {
         statusEl.textContent = 'Parsed "' + data.title + '" (' + data.kept_count + ' kept / ' + data.rejected_count + ' filtered), but 0 mappable events were extracted.';
-        return;
+        return data;
       }
       const lst = activeList().slice();
-      lst.push({ type: 'rows', label: prefixLabel + data.title, rows: data.rows });
+      const labelName = (data.active_subject || data.title);
+      lst.push({ type: 'rows', label: prefixLabel + labelName, rows: data.rows });
       setActiveList(lst);
       await recompose();
       const titleHtml = data.url
         ? '<a href="' + esc(data.url) + '" target="_blank" rel="noopener">' + esc(data.title) + '</a>'
-        : esc(data.title);
+        : esc(labelName);
       statusEl.innerHTML = 'Rendered ' + titleHtml + ': '
         + esc(data.bts_count) + ' events (' + esc(data.kept_count) + ' kept / ' + esc(data.rejected_count)
-        + ' filtered, splitter: ' + esc(data.splitter) + ', basemap: ' + esc(data.basemap_version) + ').';
+        + ' filtered, extractor: ' + esc(data.splitter) + ', basemap: ' + esc(data.basemap_version) + ').';
+      return data;
     } catch (e) {
       statusEl.textContent = '';
       progText.textContent = 'Failed: ' + e.message;
       errEl.textContent = 'Parser error: ' + e.message;
+      return null;
     } finally {
       btn.disabled = false;
     }
@@ -3079,6 +3497,7 @@ _PLAYGROUND_JS = r"""
       {
         query: query,
         doc_type: document.getElementById('wiki-type').value,
+        extractor: document.getElementById('wiki-extractor').value || 'li146',
         use_llm: !!document.getElementById('wiki-llm').checked,
       },
       {
@@ -3130,39 +3549,25 @@ _PLAYGROUND_JS = r"""
     if (!rawSubject) { errEl.textContent = 'Enter one or more comma-separated subject names.'; return; }
     if (!text) { errEl.textContent = 'Paste text to parse.'; return; }
     const subjects = rawSubject.split(',').map(s => s.trim()).filter(Boolean);
+    const extractor = document.getElementById('text-extractor').value || 'li146';
     if (subjects.length > 1) {
-      const statusEl = document.getElementById('text-status');
-      const btn = document.getElementById('text-run');
-      btn.disabled = true;
-      statusEl.textContent = 'Parsing ' + subjects.length + ' subjects...';
-      try {
-        const res = await fetch('/api/parse_multi_subject', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            subjects: subjects,
-            text: text,
-            doc_type: document.getElementById('text-type').value,
-            entity_kind: entityKind,
-            use_llm: !!document.getElementById('text-llm').checked,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
-        const lst = activeList().slice();
-        if (data.rows && data.rows.length) {
-          lst.push({ type: 'rows', label: 'Text: ' + data.active_subject, rows: data.rows });
-          setActiveList(lst);
-          await recompose();
-        }
-        renderMultiSubjectPills(data);
-        statusEl.textContent = 'Parsed ' + subjects.length + ' subjects; showing ' + data.active_subject + ' (' + (data.bts_count || 0) + ' events).';
-      } catch (e) {
-        statusEl.textContent = '';
-        errEl.textContent = 'Parser error: ' + e.message;
-      } finally {
-        btn.disabled = false;
-      }
+      const data = await runParseJob(
+        'multi_subject',
+        {
+          subjects: subjects,
+          text: text,
+          doc_type: document.getElementById('text-type').value,
+          entity_kind: entityKind,
+          extractor: extractor,
+          use_llm: !!document.getElementById('text-llm').checked,
+        },
+        {
+          prefixLabel: 'Text: ',
+          statusEl: document.getElementById('text-status'),
+          btn: document.getElementById('text-run'),
+        },
+      );
+      if (data) renderMultiSubjectPills(data);
       return;
     }
     renderMultiSubjectPills(null);
@@ -3173,6 +3578,7 @@ _PLAYGROUND_JS = r"""
         text: text,
         doc_type: document.getElementById('text-type').value,
         entity_kind: entityKind,
+        extractor: extractor,
         use_llm: !!document.getElementById('text-llm').checked,
       },
       {
@@ -3248,7 +3654,9 @@ def render_html():
       </search>
       <label>Layout
         <select id="layout-sel">
-          <option value="tessellation_v1" selected>tessellation_v1 (LI.81/82)</option>
+          <option value="tessellation_v2" selected>tessellation_v2 (harmonious v2)</option>
+          <option value="harmonious_v2">harmonious_v2 (LI.80+)</option>
+          <option value="tessellation_v1">tessellation_v1 (LI.81/82)</option>
           <option value="seriation_v1">seriation_v1 (LI.80)</option>
           <option value="axes_v1">axes_v1 (LI.80)</option>
           <option value="seriation_v0">seriation_v0</option>
@@ -3332,6 +3740,10 @@ def render_html():
             <option value="resume">Resume / CV</option>
             <option value="prospectus">Article / Prospectus</option>
           </select>
+          <select id="wiki-extractor" aria-label="Extractor">
+            <option value="li146" selected>LI.146 LoRA v5 (MLX)</option>
+            <option value="classifier">Legacy Classifier (fast)</option>
+          </select>
           <button type="button" class="primary" id="wiki-run">Parse &amp; Render</button>
         </div>
         <label style="display:flex;align-items:center;gap:.35rem;flex-direction:row">
@@ -3359,6 +3771,10 @@ def render_html():
           <select id="text-entity-kind" aria-label="Entity kind">
             <option value="person" selected>Person</option>
             <option value="organisation">Org / Team</option>
+          </select>
+          <select id="text-extractor" aria-label="Open text extractor">
+            <option value="li146" selected>LI.146 LoRA v5 (MLX)</option>
+            <option value="classifier">Legacy Classifier (fast)</option>
           </select>
           <button type="button" class="primary" id="text-run">Parse Text &amp; Render</button>
         </div>
@@ -3423,9 +3839,12 @@ def render_html():
     <div id="compare-bar" class="hud-top" style="display:none">
       <button type="button" data-cmp="a">A</button>
       <button type="button" data-cmp="b">B</button>
+      <button type="button" id="cmp-flip" title="Flip between A and B (shortcut: F)">Flip A &#8596; B</button>
+      <button type="button" data-cmp="diff">Diff (A&#8722;B)</button>
       <button type="button" data-cmp="overlap">Overlap</button>
       <button type="button" data-cmp="a_only">Only A</button>
       <button type="button" data-cmp="b_only">Only B</button>
+      <span id="cmp-flip-badge" class="mut" style="font-size:.75rem;margin-left:.35rem;white-space:nowrap"></span>
     </div>
     <canvas id="c" role="img" aria-label="Zoomable Life Image circular basemap"></canvas>
     <div id="pos" class="hud-bottom">Loading basemap...</div>
@@ -3442,6 +3861,7 @@ def render_html():
     <p><span class="sw" style="background:var(--green)"></span><strong>Green:</strong> demonstrated skill (doing / producing)</p>
     <p><span class="sw" style="background:var(--blue)"></span><strong>Blue:</strong> observed impact on outcomes</p>
     <p class="mut">Axes (LI.80): North = personal, South = public/global, East = abstract, West = tangible. Rings from centre outward: 16 sectors, 247 coarse fields, 1,634 fine domains. Saturation reflects tier (measured &gt; attested &gt; claimed). Drag to pan, scroll to zoom, click any slice to inspect.</p>
+    <p class="mut"><strong>Compare Diff (#808080):</strong> A values are halved and added; B values are halved and their complement subtracted so B-only red appears dark red (#800000) rather than cyan. Use <strong>Flip A ↔ B</strong> (or press <code>F</code>) to toggle directly between A and B.</p>
   </div>
 
   <dialog id="json-dialog" closedby="any">

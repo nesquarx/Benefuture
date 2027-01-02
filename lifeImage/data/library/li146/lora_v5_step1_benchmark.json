@@ -1,0 +1,117 @@
+{
+  "milestone": "li146_lora_v5_step1_only_and_bank50_audit",
+  "model": "mlx-community/Qwen3-4B-4bit",
+  "graph": "bf_domain_graph_v1_clean.json (2661 nodes, 7990 edges, 18 promoted domains)",
+  "note": "Beneficiary is not important for Life Image rendering itself, but relevant for clean extraction.",
+  "dataset": {
+    "dir": "lifeImage/data/library/li146/lora_data_v5_step1",
+    "task": "step1",
+    "bank_files": 18,
+    "bank_rows": 1889,
+    "train_examples": 2810,
+    "valid_examples": 189,
+    "source_weights": {
+      "neon": 3,
+      "claude-cloud": 3,
+      "diverse_cv_fp": 3,
+      "beneficiary": 3
+    }
+  },
+  "training": {
+    "adapter_dir": "lifeImage/data/library/li146/lora_adapters/li146_v5_step1_only",
+    "num_layers": 12,
+    "lora_rank": 16,
+    "lora_dropout": 0.05,
+    "optimizer": "adamw",
+    "lr": 1.5e-05,
+    "cosine_decay": true,
+    "iters": 300,
+    "val_curve": {
+      "it1": 0.674,
+      "it75": 0.134,
+      "it150": 0.104,
+      "it225": 0.083,
+      "it300": 0.086
+    },
+    "saturation_note": "Single-task Step 1 saturates around 140-150 iters (train loss ~0.089-0.107 flat thereafter); it150 generalizes better than it300 on dev11_20."
+  },
+  "dev_benchmarks": {
+    "v2_base": {
+      "dev10": {"act_f1": 0.698, "actor": 0.886, "agency": 0.676, "status": 0.765, "leaf_exact": 0.105, "leaf_family": 0.513, "relation": 0.357, "degraded": 0},
+      "dev11_20": {"act_f1": 0.782, "actor": 0.882, "agency": 0.5, "status": 0.769, "leaf_exact": 0.24, "leaf_family": 0.376, "relation": 0.31, "degraded": 0}
+    },
+    "v4d_c300_a150": {
+      "dev10": {"act_f1": 0.774, "actor": 1.0, "agency": 0.657, "status": 0.829, "leaf_exact": 0.22, "leaf_family": 0.642, "relation": 0.286, "degraded": 0},
+      "dev11_20": {"act_f1": 0.8, "actor": 0.9, "agency": 0.609, "status": 0.826, "leaf_exact": 0.209, "leaf_family": 0.57, "relation": 0.583, "degraded": 0}
+    },
+    "v5_s1_it150_a150": {
+      "dev10": {"act_f1": 0.752, "actor": 1.0, "agency": 0.714, "status": 0.6, "leaf_exact": 0.27, "leaf_family": 0.658, "relation": 0.391, "degraded": 0},
+      "dev11_20": {"act_f1": 0.822, "actor": 0.9, "agency": 0.583, "status": 0.75, "leaf_exact": 0.176, "leaf_family": 0.473, "relation": 0.636, "degraded": 0}
+    },
+    "v5_s1_it300_a150": {
+      "dev10": {"act_f1": 0.812, "actor": 0.951, "agency": 0.743, "status": 0.743, "leaf_exact": 0.198, "leaf_family": 0.694, "relation": 0.353, "degraded": 0},
+      "dev11_20": {"act_f1": 0.778, "actor": 0.857, "agency": 0.571, "status": 0.714, "leaf_exact": 0.108, "leaf_family": 0.527, "relation": 0.8, "degraded": 0}
+    }
+  },
+  "unseen_bank_test": {
+    "composition": {"total": 50, "biography": 30, "organisation": 10, "resume_cv": 6, "prospectus": 3, "first_person": 2, "multi_subject": 1, "beneficiary_batch15": 10},
+    "v5_s1_it150_a150_all50": {
+      "act_f1": 0.744,
+      "actor": 0.882,
+      "agency": 0.735,
+      "status": 0.871,
+      "leaf_exact": 0.166,
+      "leaf_family": 0.489,
+      "relation": 0.48,
+      "auto_high_conf": 44,
+      "needs_review": 6,
+      "degraded": 1,
+      "gold_agency": {"producer": 126, "participant": 46, "subject": 2, "beneficiary": 16, "affected": 2},
+      "pred_agency": {"producer": 149, "affected": 4, "beneficiary": 6, "subject": 7, "participant": 2}
+    },
+    "head_to_head_first20": {
+      "v2_base": {"act_f1": 0.724, "actor": 0.655, "agency": 0.705, "status": 0.864, "leaf_exact": 0.233, "leaf_family": 0.573, "relation": 0.289, "auto_high_conf": 12},
+      "v5_s1_it150_a150": {"act_f1": 0.762, "actor": 0.844, "agency": 0.768, "status": 0.857, "leaf_exact": 0.132, "leaf_family": 0.5, "relation": 0.786, "auto_high_conf": 18}
+    },
+    "lint_all50": {
+      "paragraphs": 50,
+      "total_acts": 236,
+      "focus_acts": 168,
+      "zero_act_para": 1,
+      "dup_act_in_para": 3,
+      "outcome_text_without_outcome": 2,
+      "credential_missing": 1,
+      "invalid_domain_ids": 0,
+      "non_verbatim_spans": 0,
+      "bad_status_enum": 0,
+      "bad_agency_enum": 0,
+      "bad_life_stage_enum": 0
+    },
+    "grow_guard_all50": {
+      "status": "EVAL_ALL_COMPLETE",
+      "good": 26,
+      "bad": 24,
+      "severe": 0,
+      "by_style": {
+        "prospectus": {"good": 3, "bad": 0},
+        "organisation": {"good": 6, "bad": 2},
+        "biography": {"good": 15, "bad": 15},
+        "first_person": {"good": 1, "bad": 1},
+        "multi_subject": {"good": 0, "bad": 1},
+        "resume_cv": {"good": 1, "bad": 5}
+      },
+      "categories": {
+        "wrong_domain": 8,
+        "wrong_domain_slot": 5,
+        "wrong_focus": 3,
+        "dup_act_in_para": 2,
+        "wrong_actor": 1,
+        "credential_missing": 1,
+        "wrong_domain_label": 1,
+        "outcome_text_without_outcome": 1,
+        "wrong_life_stage": 1,
+        "zero_act_para": 1
+      }
+    }
+  }
+}

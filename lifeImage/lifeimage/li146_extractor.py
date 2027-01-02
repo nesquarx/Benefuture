@@ -335,9 +335,20 @@ class GraniteShortlister:
 
 
 class SharedMLXEngine:
-    """Loads one local MLX model once and serves both Step 1 (Outlines JSON) and Step 3 (MLX generate)."""
+    """Loads one local MLX model once and serves both Step 1 (Outlines JSON) and Step 3 (MLX generate).
 
-    def __init__(self, model_name: str = DEFAULT_MODEL, *, step1_max_tokens: int = 1200, adapter_path: str | Path | None = None) -> None:
+    Optionally accepts a separate `step3_adapter_path` so Step 1 and Step 3 can use different
+    specialized LoRA adapters without retraining a joint compromise adapter.
+    """
+
+    def __init__(
+        self,
+        model_name: str = DEFAULT_MODEL,
+        *,
+        step1_max_tokens: int = 2400,
+        adapter_path: str | Path | None = None,
+        step3_adapter_path: str | Path | None = None,
+    ) -> None:
         import mlx.core as mx
         import mlx_lm
         import outlines
@@ -345,6 +356,7 @@ class SharedMLXEngine:
         self.model_name = model_name
         self.step1_max_tokens = step1_max_tokens
         self.adapter_path = str(adapter_path) if adapter_path else None
+        self.step3_adapter_path = str(step3_adapter_path) if step3_adapter_path else None
         self._mx = mx
         self._mlx_lm = mlx_lm
         self._outlines = outlines
@@ -361,20 +373,34 @@ class SharedMLXEngine:
             self.outlines_model = outlines.from_mlxlm(self.model, self.tokenizer)
         except Exception as exc:
             print(f"[WARN] outlines.from_mlxlm unavailable ({exc}); using mlx_lm.generate fallback", flush=True)
+
+        if self.step3_adapter_path and self.step3_adapter_path != self.adapter_path:
+            print(f"[LOAD] Loading separate Step 3 MLX model {model_name} + adapter {self.step3_adapter_path}...", flush=True)
+            self._step3_model, self._step3_tokenizer = mlx_lm.load(model_name, adapter_path=self.step3_adapter_path)
+            self._step3_outlines_model = None
+            try:
+                self._step3_outlines_model = outlines.from_mlxlm(self._step3_model, self._step3_tokenizer)
+            except Exception as exc:
+                print(f"[WARN] outlines.from_mlxlm unavailable for Step 3 ({exc}); using mlx_lm.generate fallback", flush=True)
+        else:
+            self._step3_model = self.model
+            self._step3_tokenizer = self.tokenizer
+            self._step3_outlines_model = self.outlines_model
         print(f"[LOAD] Shared MLX model ready in {time.time() - t0:.1f}s", flush=True)
 
-    def _format_prompt(self, system: str, user: str) -> str:
+    def _format_prompt(self, system: str, user: str, *, tokenizer: Any | None = None) -> str:
+        tok = tokenizer if tokenizer is not None else self.tokenizer
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-        if hasattr(self.tokenizer, "apply_chat_template"):
+        if hasattr(tok, "apply_chat_template"):
             try:
-                return self.tokenizer.apply_chat_template(
+                return tok.apply_chat_template(
                     messages,
                     tokenize=False,
                     add_generation_prompt=True,
                     enable_thinking=False,
                 )
             except TypeError:
-                return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+                return tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         return f"{system}\n\n{user}\n"
 
     def step1_backend(self, user_prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
@@ -395,11 +421,11 @@ class SharedMLXEngine:
         return _extract_json_obj(str(text))
 
     def step3_backend(self, system: str, user: str, max_tokens: int = 220, *, schema: dict[str, Any] | None = None) -> str:
-        prompt = self._format_prompt(system, user)
-        if schema is not None and self.outlines_model is not None:
+        prompt = self._format_prompt(system, user, tokenizer=self._step3_tokenizer)
+        if schema is not None and self._step3_outlines_model is not None:
             try:
                 return str(
-                    self.outlines_model(
+                    self._step3_outlines_model(
                         prompt,
                         output_type=self._outlines.json_schema(schema),
                         max_tokens=max_tokens,
@@ -407,7 +433,7 @@ class SharedMLXEngine:
                 )
             except Exception as exc:
                 print(f"[WARN] outlines step3 failed ({exc}); falling back to mlx_lm.generate", flush=True)
-        return str(self._mlx_lm.generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False))
+        return str(self._mlx_lm.generate(self._step3_model, self._step3_tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False))
 
 
 def verify_step3_selection(
@@ -478,6 +504,40 @@ def verify_step3_selection(
             clean_rels["form"].append(clean_rels["outcome"][0])
         clean_rels["outcome"] = []
         outcome_strength = None
+
+    # Route geographic f.region_* domains into `setting` (never form/content).
+    moved_regions: list[str] = []
+    for slot in ("form", "content"):
+        kept_slot: list[str] = []
+        for d in clean_rels[slot]:
+            if d.startswith("f.region_"):
+                moved_regions.append(d)
+            else:
+                kept_slot.append(d)
+        clean_rels[slot] = kept_slot
+    for rd in moved_regions:
+        if rd not in clean_rels["setting"] and not clean_rels["setting"]:
+            clean_rels["setting"].append(rd)
+
+    # Strip cross-slot duplicates across form > content > setting (and outcome ∩ setting),
+    # preserving legitimate form ∩ outcome and content ∩ outcome when outcome_text is non-empty.
+    seen_fcs: set[str] = set()
+    for slot in ("form", "content", "setting"):
+        deduped = []
+        for d in clean_rels[slot]:
+            if d not in seen_fcs:
+                deduped.append(d)
+                seen_fcs.add(d)
+        clean_rels[slot] = deduped
+    if clean_rels["outcome"] and clean_rels["setting"]:
+        out_set = set(clean_rels["outcome"])
+        clean_rels["setting"] = [d for d in clean_rels["setting"] if d not in out_set]
+
+    used_ids = []
+    for r in RELATIONS:
+        for d in clean_rels[r]:
+            if d not in used_ids:
+                used_ids.append(d)
 
     weights = {d: mapped_w.get(d, 0.75) for d in used_ids}
     confs = {d: mapped_c.get(d, 0.7) for d in used_ids}
@@ -669,6 +729,7 @@ def run_extraction_batch(
     top_k: int = 25,
     reranker_name: str | None = None,
     adapter_path: str | Path | None = None,
+    step3_adapter_path: str | Path | None = None,
     resume: bool = True,
     backend: str = "auto",
     gguf_repo: str | None = None,
@@ -683,7 +744,7 @@ def run_extraction_batch(
     from lifeimage import li146_cloud_engine as cloud
 
     backend = cloud.resolve_backend(backend)
-    if backend == "llamacpp" and adapter_path:
+    if backend == "llamacpp" and (adapter_path or step3_adapter_path):
         raise ValueError("MLX LoRA adapters run only on the mlx backend")
     guard_not_sealed_test(input_path)
     if eval_gold_path is not None:
@@ -721,7 +782,7 @@ def run_extraction_batch(
                 gguf_repo or cloud.DEFAULT_GGUF_REPO, gguf_file or cloud.DEFAULT_GGUF_FILE, model_path=gguf_path
             )
         else:
-            engine = SharedMLXEngine(model_name=model_name, adapter_path=adapter_path)
+            engine = SharedMLXEngine(model_name=model_name, adapter_path=adapter_path, step3_adapter_path=step3_adapter_path)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         t_start = time.time()
         t_hb = t_start
@@ -804,7 +865,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--top-k", type=int, default=25)
     ap.add_argument("--reranker", default=None, help="Optional CrossEncoder reranker model (e.g. BAAI/bge-reranker-v2-m3)")
-    ap.add_argument("--adapter-path", type=Path, default=None, help="Optional MLX LoRA adapter directory")
+    ap.add_argument("--adapter-path", type=Path, default=None, help="Optional MLX LoRA adapter directory (Step 1, and Step 3 unless --step3-adapter-path is set)")
+    ap.add_argument("--step3-adapter-path", type=Path, default=None, help="Optional separate MLX LoRA adapter directory for Step 3 selection")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--backend", default="auto", choices=["auto", "mlx", "llamacpp"],
                     help="mlx on Apple silicon; llamacpp on any Linux CPU (GitHub runners, cloud sessions); auto picks")
@@ -827,6 +889,7 @@ def main(argv: list[str] | None = None) -> int:
         top_k=args.top_k,
         reranker_name=reranker_arg,
         adapter_path=args.adapter_path,
+        step3_adapter_path=args.step3_adapter_path,
         resume=not args.no_resume,
         backend=args.backend,
         gguf_repo=args.gguf_repo,
