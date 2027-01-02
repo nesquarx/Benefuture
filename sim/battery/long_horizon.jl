@@ -31,6 +31,7 @@ const ECON_MECHANISM_FIELDS = (:accuracy_rule, :advap, :ratchet_k, :credence_rul
     :pop_coupling, :pop_birth_baseline, :pop_year, :pop_birth_window, :pop_life_table, :pop_birth_per_being, :pop_support,   # AW2/Step 6 (8.203, P80, 8.213): opt-in M7 <-> M3c living population coupling (`pop::Bool = false`)
     :pop_p_research, :pop_ε, :pop_max_beings, :actor_person, :actor_skill, :own_work, :happiness_bottom, :work_time, :time_rate, :predict_thresholds, :relative_bar, :adaptive_proposals, :chain_attrib, :chain_mode, :chain_copy, :chain_shade, :art_domains, :art_confound, :art_deconvolve, :averted_params, :trials_params, :averted_p_step_in,
     :judges, :restraint_audit, :acquittal_audit,   # P107: the restraint panel (:bf-only; the accusation rate is the world's)
+    :appeals,   # P140 (8.291): a finding of deceit is examined again before it stands (:bf-only)
     :tier_thresholds, :tier_σ, :newborn_vote, :newborn_min, :newborn_maturity)   # W12, W6n: privacy tiers and the newborn vote are mechanisms (the :bf arm only); entrants (the birth schedule) are a world property in both arms
 const GOV_MECHANISM_FIELDS = (:advap, :deliberation, :info_handling, :source_tags, :tag_audit, :ih_vote, :ballot, :culture_di_n, :culture_init_mono)
 const WORLD_ARMS = (:bf, :status_quo)
