@@ -33,6 +33,7 @@ SHORTLIST_FIRST = 9  # alternatives taken from the top of the shortlist before t
 BATCHES = ROOT / "data/batches"
 BANK_DIR = ROOT / "data/library/li146"
 LOG = BANK_DIR / "placement_judge_log.jsonl"
+QUEUE = BANK_DIR / "relabel_queue.jsonl"
 
 
 def jsonl(path: Path) -> list[dict[str, Any]]:
@@ -105,7 +106,7 @@ def _text_hash(row: dict[str, Any]) -> str:
 
 
 def build(picks: list[dict[str, Any]], files: list[Path], graph: dict[str, Any], shortlister: Any, out_dir: Path, name: str,
-          *, credential_nodes: set[str]) -> Path:
+          *, credential_nodes: set[str], variant: int = 0) -> Path:
     """Writes the batches and the manifest that says where each task's placement sits; returns the manifest path."""
     rows: dict[str, list[tuple[Path, dict[str, Any]]]] = {}
     for f in files:
@@ -120,7 +121,7 @@ def build(picks: list[dict[str, Any]], files: list[Path], graph: dict[str, Any],
         if not found or pick["domain"] not in nodes:
             raise ValueError(f"no such placement in the bank or domain in the graph: {where}")
         file, row, act = found[0]
-        seed = f"{where}:{_text_hash(row)}"
+        seed = f"{where}:{_text_hash(row)}" + (f":v{variant}" if variant else "")  # a variant reorders the alternatives
         offered = alternatives(graph, shortlister, str(act.get("span") or ""), str(act.get("verb") or ""), pick["domain"],
                                seed=seed, credential_nodes=credential_nodes)
         payload = {"paragraph": row.get("text"), "focus": row.get("focus"),
@@ -245,6 +246,49 @@ def apply(manifest: Path, *, write: bool, log: Path = LOG, answers_dir: Path | N
     return {k: counts[k] for k in ("kept", "replaced", "removed", "stale", "invalid", "unanswered")}
 
 
+def _answers_by_place(manifest: Path) -> dict[tuple, dict[str, Any]]:
+    meta = json.loads(Path(manifest).read_text(encoding="utf-8"))
+    out = {}
+    for name in meta["batches"]:
+        batch = Path(manifest).parent / name
+        answers_path = batch.with_name(name.replace(".jsonl", ".answers.jsonl"))
+        good, _ = _good_answers(batch, answers_path) if answers_path.exists() else ({}, 0)
+        for tid, a in good.items():
+            place = meta["tasks"][tid]
+            out[tuple(place[k] for k in ("row_id", "act_index", "slot", "domain"))] = (batch, a)
+    return out
+
+
+def agree(manifest_a: Path, manifest_b: Path, out_dir: Path) -> dict[str, int]:
+    """Answers for run A's batches in which a verdict stands only where run B, on the same placement, gave the same verdict.
+    Disagreements become keep (no change) and are written to the relabel queue for judgment."""
+    a, b = _answers_by_place(manifest_a), _answers_by_place(manifest_b)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    per_batch: dict[Path, list[dict[str, Any]]] = {}
+    counts: Counter[str] = Counter()
+    queue = []
+    for place, (batch, ans) in a.items():
+        other = b.get(place, (None, None))[1]
+        ans = dict(ans)
+        if other is None or other["verdict"] != ans["verdict"]:
+            counts["disagreed" if other else "unpaired"] += 1
+            if other:
+                queue.append({"row_id": place[0], "act_index": place[1], "category": "placement_disputed", "span": "",
+                              "reason": f"{place[2]} {place[3]}: judges gave {ans['verdict']} and {other['verdict'] if other else 'none'}"})
+            ans["verdict"], ans["reason"] = "keep", "Held back because the two runs disagreed on this placement"
+        else:
+            counts["agreed_" + ans["verdict"].split(":")[0]] += 1
+        per_batch.setdefault(batch, []).append(ans)
+    for batch, rows in per_batch.items():
+        (out_dir / batch.name.replace(".jsonl", ".answers.jsonl")).write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    if queue:
+        with QUEUE.open("a", encoding="utf-8") as fh:
+            fh.write("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in queue))
+    counts["queued"] = len(queue)
+    return dict(counts)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -256,6 +300,11 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check")
     c.add_argument("batch", type=Path)
     c.add_argument("answers", type=Path)
+    b.add_argument("--variant", type=int, default=0, help="another order of the alternatives, for an independent second run")
+    g = sub.add_parser("agree", help="answers where two runs of the same placements give the same verdict; the rest kept, queued")
+    g.add_argument("manifest_a", type=Path)
+    g.add_argument("manifest_b", type=Path)
+    g.add_argument("out_dir", type=Path)
     p = sub.add_parser("apply")
     p.add_argument("manifest", type=Path)
     p.add_argument("--answers-dir", type=Path)
@@ -268,6 +317,9 @@ def main(argv: list[str] | None = None) -> int:
         errors = check(args.batch, args.answers)
         print("\n".join(errors) or "ok")
         return 1 if errors else 0
+    if args.cmd == "agree":
+        print(json.dumps(agree(args.manifest_a, args.manifest_b, args.out_dir)))
+        return 0
     if args.cmd == "apply":
         print(json.dumps({"written": args.apply, **apply(args.manifest, write=args.apply, log=args.log, answers_dir=args.answers_dir)}))
         return 0

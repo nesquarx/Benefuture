@@ -149,3 +149,24 @@ def test_an_answer_that_fails_the_check_is_not_applied(tmp_path):
 def test_the_sealed_test_file_is_refused(tmp_path):
     with pytest.raises(ValueError):
         pj.build([], [tmp_path / "paragraphs_test.jsonl"], GRAPH, Shortlister(), tmp_path, "t", credential_nodes=set())
+
+
+def test_two_runs_apply_only_the_verdicts_they_agree_on(tmp_path, monkeypatch):
+    import json
+    from tools import li146_placement_judge as pj
+    def run(name, verdicts):
+        tasks = [{"kind": "task", "task_id": f"{name}{i}", "task_type": "placement_judge", "prompt_version": 2, "input_hash": "h",
+                  "input": {}, "allowed_verdicts": ["keep", "remove", "replace:f.x"]} for i in range(3)]
+        batch = tmp_path / f"{name}.part0.jsonl"
+        batch.write_text("".join(json.dumps(t) + "\n" for t in [{"kind": "header"}] + tasks))
+        (tmp_path / f"{name}.part0.answers.jsonl").write_text("".join(json.dumps({"task_id": t["task_id"], "verdict": v, "reason": "words"}) + "\n" for t, v in zip(tasks, verdicts)))
+        man = tmp_path / f"{name}.manifest.json"
+        man.write_text(json.dumps({"batches": [batch.name], "tasks": {f"{name}{i}": {"row_id": "r", "act_index": 0, "slot": "form", "domain": f"f.d{i}", "file": "x"} for i in range(3)}}))
+        return man
+    a, b = run("a", ["remove", "replace:f.x", "keep"]), run("b", ["remove", "keep", "keep"])
+    monkeypatch.setattr(pj, "_good_answers", lambda batch, answers: ({x["task_id"]: x for x in map(json.loads, answers.read_text().splitlines())}, 0))
+    monkeypatch.setattr(pj, "QUEUE", tmp_path / "queue.jsonl")
+    got = pj.agree(a, b, tmp_path / "out")
+    assert got["agreed_remove"] == 1 and got["agreed_keep"] == 1 and got["disagreed"] == 1
+    out = [json.loads(x) for x in (tmp_path / "out" / "a.part0.answers.jsonl").read_text().splitlines()]
+    assert [o["verdict"] for o in out] == ["remove", "keep", "keep"] and pj.QUEUE.read_text().count("placement_disputed") == 1
