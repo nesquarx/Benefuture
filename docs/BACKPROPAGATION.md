@@ -6439,3 +6439,29 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 ### 8.293 limited liability in the status quo took nothing where it should take what is held (2027-01-02) finding, results to be run again
 
 `sq_limited_liability` (REAL-SQ v3, 8.287) is meant to cap a debit at what its bearer holds. A debit larger than the balance took nothing at all, and wiped any earlier debt: 5 held and 10 owed left 5, not 0. It now empties the account and leaves an earlier debt as it was (`limited_debit`, `P137`). Only `:real_sq` uses it, so no comparison with the older status quo is touched; **the `:real_sq` figures of 8.287 (ten and fifty years) were measured with the fault and stand unsupported until run again**, in which direction is not known.
+
+### 8.294 what of Benefuture's lead stands when models know only what was recorded (UW24, 2027-01-02) finding
+
+- **The gap.** In the living world every model prices a plan from its true effect, plus noise. Predicting from records (`learned`, 8.209, 8.227) was built but off there, though the coverage list said it was on.
+- **A fault found first.** Plans drawn from recurring techniques skipped the rule for what work teaches (8.235, 8.261): work could take understanding away, up to 5 levels in a year, and pulled the peak down 8. They now pass it like any other plan (`P141`, red before). No earlier result is touched: 8.226 and 8.227 ran before the world had learning people. The first run of this comparison is void ([`uw24_void.csv`](../sim/battery/results/uw24_void.csv)).
+- **Measured** ([`uw24_records.jl`](../sim/battery/uw24_records.jl), [`uw24_records.csv`](../sim/battery/results/uw24_records.csv); seeds 5665:5728, paired, ten years, `z` = 2, predictions fixed before). `:bf` less the status quo, in levels (10 to a standard deviation):
+
+| | true effects (default) | recorded outcomes | recorded mean |
+| :--- | :--- | :--- | :--- |
+| acts done | +16.8 (z 8.2) | +11.0 (z 5.3) | +9.8 (z 4.6) |
+| floor of understanding | +0.151 (z 3.5) | +0.140 (z 3.0) | +0.159 (z 2.6) |
+| **median of understanding** | +0.146 (z 5.5) | **-0.008 (z -0.3)** | **+0.011 (z 0.4)** |
+| floor of happiness | +0.50 (z 3.8) | +0.76 (z 3.7) | +0.32 (z 1.9) |
+| median of happiness | +0.35 (z 2.9) | +0.63 (z 4.1) | +0.60 (z 5.7) |
+
+| Predicted | Reading | Verdict |
+| :--- | :--- | :--- |
+| `:bf` leads on floor and median of understanding, by records (0.5) | floor yes, median no | **missed** |
+| lead on acts at z >= 2 (0.65) | z 5.3 | held |
+| peak within 0.5 levels of true effects (0.9) | -0.013 | held |
+| 30% more acts by records than by true effects (0.5) | 2.6% fewer | **missed** |
+| not behind on happiness (0.5) | ahead on both | held |
+
+- **What ignorance costs.** Within `:bf`, records against true effects in the same world: 2.6% fewer acts, floor and median of understanding -0.23 and -0.11 levels, median happiness -0.45. Small: most of what Benefuture does here does not rest on its models being right about each plan.
+- **No default moved on this run.** The end state keeps no toy assumptions, and a model that knows the true effect is one, so records-only is the candidate default [P]; first, why the median's lead goes, then fifty years.
+- Candidate homes: [CLAIMS](CLAIMS.md), README, [WORLD_COVERAGE](WORLD_COVERAGE.md).
