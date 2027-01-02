@@ -26,6 +26,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from lifeimage import li146_score
+from lifeimage import li146_fault_checks as fault_checks
+from lifeimage import li146_sense
 from lifeimage import li146_step1_parse as step1
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -625,6 +627,7 @@ def extract_paragraph(
     use_prestep: bool = True,
     top_k: int = 15,
     reranker: Any | None = None,
+    sense: Any | None = None,
     shortlist_k: int = 35,
     attach_credentials: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -683,11 +686,14 @@ def extract_paragraph(
             if attach.is_graduate_as_producer(norm):
                 norm["agency"] = "beneficiary"
             attach.attach_credential(norm, para_row.get("entity_kind"))
+        if sense is not None and sense.flags(norm):
+            norm["needs_review"] = True
         dropped_inv += st["dropped_invalid_domains"]
         kept_doms += st["domains_kept"]
         all_new_domains.extend(norm.pop("new_domains", []))
         out_acts.append(norm)
 
+    out_acts = fault_checks.normalise_acts(out_acts, str(para_row.get("focus") or ""))
     min_confs = [a["min_confidence"] for a in out_acts if a.get("actor") == "focus"]
     para_min_conf = round(min(min_confs), 3) if min_confs else 1.0
     para_needs_review = any(a.get("needs_review") for a in out_acts) or not focus_acts
@@ -775,6 +781,8 @@ def run_extraction_batch(
     if pending:
         shortlister = shortlister_factory(graph) if shortlister_factory else GraniteShortlister(graph, model_name=embedder_name)
         reranker = CrossEncoderReranker(reranker_name) if reranker_name else None
+        sense = (li146_sense.SenseScorer(graph, embedder=shortlister.embedder)
+                 if isinstance(shortlister, GraniteShortlister) else None)
         if engine_factory is not None:
             engine = engine_factory()
         elif backend == "llamacpp":
@@ -793,6 +801,7 @@ def run_extraction_batch(
                     rec, meta = extract_paragraph(
                         para,
                         graph=graph,
+                        sense=sense,
                         shortlister=shortlister,
                         step1_backend=engine.step1_backend,
                         step3_backend=engine.step3_backend,

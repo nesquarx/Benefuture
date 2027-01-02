@@ -670,6 +670,15 @@ GOVERNED_TESSELLATION = {
         "default": 0.1,
         "source": "LI.136: scale of a parent domain's faint bleed level from its subdomains' events, level = scale x log(1 + sum of event weight x membership x link weight); assumption.",
     },
+    "li146.sense.min_cos": {
+        "default": 0.69,
+        "source": "LI.122 fault checks: a placed domain whose cosine(act words, label + description) by granite r2 is under this and "
+                  "beyond `li146.sense.max_rank` is suspect; calibrated on seven known-wrong placements (2 caught) against the bank (1.8% flagged).",
+    },
+    "li146.sense.max_rank": {
+        "default": 100,
+        "source": "LI.122 fault checks: as `li146.sense.min_cos`, the number of domains that may sit closer to the words before it is suspect.",
+    },
     "tessellation.point_hit_px": {
         "default": 22,
         "source": "LI.89: screen pixel search radius for closest-event hover/click hit calculation; assumption.",

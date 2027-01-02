@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from lifeimage import credentials as creds
+from lifeimage import li146_fault_checks as fault_checks
 
 CREDENTIAL_NODE_MAP = Path(__file__).resolve().parents[1] / "data/library/li146/credential_node_map.jsonl"
 CRED_WORD_RX = re.compile(
@@ -175,6 +176,9 @@ def attach_credential(act: dict[str, Any], entity_kind: str | None = None) -> st
         record = record_named_in(said)
         if record is None:
             return "no_record"
+        # a role (fellow, student, lecturer) with no completion stated confers no degree (category H)
+        if record.startswith("cred.isced.") and fault_checks.role_without_completion(str(act.get("span") or "")):
+            return ""
         how = "matched"
     for slot in list(rels):
         rels[slot] = [d for d in (rels.get(slot) or []) if d not in mapped]

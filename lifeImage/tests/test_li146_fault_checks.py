@@ -178,3 +178,23 @@ def test_extractor_normalises_flagged_acts():
     assert out[0]["needs_review"] and out[0]["confidence"] <= 0.5
     assert out[1]["outcome_strength"] == "strong" and out[1]["needs_review"]
     assert ext.fault_checks is fc
+
+
+def test_apply_fixes_the_mechanical_part_once(tmp_path):
+    from tools import li146_fault_apply as ap
+    fellow = _act(ROLE_SPANS[0], "held role", agency="participant", content=["f.x"], outcome_text="completed PhD studies",
+                  outcome_strength="strong",
+                  credential={"record": "cred.isced.8_doctorate", "patch": None, "scores": None, "score_source": None,
+                              "migrated_from": "words"})
+    rows = [_row("Serena Williams", json.loads(json.dumps(FRAGMENTS[1][1])), json.loads(json.dumps(SERENA)), fellow)]
+    rows[0]["text"] = " ".join(a["span"] for a in rows[0]["acts"])
+    bank, queue = tmp_path / "bank.jsonl", tmp_path / "queue.jsonl"
+    bank.write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
+    args = [str(bank), "--apply", "--no-sense", "--queue", str(queue)]
+    assert ap.main(args) == 0
+    first = (bank.read_text(), queue.read_text())
+    acts = json.loads(first[0])["acts"]
+    assert [a["span"] for a in acts] == [SERENA["span"], ROLE_SPANS[0]]
+    assert acts[0]["outcome_strength"] == "strong" and "credential" not in acts[1]
+    assert {json.loads(x)["category"] for x in first[1].splitlines()} == {"result_without_outcome", "role_outcome_unstated"}
+    assert ap.main(args) == 0 and (bank.read_text(), queue.read_text()) == first
