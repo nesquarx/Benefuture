@@ -978,6 +978,10 @@ def validate_answers(batch_lines, answer_lines):
                 validate_label_map_answer(a, t)
             except ValidationError as e:
                 errors.append(f"line {n}: {e}")
+        if header["task_type"] == "placement_judge":  # LI.146: the verdict carries the replacement; the reason is words only
+            reason = a["reason"]
+            if not reason.strip() or "\n" in reason or "%" in reason or "http" in reason or any(c.isdigit() for c in reason):
+                errors.append(f"line {n}: reason must be one line of words (no digit, percent sign or url)")
         if header["task_type"] == "final_match":
             try:
                 from .final_match import validate_final_match_answer
