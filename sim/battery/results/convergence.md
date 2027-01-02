@@ -1,6 +1,6 @@
 # Convergence & Population-Diversity Sizing Report
 
-- **Commit**: `7374fc9e1fbdabaf3b0531cb91da6bb2b3b032cf`
+- **Commit**: `4ee93c19c27ddd30e3a1305e2eda990f0b16e35b`
 - **Sharded Execution**: Consolidated across parallel shards
 - **Convergence Criteria**: Running-mean settling within `10%` (`3%` for M5 accuracy), between-seed relative 95% CI half-width `<= 10%`, and signal-to-noise `z = mean / se >= 3.0`.
 
