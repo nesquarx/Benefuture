@@ -177,7 +177,9 @@ def _credential_context():
 
 
 # categorical faults of the LI.122 reviews: counted, not part of the exit status while their queue awaits judgment
-FAULT_KEYS = ("fragment_act", "role_as_credential", "result_without_outcome", "act_of_another")
+FAULT_KEYS = ("fragment_act", "role_as_credential", "result_without_outcome", "act_of_another", "wrong_agency_result",
+              "outcome_text_not_in_text", "top_level_node", "question_span", "opinion_act", "invitation_not_done",
+              "passive_learner", "allegation_occurred", "empty_focus_act", "outcome_slot_missing", "honour_misplaced")
 
 
 def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str], *, sense: Any | None = None) -> dict[str, Any]:
@@ -257,7 +259,7 @@ def lint_bank_records(records: list[dict[str, Any]], valid_ids: set[str], *, sen
         seen_act_keys: set[tuple[str, str, str]] = set()
         for act in acts:
             total_acts += 1
-            faults.update(fault_checks.flags(act, focus))
+            faults.update(fault_checks.flags(act, focus, text))
             if sense is not None:
                 sense_suspect += bool(sense.flags(act))
             span = str(act.get("span") or "")

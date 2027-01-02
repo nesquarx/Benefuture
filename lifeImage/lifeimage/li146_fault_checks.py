@@ -197,32 +197,364 @@ def is_act_of_another(act: dict[str, Any], focus: str) -> bool:
     return False
 
 
-def flags(act: dict[str, Any], focus: str) -> list[str]:
-    """The fault categories the words of one act show."""
-    found = []
-    if is_fragment(act):
-        found.append("fragment_act")
-    if is_role_as_credential(act):
-        found.append("role_as_credential")
-    if is_result_without_outcome(act):
-        found.append("result_without_outcome")
-    if is_act_of_another(act, focus):
-        found.append("act_of_another")
+# --- second round (two random samples of 50 acts): checks that also read the row's text
+_DONE = ("occurred", "ongoing")
+_WORD_CHAR = r"[^\W\d_]"
+HONOUR_RX = re.compile(r"^f\.(?:honours_and_public_recognition|award_\w+|winning_\w+_prize|scientific_society_prize_or_medal|"
+                       r"degree_honours_and_dean_s_list|research_grant_award|scholarship_or_bursary_award|"
+                       r"university_teaching_excellence_award)$")
+_TEACHING_RX = re.compile(r"^(?:f|c)\.(?:\w*teach\w*|\w*mentor\w*|\w*tutor\w*|\w*coach\w*|(?!strength_)\w*training\w*)$")
+
+
+def _verbs(act: dict[str, Any]) -> list[str]:
+    return [w.casefold() for w in _words(act.get("verb"))]
+
+
+# receipt and injury labelled as the focus's own doing
+_RECEIVE = {"receive", "receives", "received", "receiving"}
+_WIN = {"win", "wins", "won", "winning"}
+_PASSIVE_HONOURS = r"awarded|chosen|elected|nominated|hono[u]?red"
+_PASSIVE_RX = re.compile(rf"\b(?:am|is|are|was|were|be|been|being|got)\s+(?:(?!to\b)\w+ly\s+|also\s+|twice\s+|then\s+)?(?:{_PASSIVE_HONOURS})\b", re.I)
+_HARM_RX = re.compile(r"\b(?:threats?|abuse|injur\w*|wounds?|beating|punishment|sentence|criticisms?|backlash|insults?|attacks?|"
+                      r"fine|blow|damage|diagnosis)\b", re.I)
+_ATTENTION_RX = re.compile(r"\b(?:coverage|attention|publicity|mention|scrutiny)\b", re.I)
+_BODY = r"leg|arm|knee|ankle|wrist|hip|back|neck|skull|nose|rib|ribs|foot|hand|shoulder|elbow|jaw|collarbone|ligament|tendon|bone"
+_INJURY_RX = re.compile(
+    r"\b(?:suffer(?:ed|s|ing)?|(?:was|were|been|got)\s+(?:\w+ly\s+)?(?:injured|wounded|diagnosed)|"
+    rf"(?:fractured|tore|broke)\s+(?:(?:his|her|their|my|a|an|the)\s+)(?:\w+\s+)?(?:{_BODY}))\b"
+    r"|\bwithdr(?:aw|ew|awn|awing|aws)\b[^.;]*\b(?:injur\w*|illness)\b"
+    r"|\bwithdr(?:aw|ew|awn|awing|aws)\s+from\b[^.;]*\b(?:open|tournament|match|championships?|final|race|games|cup|competition)\b", re.I)
+
+
+def agency_of_result(act: dict[str, Any]) -> str | None:
+    """"beneficiary" for a receipt or win, "affected" for an injury or forced withdrawal, where the act says "producer"."""
+    if act.get("actor") != "focus" or act.get("agency") != "producer" or act.get("status") not in (*_DONE, "claimed"):
+        return None
+    span, verbs = str(act.get("span") or ""), _verbs(act)
+    said = f"{act.get('verb') or ''} {span}"
+    if _INJURY_RX.search(span) and any(re.match(r"(?:suffer|withdr|injur|wound|fractur|tore|torn|broke|was|got|diagnos)", v)
+                                       for v in verbs):
+        return "affected"
+    if set(verbs) & _RECEIVE:
+        if _HARM_RX.search(span):
+            return "affected"
+        return None if _ATTENTION_RX.search(span) else "beneficiary"
+    if set(verbs) & _WIN and not re.search(r"\bto\s+win\b|\b(?:win|won|wins|winning)\s+(?:over|change)\b", span, re.I):
+        return "beneficiary"
+    if _PASSIVE_RX.search(span) or _PASSIVE_RX.search(said):
+        return "beneficiary"
+    return None
+
+
+# outcome words that are not the text's own
+_TOKEN_RX = re.compile(r"[\w'’]+(?:\.[\w'’]+)*\.?")
+_GENERIC = {"a", "an", "the", "of", "in", "on", "at", "to", "for", "and", "or", "as", "by", "with", "from", "his", "her", "their",
+            "my", "was", "were", "is", "be", "been", "became", "become", "received", "receive", "got", "gained", "completed",
+            "made", "named", "set", "he", "she", "they", "him", "them", "its", "that", "this"}
+
+
+def verbatim_outcome(outcome: str, span: str, text: str) -> str:
+    """The longest run of the span's own words that the outcome words repeat and that carries the result; "" if none does."""
+    want = [m.group(0).casefold().rstrip(".") for m in _TOKEN_RX.finditer(outcome)]
+    have = list(_TOKEN_RX.finditer(span))
+    low = [m.group(0).casefold().rstrip(".") for m in have]
+    best: tuple[int, int, int] = (0, 0, 0)  # content words, length, -start
+    found = ""
+    for i in range(len(low)):
+        for j in range(len(want)):
+            n = 0
+            while i + n < len(low) and j + n < len(want) and low[i + n] == want[j + n]:
+                n += 1
+            content = sum(w not in _GENERIC for w in low[i:i + n])
+            end = i + n
+            while end > i and low[end - 1] in _GENERIC:
+                end -= 1
+            if content and (content, n, -i) > best:
+                piece = span[have[i].start():have[end - 1].end()].rstrip(".")
+                if piece in text:
+                    best, found = (content, n, -i), piece
     return found
 
 
-def normalise_acts(acts: list[dict[str, Any]], focus: str, text: str = "") -> list[dict[str, Any]]:
-    """The mechanical part of each fix, as the extractor applies it: a fragment with no relation is dropped (never a row's
-    last act), a role's degree is removed, a result's strength is set where the verb fixes it; what needs judgment is marked."""
+def is_outcome_text_not_in_text(act: dict[str, Any], text: str) -> bool:
+    said = str(act.get("outcome_text") or "")
+    return bool(said and text) and said not in text
+
+
+def top_level_nodes(act: dict[str, Any]) -> list[str]:
+    return [d for d in _placed(act) if d.startswith("s.")]
+
+
+def graph_parents(graph: dict[str, Any]) -> dict[str, set[str]]:
+    parents: dict[str, set[str]] = {}
+    for e in graph.get("edges") or []:
+        if e.get("rel") == "upstream":
+            parents.setdefault(str(e["source"]), set()).add(str(e["target"]))
+    return parents
+
+
+def remove_top_level(act: dict[str, Any], parents: dict[str, set[str]] | None = None) -> int:
+    """Removes an `s.` node where a finer placement stands for it: another domain in its slot, or a descendant anywhere."""
+    rels = act.get("relations") or {}
+    fine = [d for d in _placed(act) if not d.startswith("s.")]
+
+    def under(d: str, top: str) -> bool:
+        seen, todo = set(), [d]
+        while todo:
+            for p in (parents or {}).get(todo.pop(), ()):
+                if p == top:
+                    return True
+                if p not in seen:
+                    seen.add(p)
+                    todo.append(p)
+        return False
+
+    removed = 0
+    for slot in RELATIONS:
+        here = rels.get(slot) or []
+        keep = [d for d in here if not d.startswith("s.")
+                or not (any(not x.startswith("s.") for x in here) or any(under(f, d) for f in fine))]
+        if len(keep) < len(here):
+            removed += len(here) - len(keep)
+            rels[slot] = keep
+    return removed
+
+
+def _sentence(span: str, text: str) -> tuple[str, str]:
+    """(the sentence's words before the span, the rest of the sentence from the span on); empty when not found."""
+    at = text.find(span) if span else -1
+    if at < 0:
+        return "", ""
+    start = max((m.end() for m in re.finditer(r"[.!?][\"”’']?\s+|\n", text[:at])), default=0)
+    stop = re.search(r"[.!?](?=[\"”’']?(?:\s|$))|\n", text[at + len(span.rstrip(".?!\"”’' ")):])
+    end = at + len(span.rstrip(".?!\"”’' ")) + (stop.end() if stop else len(text))
+    return text[start:at], text[at:end]
+
+
+_ASKS = r"what|how|why|when|where|who|which|do|does|did|are|is|can|could|will|would|have|has"
+
+
+def is_question_span(act: dict[str, Any], text: str = "") -> bool:
+    """A question or a form's prompt, which states nothing anyone did."""
+    span = str(act.get("span") or "").strip().strip("\"“”'‘’*-• ")
+    before, rest = _sentence(str(act.get("span") or ""), text)
+    sentence = (before + rest).strip().lstrip("\"“‘*-• ") or span
+    asks = re.match(rf"(?i)(?:{_ASKS})\b", sentence)
+    if span.endswith("?"):
+        return bool(asks or re.match(rf"(?i)(?:{_ASKS})\b", span))
+    if asks and sentence.rstrip("\"”’' ").endswith("?") and re.search(r"(?i)\byou(?:r)?\b", sentence):
+        return True
+    return bool(re.match(r"(?i)(?:please\s+)?(?:describe|explain|list|outline|provide|tell us|indicate|specify)\b.*\byour\b", span))
+
+
+_OPINION = r"thinks?|thought|believe[sd]?|believing|feels?|felt|considers?|considered"
+_OPINION_CLAUSE_RX = re.compile(
+    rf"(?<!was )(?<!is )(?<!are )(?<!were )(?<!been )\b(?:{_OPINION})\b\s+(?:that\b|(?:it|this|these|there|we|they|he|she)\b|"
+    r"(?:[\w'’\-]+\s+){0,6}?(?:is|are|was|were|should|would|will|must|can|could|ought|to be)\b)", re.I)
+
+
+def is_opinion_act(act: dict[str, Any]) -> bool:
+    head = _verb_head(act)
+    return (act.get("actor") == "focus" and bool(re.fullmatch(_OPINION, head))
+            and bool(_OPINION_CLAUSE_RX.search(str(act.get("span") or ""))))
+
+
+_ASKED = r"asked|asking|invited|inviting|urged|urging|encouraged|encouraging"
+_ASKED_RX = re.compile(rf"\b(?:{_ASKED})\b(?:\s+[\w'’.\-]+){{0,10}}?\s+to\s*$", re.I)
+
+
+def is_invitation(act: dict[str, Any], text: str = "") -> bool:
+    """The act's words are what someone was asked to do, and the text does not say it was done."""
+    head = _verb_head(act)
+    span = str(act.get("span") or "").strip()
+    if not head or re.fullmatch(_ASKED, head):
+        return False
+    before, _ = _sentence(span, text)
+    inside = re.search(rf"\b(?:{_ASKED})\b(?:\s+[\w'’.\-]+){{0,10}}?\s+to\s+{re.escape(head)}", span, re.I)
+    lead = _ASKED_RX.search(before + ("to " if re.match(r"(?i)to\s", span) else ""))
+    if not lead and not inside:
+        return False
+    stem = _stem(head)
+    said = text.replace(span, " ")
+    return not re.search(rf"(?i)\baccepted\s+(?:the|this|his|her|their)\s+(?:invitation|offer|request)\b|\b(?:did so|obliged|complied)\b"
+                         rf"|\bagreed to\s+{re.escape(stem)}|\b{re.escape(stem)}ed\b", said)
+
+
+_LEARNED_RX = re.compile(r"\b(?:was|were|been|being|is|are)\s+(?:\w+ly\s+)?(?:trained|taught|mentored|tutored|coached|schooled|"
+                         r"instructed)\b(?:\s+[\w'’\-]+){0,6}?\s+by\b", re.I)
+
+
+def is_passive_learner(act: dict[str, Any]) -> bool:
+    """"was taught by X" placed as the focus teaching or training."""
+    rels = act.get("relations") or {}
+    return (act.get("actor") == "focus" and bool(_LEARNED_RX.search(str(act.get("span") or "")))
+            and any(_TEACHING_RX.match(d) for d in rels.get("form") or []))
+
+
+_ALLEGED_RX = re.compile(r"\b(?:accus(?:ed|es|ing)\b(?:\s+[\w'’\-]+){0,4}?\s+of|alleg(?:ed|es|ing)\b(?:\s+that)?|"
+                         r"critici[sz](?:ed|es|ing)\b(?:\s+[\w'’\-]+){0,4}?\s+for|said that)\b[^,;:]*$", re.I)
+_REPORTING = re.compile(r"(?:accus|alleg|critici|said|says|say$|stat|claim|report|deni|told)")
+
+
+def is_allegation(act: dict[str, Any], text: str = "") -> bool:
+    """The words sit inside what someone alleged, criticised or said, so they are a claim."""
+    head = _verb_head(act)
+    if not head or _REPORTING.match(head):
+        return False
+    span = str(act.get("span") or "")
+    before, _ = _sentence(span, text)
+    return bool(_ALLEGED_RX.search(before) or re.search(r"\ballegedly\b", span, re.I))
+
+
+def _is_honour_act(act: dict[str, Any]) -> bool:
+    return any(HONOUR_RX.match(d) for d in _placed(act)) or bool(
+        re.search(r"\b(?:award(?:ed)?|prize|medal|hono[u]?r\w*|trophy|named after|nominat\w+)\b", str(act.get("span") or ""), re.I))
+
+
+def is_empty_focus_act(act: dict[str, Any]) -> bool:
+    return act.get("actor") == "focus" and not _placed(act) and not _is_honour_act(act)
+
+
+def is_outcome_slot_missing(act: dict[str, Any]) -> bool:
+    """A result is stated and neither an outcome domain nor a credential (the outcome of study) holds it."""
+    if act.get("actor") != "focus" or act.get("status") not in (*_DONE, "claimed"):
+        return False
+    if (act.get("relations") or {}).get("outcome") or isinstance(act.get("credential"), dict):
+        return False
+    return bool(str(act.get("outcome_text") or "").strip()) or bool(
+        _RESULT_RX.search(_QUOTED_RX.sub(" ", str(act.get("span") or ""))))
+
+
+def _receives(act: dict[str, Any]) -> bool:
+    return act.get("actor") == "focus" and (
+        act.get("agency") in ("beneficiary", "subject") or agency_of_result(act) == "beneficiary"
+        or bool(set(_verbs(act)) & (_RECEIVE | _WIN)) or bool(_PASSIVE_RX.search(f"{act.get('verb')} {act.get('span')}")))
+
+
+def is_honour_in_form(act: dict[str, Any]) -> bool:
+    return _receives(act) and any(HONOUR_RX.match(d) for d in (act.get("relations") or {}).get("form") or [])
+
+
+def move_honour(act: dict[str, Any]) -> bool:
+    if not is_honour_in_form(act):
+        return False
+    rels = act["relations"]
+    honours = [d for d in rels["form"] if HONOUR_RX.match(d)]
+    rels["form"] = [d for d in rels["form"] if d not in honours]
+    rels["outcome"] = list(dict.fromkeys([*(rels.get("outcome") or []), *honours]))
+    return True
+
+
+def is_topic_on_honour(act: dict[str, Any]) -> bool:
+    """A pure honour (no deed as form) that also paints a skill or topic."""
+    rels = act.get("relations") or {}
+    if not _receives(act) or any(not HONOUR_RX.match(d) for d in rels.get("form") or []):
+        return False
+    return (any(HONOUR_RX.match(d) for d in [*(rels.get("outcome") or []), *(rels.get("form") or [])])
+            and any(not HONOUR_RX.match(d) for d in rels.get("content") or []))
+
+
+def set_credential_strength(act: dict[str, Any]) -> bool:
+    """A credential gained is the act's outcome, obtained or conferred: strong."""
+    if not (isinstance(act.get("credential"), dict) and act.get("actor") == "focus" and act.get("status") == "occurred"
+            and act.get("agency") == "beneficiary" and not act.get("outcome_strength")):
+        return False
+    act["outcome_strength"] = "strong"
+    return True
+
+
+def flags(act: dict[str, Any], focus: str, text: str = "") -> list[str]:
+    """The fault categories one act shows (`text`: the row's paragraph, for the checks that read around the span)."""
+    checks = (
+        ("fragment_act", is_fragment(act)),
+        ("role_as_credential", is_role_as_credential(act)),
+        ("result_without_outcome", is_result_without_outcome(act)),
+        ("act_of_another", is_act_of_another(act, focus)),
+        ("wrong_agency_result", agency_of_result(act) is not None),
+        ("outcome_text_not_in_text", is_outcome_text_not_in_text(act, text)),
+        ("top_level_node", bool(top_level_nodes(act))),
+        ("question_span", is_question_span(act, text)),
+        ("opinion_act", is_opinion_act(act) and act.get("status") in _DONE),
+        ("invitation_not_done", act.get("status") in _DONE and is_invitation(act, text)),
+        ("passive_learner", is_passive_learner(act) and act.get("agency") != "beneficiary"),
+        ("allegation_occurred", act.get("status") in _DONE and is_allegation(act, text)),
+        ("empty_focus_act", is_empty_focus_act(act)),
+        ("outcome_slot_missing", is_outcome_slot_missing(act)),
+        ("honour_misplaced", is_honour_in_form(act)),
+    )
+    return [name for name, hit in checks if hit]
+
+
+def review(act: dict[str, Any], focus: str, text: str = "") -> list[str]:
+    """What one act still needs judgment for, the same before and after the mechanical fixes."""
+    checks = (
+        ("fragment_act", is_fragment(act)),
+        ("result_without_outcome", is_result_without_outcome(act)),
+        ("act_of_another", is_act_of_another(act, focus)),
+        ("top_level_node", bool(top_level_nodes(act))),
+        ("question_span", is_question_span(act, text)),
+        ("opinion_act", is_opinion_act(act) and bool(_placed(act))),
+        ("invitation_not_done", is_invitation(act, text)),
+        ("passive_learner", is_passive_learner(act)),
+        ("empty_focus_act", is_empty_focus_act(act)),
+        ("outcome_slot_missing", is_outcome_slot_missing(act)),
+        ("honour_misplaced", is_topic_on_honour(act)),
+    )
+    return [name for name, hit in checks if hit]
+
+
+def fix_act(act: dict[str, Any], text: str = "", parents: dict[str, set[str]] | None = None) -> dict[str, int]:
+    """The mechanical fixes of one act, in place; returns what changed, by category."""
+    done: dict[str, int] = {}
+    if act.get("status") in _DONE:
+        if is_invitation(act, text):
+            act["status"], done["invitation_not_done"] = "planned", 1
+        elif is_opinion_act(act):
+            act["status"], done["opinion_act"] = "claimed", 1
+        elif is_allegation(act, text):
+            act["status"], done["allegation_occurred"] = "claimed", 1
+    agency = agency_of_result(act)
+    if agency:
+        act["agency"], done["wrong_agency_result"] = agency, 1
+    if is_passive_learner(act) and act.get("agency") != "beneficiary":
+        act["agency"], done["passive_learner"] = "beneficiary", 1
+    if is_role_as_credential(act):
+        remove_role_degree(act, text)
+        done["role_as_credential"] = 1
+    removed = remove_top_level(act, parents)
+    if removed:
+        done["top_level_node"] = removed
+    if move_honour(act):
+        done["honour_misplaced"] = 1
+    if is_outcome_text_not_in_text(act, text):
+        old = act["outcome_text"]
+        act["outcome_text"] = verbatim_outcome(old, str(act.get("span") or ""), text)
+        done["outcome_text_not_in_text" if act["outcome_text"] else "outcome_text_cleared"] = 1
+    if set_credential_strength(act):
+        done["credential_strength_set"] = 1
+    if fix_result_strength(act):
+        done["result_strength_set"] = 1
+    return done
+
+
+def droppable(act: dict[str, Any], text: str = "") -> str | None:
+    """Why the act can be dropped without judgment: words that state no deed and place nothing, or a question."""
+    if is_fragment(act) and not _placed(act):
+        return "fragment_act"
+    return "question_span" if is_question_span(act, text) else None
+
+
+def normalise_acts(acts: list[dict[str, Any]], focus: str, text: str = "",
+                   parents: dict[str, set[str]] | None = None) -> list[dict[str, Any]]:
+    """The mechanical part of each fix, as the extractor applies it: a fragment with no relation or a question is dropped
+    (never a row's last act), the rest is fixed in place; what needs judgment is marked."""
     out: list[dict[str, Any]] = []
     for i, act in enumerate(acts):
-        if is_fragment(act) and not _placed(act) and (out or i + 1 < len(acts)):
+        if droppable(act, text) and (out or i + 1 < len(acts)):
             continue
-        if is_role_as_credential(act):
-            remove_role_degree(act, text)
-        judged = [c for c in flags(act, focus) if c in ("fragment_act", "result_without_outcome", "act_of_another")]
-        fix_result_strength(act)
-        if judged:
+        done = fix_act(act, text, parents)
+        judged = review(act, focus, text)
+        if judged or "outcome_text_cleared" in done:
             act["needs_review"] = True
         if "act_of_another" in judged:
             act["confidence"] = min(float(act.get("confidence") or 0.5), 0.5)
