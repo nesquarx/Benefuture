@@ -6499,3 +6499,12 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 - **A flood** of five empty ideas a month takes 30% off worthwhile acts in the last column, more than the fifth predicted.
 - **For the author [OPEN].** Does an injury a volunteer knowingly risked weigh as any other harm, or less? No ruling covers it: 8.258 asks for informed volunteers and harm judged before benefit, L141 for informed consent, and neither says what consent does to the weight.
 - Candidate homes: Benefuture currency (Commons), Resource efficiency (surplus), L83 or L84.
+
+### 8.296 domains the network does not know form in the living world (2027-01-02) [P]
+
+- **The gap.** Extreme values of `novel_threshold` and `novel_floor` moved nothing in thirty years: no domain ever formed in the living world, so the rules that judge a new one never ran (`docs/WORLD_COVERAGE.md`).
+- **No new rule.** Formation from clustered work no model covers was built into `M3c` from the start. The world now holds two domains its network does not know, one under each parent, in both arms (`unknown_domains = 2`; 0 is the world before).
+- **Predictions, fixed before code (UW26), ten years, 32 fresh paired seeds 6101 to 6132, `:bf`:** (1) both form in at least 80% of worlds: 32 of 32; (2) at least one qualifies to mint in half: 26 of 32; (3) under 10% copies: 0 of 64; (4) the floor of understanding no more than 1 level lower: -0.07 [-0.25, 0.10]. All held, so it is the default.
+- **Worth watching.** New domains qualify less often under Benefuture (15 of 32 worlds have both, the status quo 22), and its lead in acts is not shown in this world. Fifty years are registered (UW26b).
+- **A claim restated.** The same seeds do not repeat the ten-year lead on the floor of understanding of 8.294 (z 3.0 on 64 seeds; 2.3 over all 96): `docs/CLAIMS.md`.
+- **Gaming.** *Spamming a made-up domain into being:* a domain forms from acts carried out, mints nothing until its own record qualifies, and a cluster near a known domain is filed there. Not attacked in the living world yet.

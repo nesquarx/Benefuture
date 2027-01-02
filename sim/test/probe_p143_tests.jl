@@ -11,16 +11,16 @@ function p143_run(arm; kw...)
 end
 
 @testset "P143 domains the network does not know form in the living world" begin
-    w0, fixed = p143_run(:bf)
+    w0, fixed = p143_run(:bf; unknown_domains = 0)
     @test isempty(fixed.formations) && maximum(fixed.stop_leaf) <= 4                   # the world as it was
     for arm in (:bf, :status_quo)
-        w, e = p143_run(arm; unknown_domains = 2)
+        w, e = p143_run(arm)
         @test sort([f.nearest_leaf for f in e.formations]) == [5, 6] && !any(f.reused for f in e.formations)   # each once, none a copy of a known one
         first_at = Dict(f.leaf => f.step for f in e.formations)
         @test all(l <= 4 || s >= first_at[l] for (l, s) in zip(e.stop_leaf, e.chosen_step))                    # no act filed under a domain before it is known
         @test all(f.eligible_step == 0 || f.eligible_step > f.step for f in e.formations)                      # it mints nothing until its record qualifies
     end
-    w2, _ = (Base.invokelatest(P143_LH.world, 6001; arm = :bf, steps = 48, decisions = 24, unknown_domains = 2), nothing)
+    w2, _ = (Base.invokelatest(P143_LH.world, 6001; arm = :bf, steps = 48, decisions = 24), nothing)
     @test all(w2.econ.agents[a].skills[1:4] == w0.econ.agents[a].skills for a in eachindex(w0.econ.agents))      # the four known domains' skills untouched
     @test w2.econ.guardians == [1, 2, 3, 4, 0, 0]                                                             # nobody guards what nobody knows
 end

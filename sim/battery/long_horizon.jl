@@ -109,8 +109,8 @@ function world(seed::Integer; arm::Symbol = :bf, pop::Bool = true, panel::Bool =
                        accession::Bool = pop, averted::Bool = (arm == :bf && pop),
                        records::Bool = pop,   # 8.294: models price a plan from what was recorded, never from its true effect (both arms); `records = false` is the world before
                        uncovered::Bool = false, flood::Integer = 0, trials::Bool = uncovered && arm == :bf,   # 8.277: acts no model covers (the world's, both arms) and the trials the commons funds on them
-               unknown_domains::Integer = 0,   # 8.296: domains the world has and the network does not know at the start (one under each parent in turn, both arms); they form from work no known domain covers
                four_domains::Bool = true, actor_person::Bool = true, actor_skill::Bool = true, own_work::Bool = true,
+               unknown_domains::Integer = (pop && four_domains) ? 2 : 0,   # 8.296: domains the world has and the network does not know at the start (one under each parent in turn, both arms; 0 is the world before); they form from work no known domain covers
                everyone::Bool = true, endowment_total::Real = 0.0, happiness_bottom::Bool = true,
                work_time::Bool = true, time_rate::Real = 1.0, n_pop::Integer = 120,
                credence_ballot::Bool = true, predict_thresholds::Bool = true)   # W12/R3 & W6n (8.191, 8.193 [R], 8.195): `[0.75, 0.90], [0.3, 0.15, 0.0]` clears equivalence (`n = 48`), tiers + newborn vote on in :bf; entrants = newborn slots admitted by open entry; pop = opt-in M7 population coupling (8.203); see 8.213
