@@ -749,4 +749,9 @@ private def bools (a : FloatArray) : Array Bool := a.data.map (· > 0.5)
 @[export bf_harm_found] def harmFound (harmed n n0 : USize) (usual z : Float) : UInt8 :=
   if (proportion_bounds_ref harmed.toNat n.toNat (sequential_bar_ref n.toNat n0.toNat z)).1 > usual then 1 else 0
 
+@[export bf_trial_prize] def trialPrize (gain se mean0 sd0 least : Float) : Float := trial_prize_ref gain se mean0 sd0 least
+@[export bf_commons_kept] def commonsKept (claims : FloatArray) (months held spend refill worth : Float) : Float :=
+  commons_kept_ref claims.data months held spend refill worth
+@[export bf_trial_funded] def trialFunded (brings risks kept : Float) : UInt8 := if trial_funded_ref brings risks kept then 1 else 0
+
 end BenefutureReference.Export

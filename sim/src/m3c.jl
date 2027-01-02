@@ -2216,6 +2216,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     # Acts no model covers and the trials that answer them (8.258, 8.277, P133), each on its own random stream.
     TA = p.trial_arrivals
     uncovered = UncoveredAct[]
+    claims = TA === nothing ? Float64[] : zeros(p.toy.steps)   # what harm nobody answers for asked of the commons, a month (8.295)
+    claimed_harm = Ref(0.0); trial_log = NTuple{5,Float64}[]
     ta_rng, tt_rng = TA === nothing ? (nothing, nothing) : (det_rng(seed, :uncovered_acts), det_rng(seed, :uncovered_trials))
     ta = (good = Ref(0.0), known = Ref(0.0), harmed_trials = Ref(0), harmed_use = Ref(0), commons = Ref(0.0), self = Ref(0.0), most = Ref(0),
           trial_months = Ref(0), used = Set{Int}(), found = Set{Int}(), short = Ref(0))
@@ -3738,7 +3740,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                                                                        for (i, x) in enumerate(uncovered)],
                                                                 good = ta.good[], known = ta.known[], harmed_trials = ta.harmed_trials[], harmed_use = ta.harmed_use[],
                                                                 commons = ta.commons[], self = ta.self[], most = ta.most[], trial_months = ta.trial_months[],
-                                                                found = length(ta.found), short = ta.short[]),)))
+                                                                found = length(ta.found), short = ta.short[], claims = copy(claims), balance = trial_log),)))
         work_time_on && (out = merge(out, (work_time = (
             worker_months = wt_worker_months[], idle_months = wt_idle_months[],
             worker_share = wt_worker_months[] / max(1, wt_worker_months[] + wt_idle_months[]),
@@ -5271,6 +5273,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             major_fallback = blind[] || !isempty(degraded) || count(hit) >= max(2, round(Int, p.major_fallback_share * count(i -> !gone(i), 1:(:hazard in diag ? min(t.n, n0) : t.n))))
             unreserved_commons = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[] -
                                      (p.ra_domain && p.ra_reserve_horizon > 0 ? reserve_held[] : 0.0))
+            isempty(claims) || (claims[cur[]] += clamp(price, 0.0, need); claimed_harm[] -= measured)
             cap_commons = unreserved_commons + (p.ra_domain && p.ra_reserve_horizon > 0 && major_fallback ? commons_reserve[] : 0.0)
             spend = min(cap_commons, clamp(price, 0.0, need))
             if p.ra_domain && p.ra_reserve_horizon > 0 && major_fallback && commons_reserve[] > 0
@@ -5585,7 +5588,15 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 worth(x) > tp.least_gain && (ta.known[] += worth(x) * length(here))
             end
             left = tp.all_cap
-            order, new_left = trial_order([x.record for x in uncovered], [x.proposer for x in uncovered], tp)
+            order, new_left, standing = trial_order([x.record for x in uncovered], [x.proposer for x in uncovered], tp)
+            past = tp.balance ? trial_past([x.record for x in uncovered], tp) : nothing
+            money() = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[] - (tp.balance ? reserve_held[] : 0.0))
+            income = (sum(tr.costs) + sum(tr.lane_costs)) / max(1, cur[] - 1)
+            if tp.balance
+                left = TA.cost > 0 ? floor(Int, min(money() / TA.cost, 1e6)) : typemax(Int) ÷ 2
+                new_left = any(x -> x.record.stage == 3, uncovered) ? floor(Int, tp.new_share * left) : left
+            end
+            left0 = left
             for i in order
                 x = uncovered[i]; r = x.record; a = x.proposer
                 want = min(r.stage == 2 ? tp.least_n : 2tp.least_n, tp.one_cap - r.drawn, length(here) ÷ 2)
@@ -5593,9 +5604,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 own = can >= want
                 if !own
                     p.trials_params === nothing && (ta.short[] += 1; continue)
-                    purse = max(0.0, sum(tr.costs) + sum(tr.lane_costs) - world.commons_spent[])
+                    purse = money()
                     new = r.stage == 2
                     want = min(want, left, new ? new_left : left, TA.cost > 0 ? floor(Int, min(purse / TA.cost, 1e6)) : want)
+                    if tp.balance && want > 0
+                        b = trial_balance(r, standing[i], past, tp, t; want, cost = TA.cost, people = length(here), unit = keep * lp.sd, injury = TA.harm_size * lp.sd,
+                                          commons = (claims = view(claims, 1:max(1, cur[] - 1)), months = max(1, cur[] - 1), held = purse, income = income,
+                                                     worth = sum(claims) > 0 ? max(1.0, claimed_harm[] / sum(claims)) : 1.0))
+                        push!(trial_log, (Float64(cur[]), Float64(b.fund), b.brings, b.risks, b.kept))
+                        b.fund || (want = 0)
+                    end
                 end
                 want <= 0 && (ta.short[] += 1; continue)
                 if own
@@ -5613,7 +5631,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 v = record_verdict(r, tp)
                 r.stage = v == 0 ? 0 : v == 2 ? r.stage + 1 : r.drawn >= tp.one_cap ? 0 : r.stage
             end
-            ta.most[] = max(ta.most[], tp.all_cap - left)
+            ta.most[] = max(ta.most[], left0 - left)
             for (i, x) in enumerate(uncovered)
                 r = x.record
                 r.stage == 4 || continue

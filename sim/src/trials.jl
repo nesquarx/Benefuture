@@ -8,6 +8,9 @@ Governed thresholds (`sim/README.md`): `least_n` the fewest exposed before a sta
 coming to serious harm that stage 2 (a few volunteers) and stage 3 (more people, compared with not doing it) tolerate,
 `least_gain` the monthly good a person worth the cost (SD), `z`, and the two caps: `one_cap` what one hypothesis may draw
 from the commons in all (person-months), `all_cap` what all trials together may draw a month; `new_share` the most of it new hypotheses take while others wait.
+With `balance` (8.295) no monthly cap is set: a trial is funded while it is worth more than its money kept in the commons. Until
+earlier trials say more, a hypothesis may give nothing with spread `start_sd` (SD a month) and injures `start_harm` of those who
+try it, and both weigh as `start_n` trials; what works is expected to be used `horizon` months.
 """
 Base.@kwdef struct TrialParams
     least_n::Int = 20
@@ -18,11 +21,17 @@ Base.@kwdef struct TrialParams
     one_cap::Int = 500
     all_cap::Int = 150
     new_share::Float64 = 0.7
+    balance::Bool = false
+    start_sd::Float64 = 0.2
+    start_harm::Float64 = 0.05
+    start_n::Int = 5
+    horizon::Int = 120
 end
 
 function check(p::TrialParams)
     check(p.least_n >= 2 && p.one_cap >= p.least_n && p.all_cap >= 1, "trial sizes: at least two exposed, caps that allow a first stage")
     check(0 < p.new_share <= 1, "new_share in (0, 1]")
+    check(p.start_sd > 0 && 0 <= p.start_harm <= 1 && p.start_n >= 1 && p.horizon >= 1, "a starting record: positive spread, weight and horizon, a chance of injury")
     check(0 < p.tol_more <= p.tol_few < 1 && p.z > 0 && isfinite(p.least_gain), "tolerances in (0, 1), the later stage no looser")
     # A trial must be able to answer its own question: with nobody harmed at all, the largest one shows harm within tolerance.
     check(trial_verdict(0, p.one_cap, p.tol_more, p; gain = 1e6, se = 0.0, ask_benefit = true) == 2,
@@ -229,7 +238,7 @@ function record_reading!(r::TrialRecord, y::Real, c::Real, harmed::Bool)
 end
 
 """
-    trial_order(records, proposers, p) -> (order, most new ones may draw this month)
+    trial_order(records, proposers, p) -> (order, most new ones may draw this month, standing of each)
 
 New hypotheses first, within their share of the month while others wait, so that a flood of them never stops the trials under
 way; then the largest good still possible. Both are weighed by the proposer's record: the share of its hypotheses shown to
@@ -251,5 +260,53 @@ function trial_order(records, proposers, p::TrialParams)
     end
     order = sort([i for i in eachindex(records) if records[i].stage in (2, 3)];
                  by = i -> (records[i].stage, records[i].stage == 2 ? -standing[i] : -standing[i] * max(sum(trial_gain(records[i])), 0.0), i), alg = MergeSort)
-    (order, any(r -> r.stage == 3, records) ? floor(Int, p.new_share * p.all_cap) : p.all_cap)
+    (order, any(r -> r.stage == 3, records) ? floor(Int, p.new_share * p.all_cap) : p.all_cap, standing)
+end
+
+"Good still possible beyond `least` (Lean `trial_prize_ref`; 8.295)."
+function trial_prize(gain::Real, se::Real, mean0::Real, sd0::Real, least::Real)
+    check(all(isfinite, (gain, se, mean0, sd0, least)) && se >= 0 && sd0 > 0, "finite readings, positive starting spread")
+    @lccall(sym(:bf_trial_prize), Float64, (Float64, Float64, Float64, Float64, Float64), gain, se, mean0, sd0, least)
+end
+
+"What `spend` is worth kept in a commons that holds `held`, given the claims on record (Lean `commons_kept_ref`; 8.295)."
+function commons_kept(claims::AbstractVector, months::Real, held::Real, spend::Real; refill::Real = 1.0, worth::Real = 1.0)
+    check(all(c -> isfinite(c) && c >= 0, claims) && all(isfinite, (months, held, spend, refill, worth)) && min(months, held, spend, refill, worth) >= 0, "claims, money and months not negative")
+    @lccall(sym(:bf_commons_kept), Float64, (Ptr{Cvoid}, Float64, Float64, Float64, Float64, Float64), floatarray(collect(Float64, claims)), months, held, spend, refill, worth)
+end
+
+trial_funded(brings::Real, risks::Real, kept::Real) = @lccall(sym(:bf_trial_funded), UInt8, (Float64, Float64, Float64), brings, risks, kept) != 0
+
+"""
+    trial_past(records, p) -> (mean, sd, harm, drawn)
+
+What hypotheses already answered turned out to give, how far apart they lay, how often they injured and what they drew; each
+weighs one, and the starting record weighs `start_n`.
+"""
+function trial_past(records, p::TrialParams)
+    done = [r for r in records if r.stage in (0, 4) && r.n >= 2]
+    k = length(done) + p.start_n
+    g = [trial_gain(r)[1] for r in done]
+    m = sum(g; init = 0.0) / k
+    v = (sum(x -> (x - m)^2, g; init = 0.0) + p.start_n * (p.start_sd^2 + m^2)) / k
+    (mean = m, sd = sqrt(v), harm = (sum(r -> r.harmed / r.n, done; init = 0.0) + p.start_n * p.start_harm) / k,
+     drawn = (sum(r -> Float64(r.drawn), done; init = 0.0) + p.start_n * p.one_cap) / k)
+end
+
+"""
+    trial_balance(r, standing, past, p, t; want, cost, people, unit, injury, commons) -> (fund, brings, risks, kept)
+
+Whether the commons should pay for a trial's next month (8.295). `unit` turns a monthly good of 1 SD into happiness at once and
+`injury` is the happiness one injury takes, both valued as any change is (`being_value`). `commons` is `(claims, months, held, income, worth)`.
+What is left to draw is what trials have needed to answer, less what this one drew, and never more than its own cap.
+"""
+function trial_balance(r::TrialRecord, standing::Real, past, p::TrialParams, t::ToyParams; want::Real, cost::Real, people::Real, unit::Real, injury::Real, commons)
+    need = clamp(past.drawn - r.drawn, want, max(want, p.one_cap - r.drawn))
+    gain, se = trial_gain(r)
+    brings = standing * being_value(0.0, trial_prize(gain, se, past.mean, past.sd, p.least_gain) * unit / t.th, t) * people * p.horizon
+    rate = (r.harmed + past.harm * p.least_n) / (r.n + p.least_n)
+    risks = -being_value(0.0, -injury / t.th, t) * rate * need
+    spend = need * cost
+    kept = commons_kept(commons.claims, commons.months, commons.held, spend; refill = max(1.0, spend / max(commons.income, 1e-9)), worth = commons.worth)
+    (fund = trial_funded(brings, risks, kept), brings = brings, risks = risks, kept = kept)
 end
