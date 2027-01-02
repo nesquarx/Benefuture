@@ -5,9 +5,9 @@
     p, t = TrialParams(balance = true), ToyParams()
     fresh() = B.TrialRecord()
     past = B.trial_past(B.TrialRecord[], p)
-    @test past.mean == 0 && past.sd ≈ p.start_sd && past.harm == p.start_harm && past.drawn == p.one_cap
+    @test past.mean == 0 && past.sd ≈ p.start_sd && past.hurt == p.start_hurt && past.drawn == p.one_cap
     quiet = (claims = [0.0, 0.0, 0.0], months = 3, held = 1000.0, income = 100.0, worth = 1.0)
-    ask(r = fresh(); standing = 0.5, past = past, people = 120, commons = quiet, injury = 0.0, want = 20) =
+    ask(r = fresh(); standing = 0.5, past = past, people = 1000, commons = quiet, injury = 0.0, want = 20) =
         B.trial_balance(r, standing, past, p, t; want, cost = 1.0, people, unit = 1.43, injury, commons)
     @test ask().fund && ask().kept == p.one_cap                        # nothing claimed: the money is worth itself
     drain = (; quiet..., claims = [1000.0, 0.0, 1000.0], worth = 50.0)
@@ -15,7 +15,7 @@
     @test ask(commons = (; drain..., held = 5000.0)).fund              # and goes on when the commons holds enough for both
     @test ask(commons = (; drain..., held = 1400.0)).kept < ask(commons = drain).kept
     @test !ask(injury = 300.0).fund                                    # the deeper the injury, the less is risked
-    @test !ask(people = 1).fund                                        # too few would gain
+    @test !ask(people = 120).fund                                      # too few would gain
     worse = fresh(); worse.n = 60; worse.harmed = 30
     @test ask(worse; injury = 30.0).risks > ask(injury = 30.0).risks   # its own record of harm counts
     @test ask(standing = 0.01).brings < ask().brings                   # a proposer whose ideas fail is believed less

@@ -9,8 +9,8 @@ coming to serious harm that stage 2 (a few volunteers) and stage 3 (more people,
 `least_gain` the monthly good a person worth the cost (SD), `z`, and the two caps: `one_cap` what one hypothesis may draw
 from the commons in all (person-months), `all_cap` what all trials together may draw a month; `new_share` the most of it new hypotheses take while others wait.
 With `balance` (8.295) no monthly cap is set: a trial is funded while it is worth more than its money kept in the commons. Until
-earlier trials say more, a hypothesis may give nothing with spread `start_sd` (SD a month) and injures `start_harm` of those who
-try it, and both weigh as `start_n` trials; what works is expected to be used `horizon` months.
+earlier trials say more, a hypothesis may give nothing with spread `start_sd` (SD a month) and its trial injures `start_hurt` people
+before it is answered or stopped, and both weigh as `start_n` trials; what works is expected to be used `horizon` months.
 """
 Base.@kwdef struct TrialParams
     least_n::Int = 20
@@ -23,7 +23,7 @@ Base.@kwdef struct TrialParams
     new_share::Float64 = 0.7
     balance::Bool = false
     start_sd::Float64 = 0.2
-    start_harm::Float64 = 0.05
+    start_hurt::Float64 = 1.0
     start_n::Int = 5
     horizon::Int = 120
 end
@@ -31,7 +31,7 @@ end
 function check(p::TrialParams)
     check(p.least_n >= 2 && p.one_cap >= p.least_n && p.all_cap >= 1, "trial sizes: at least two exposed, caps that allow a first stage")
     check(0 < p.new_share <= 1, "new_share in (0, 1]")
-    check(p.start_sd > 0 && 0 <= p.start_harm <= 1 && p.start_n >= 1 && p.horizon >= 1, "a starting record: positive spread, weight and horizon, a chance of injury")
+    check(p.start_sd > 0 && p.start_hurt >= 0 && p.start_n >= 1 && p.horizon >= 1, "a starting record: positive spread, weight and horizon, injuries not negative")
     check(0 < p.tol_more <= p.tol_few < 1 && p.z > 0 && isfinite(p.least_gain), "tolerances in (0, 1), the later stage no looser")
     # A trial must be able to answer its own question: with nobody harmed at all, the largest one shows harm within tolerance.
     check(trial_verdict(0, p.one_cap, p.tol_more, p; gain = 1e6, se = 0.0, ask_benefit = true) == 2,
@@ -278,9 +278,9 @@ end
 trial_funded(brings::Real, risks::Real, kept::Real) = @lccall(sym(:bf_trial_funded), UInt8, (Float64, Float64, Float64), brings, risks, kept) != 0
 
 """
-    trial_past(records, p) -> (mean, sd, harm, drawn)
+    trial_past(records, p) -> (mean, sd, hurt, drawn)
 
-What hypotheses already answered turned out to give, how far apart they lay, how often they injured and what they drew; each
+What hypotheses already answered turned out to give, how far apart they lay, how many each trial injured and what it drew; each
 weighs one, and the starting record weighs `start_n`.
 """
 function trial_past(records, p::TrialParams)
@@ -289,7 +289,7 @@ function trial_past(records, p::TrialParams)
     g = [trial_gain(r)[1] for r in done]
     m = sum(g; init = 0.0) / k
     v = (sum(x -> (x - m)^2, g; init = 0.0) + p.start_n * (p.start_sd^2 + m^2)) / k
-    (mean = m, sd = sqrt(v), harm = (sum(r -> r.harmed / r.n, done; init = 0.0) + p.start_n * p.start_harm) / k,
+    (mean = m, sd = sqrt(v), hurt = (sum(r -> r.harmed / r.n * min(r.n, r.drawn), done; init = 0.0) + p.start_n * p.start_hurt) / k,
      drawn = (sum(r -> Float64(r.drawn), done; init = 0.0) + p.start_n * p.one_cap) / k)
 end
 
@@ -304,7 +304,7 @@ function trial_balance(r::TrialRecord, standing::Real, past, p::TrialParams, t::
     need = clamp(past.drawn - r.drawn, want, max(want, p.one_cap - r.drawn))
     gain, se = trial_gain(r)
     brings = standing * being_value(0.0, trial_prize(gain, se, past.mean, past.sd, p.least_gain) * unit / t.th, t) * people * p.horizon
-    rate = (r.harmed + past.harm * p.least_n) / (r.n + p.least_n)
+    rate = (r.harmed + past.hurt) / (r.n + past.drawn)        # earlier trials stopped when harm showed, so their count already holds that
     risks = -being_value(0.0, -injury / t.th, t) * rate * need
     spend = need * cost
     kept = commons_kept(commons.claims, commons.months, commons.held, spend; refill = max(1.0, spend / max(commons.income, 1e-9)), worth = commons.worth)
