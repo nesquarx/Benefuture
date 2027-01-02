@@ -5912,7 +5912,7 @@ The author asked for a fresh-eyes check of the whole framework (2026-12-24) and 
   3. *More people, compared with not doing it:* does it work, for whom, how much?
   4. *Against the best that exists:* is it better?
   5. *Ordinary use, still watched* for harm too rare or slow for a trial to show.
-- **The scale limits itself:** each stage gives a model evidence. Once one covers the act, escrow pays by credence and the commons withdraws. The commons funds stages 1 and 2, and 3 where no backer comes; how far is governed. Two caps, both governed: the size of one trial, and the share of the commons in all of them. A stage is as large as its question needs (precision), never by habit.
+- **The scale limits itself:** each stage gives a model evidence. Once one covers the act, escrow pays by credence and the commons withdraws. The commons funds stages 1 and 2, and 3 where no backer comes; how far is governed. Two caps, both governed: the size of one trial, and the share of the commons in all of them (the second **superseded by 8.295**: no share is set, the budget is weighed against what the commons keeps). A stage is as large as its question needs (precision), never by habit.
 - **What is paid:** the trial's resource cost, never a reward to the proposer. An honest failure owes nothing back, since what was bought is the answer; its result is recorded like a success. This differs from escrow, where payment is for the good and a shortfall is met (8.257).
 - **Order of funding:** what would be learned per resource, over cases where models disagree or are silent, not who asks.
 - **Expect most to fail.** Baseline from drugs, 2011 to 2020: 52.0% pass phase I, 28.9% phase II, 57.8% phase III, 90.6% review, 7.9% overall (BIO, Informa and QLS, 2021; read in secondary summaries, not in the report itself). A figure of today's institutions, so a comparison and not a default.
@@ -6274,7 +6274,7 @@ Threshold tuning 1 (`sim/battery/tt1_trials_cap.jl`): the cap on what all trials
 - **The rule fixed beforehand picks 40** and the fresh seeds confirm it: 40 beats 20 by 3.9 [1.3, 6.5] and 3.5 [1.7, 5.3]; 80 adds nothing shown. Predictions: under 20% of income at a cap of 10, flattening by 80, and understanding's floor moving under a point held; 20 keeping two thirds of the gain of 40 missed (55%, then 36%).
 - **Too small a cap buys nothing.** Trials are all or nothing: below a size that can answer, the commons pays and learns nothing.
 - **Trials deepen the worst fall of one person,** which 8.278 had not read. The cause is the injuries: with acts that cannot injure, the deepest fall at a cap of 40 is 10.2 points instead of 28.5; with no funding it is 24.7. One injury is 30 points by assumption (judged, untested), and it is already met without funding, when proposers who can pay try their own. Medians and floors rise while a few are badly hurt; that is the price of trials, and it is not hidden by them.
-- **For the author.** 8.258 rules "only at a limited scale". 40 is the best cap for happiness but takes about 60% of the commons' income; 20 takes a quarter and gives about half the gain. Until ruled, funded trials stay off by default. 8.258 states this cap as a share of the commons, the code as a count of person-months; the code should follow once the share is ruled.
+- **For the author.** 8.258 rules "only at a limited scale". 40 is the best cap for happiness but takes about 60% of the commons' income; 20 takes a quarter and gives about half the gain. Funded trials stay off by default. **Ruled in 8.295:** no fixed share; the budget is weighed against keeping the money.
 
 ### 8.283 — Empirically-grounded Status Quo (`:real_sq`) vs `:bf` unified, symmetric catastrophes & adversaries, and CPU/GPU parity (`P135`, `3501:3532`, GH Actions `53163821519`, 2027-01-01) [P]
 
@@ -6466,3 +6466,17 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 - **No default moved on this run.** The end state keeps no toy assumptions, and a model that knows the true effect is one, so records-only is the candidate default [P]; fifty years decide (COORDINATION, UW24b).
 - **Where the median's lead goes (read after the fact on 21 of the same seeds, [`uw24_trace.csv`](../sim/battery/results/uw24_trace.csv); a lead, not a cause).** Each act teaches about as much in either arm. What differs is who acts: `:bf` spreads work over 17 to 18 more people (z > 10), and those acting know less than in the status quo, by 0.22 levels where models know true effects (z -2.8) and by 0.57 where they know records (z -3.7). Work lifts nobody past its actor (8.261), so those in the middle have less to learn from it; where true effects are known, more acts make up for it.
 - Candidate homes: [CLAIMS](CLAIMS.md), README, [WORLD_COVERAGE](WORLD_COVERAGE.md).
+
+### 8.295 what trials may draw is weighed against what the commons would keep, as the stockpile is (author, 2027-01-02) [R]; the rule [P]
+
+- **Ruling, verbatim:** "Trial budget should be decided based on possible outcomes and risk profile vs keeping it in commons, same as the stockpile balance."
+- **Settles** the question of 8.282. No share of the commons' income is set for trials: 8.258's "limited scale" comes from the balance, which moves with what the trials promise, what they risk and what the commons may soon have to pay.
+- **The stockpile balance** (8.234, `ra_surplus_ref`) holds as much as makes the harm left by recorded losses and the cost of holding least together. Money is held the same way.
+- **The rule [P].** A trial is funded while what it may bring is worth more than what it risks and what its money would do if kept:
+  1. *May bring:* the good still possible, from its own readings and from what earlier trials turned out to give, over the people it would serve and the time it would serve them.
+  2. *Risks:* injuries to its volunteers, at the rate its own record and earlier trials show, valued as any harm is (a deep loss weighs more than its size).
+  3. *Kept:* what the trial still needs to answer its question, each unit worth itself, and more where recorded claims on the commons (harm nobody answers for) would go unmet without it.
+- **Kept from 8.258:** the stages, harm before benefit, the most one hypothesis may draw, order by what is learned per resource.
+- **Gaming (before code).** *Promising much:* a declared good is never read, only measured ones. *A flood of empty ideas:* each failure lowers what the next from the same proposer may bring. *Draining the commons before a disaster:* kept money gains worth as it thins, so trials stop first. *Hiding injuries:* a crime, as in 8.258.
+- **Predictions** and the measurement are fixed in COORDINATION (UW25) before code.
+- Candidate homes: Benefuture currency (Commons), Resource efficiency (surplus), L83 or L84.
