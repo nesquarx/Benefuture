@@ -215,6 +215,8 @@ _RECEIVE = {"receive", "receives", "received", "receiving"}
 _WIN = {"win", "wins", "won", "winning"}
 _PASSIVE_HONOURS = r"awarded|chosen|elected|nominated|hono[u]?red"
 _PASSIVE_RX = re.compile(rf"\b(?:am|is|are|was|were|be|been|being|got)\s+(?:(?!to\b)\w+ly\s+|also\s+|twice\s+|then\s+)?(?:{_PASSIVE_HONOURS})\b", re.I)
+_HELPERS = {"am", "is", "are", "was", "were", "be", "been", "being", "got", "has", "have", "had", "co", "also", "twice", "then"}
+_OFFICER_RX = re.compile(r"^(?:the|its|their)\s+(?:[\w\-]+\s+){0,3}?(?:director|president|chair\w*|members?|board|committee)\b", re.I)
 _HARM_RX = re.compile(r"\b(?:threats?|abuse|injur\w*|wounds?|beating|punishment|sentence|criticisms?|backlash|insults?|attacks?|"
                       r"fine|blow|damage|diagnosis)\b", re.I)
 _ATTENTION_RX = re.compile(r"\b(?:coverage|attention|publicity|mention|scrutiny)\b", re.I)
@@ -231,17 +233,20 @@ def agency_of_result(act: dict[str, Any]) -> str | None:
     if act.get("actor") != "focus" or act.get("agency") != "producer" or act.get("status") not in (*_DONE, "claimed"):
         return None
     span, verbs = str(act.get("span") or ""), _verbs(act)
-    said = f"{act.get('verb') or ''} {span}"
-    if _INJURY_RX.search(span) and any(re.match(r"(?:suffer|withdr|injur|wound|fractur|tore|torn|broke|was|got|diagnos)", v)
-                                       for v in verbs):
+    main = next((v for v in verbs if v not in _HELPERS), "")  # the deed, not a verb the words merely mention
+    if _INJURY_RX.search(span) and re.match(r"(?:suffer|withdr|injur|wound|fractur|tore|torn|broke|diagnos)", main):
         return "affected"
-    if set(verbs) & _RECEIVE:
+    if main in _RECEIVE:
         if _HARM_RX.search(span):
             return "affected"
         return None if _ATTENTION_RX.search(span) else "beneficiary"
-    if set(verbs) & _WIN and not re.search(r"\bto\s+win\b|\b(?:win|won|wins|winning)\s+(?:over|change)\b", span, re.I):
+    if main in _WIN and not re.search(r"\bto\s+win\b|\b(?:win|won|wins|winning)\s+(?:over|change)\b", span, re.I):
         return "beneficiary"
-    if _PASSIVE_RX.search(span) or _PASSIVE_RX.search(said):
+    said = f"{act.get('verb') or ''} {span}"
+    honoured = bool(re.fullmatch(_PASSIVE_HONOURS, main) and (_PASSIVE_RX.search(span) or _PASSIVE_RX.search(said)))
+    # "was chosen to serve": the verb is what the honour was for
+    honoured = honoured or bool(main and re.search(rf"(?:{_PASSIVE_RX.pattern})\s+to\s+{re.escape(main)}\b", span, re.I))
+    if honoured and not _OFFICER_RX.search(span):
         return "beneficiary"
     return None
 
@@ -250,14 +255,16 @@ def agency_of_result(act: dict[str, Any]) -> str | None:
 _TOKEN_RX = re.compile(r"[\w'’]+(?:\.[\w'’]+)*\.?")
 _GENERIC = {"a", "an", "the", "of", "in", "on", "at", "to", "for", "and", "or", "as", "by", "with", "from", "his", "her", "their",
             "my", "was", "were", "is", "be", "been", "became", "become", "received", "receive", "got", "gained", "completed",
-            "made", "named", "set", "he", "she", "they", "him", "them", "its", "that", "this"}
+            "made", "named", "set", "won", "win", "winning", "graduated", "held", "elected", "awarded", "earned", "obtained", "trained", "appointed", "nominated", "inducted", "achieved", "he", "she", "they", "him", "them", "its", "that", "this"}
 
 
 def verbatim_outcome(outcome: str, span: str, text: str) -> str:
-    """The longest run of the span's own words that the outcome words repeat and that carries the result; "" if none does."""
+    """The longest run of the span's own words that the outcome words repeat and that carries the result: at least half of
+    their content words, among them the first; "" if none does."""
     want = [m.group(0).casefold().rstrip(".") for m in _TOKEN_RX.finditer(outcome)]
     have = list(_TOKEN_RX.finditer(span))
     low = [m.group(0).casefold().rstrip(".") for m in have]
+    wanted = [k for k, w in enumerate(want) if w not in _GENERIC]
     best: tuple[int, int, int] = (0, 0, 0)  # content words, length, -start
     found = ""
     for i in range(len(low)):
@@ -266,13 +273,16 @@ def verbatim_outcome(outcome: str, span: str, text: str) -> str:
             while i + n < len(low) and j + n < len(want) and low[i + n] == want[j + n]:
                 n += 1
             content = sum(w not in _GENERIC for w in low[i:i + n])
+            if not content or not j <= wanted[0] < j + n or 2 * content < len(wanted) or (content, n, -i) <= best:
+                continue
             end = i + n
-            while end > i and low[end - 1] in _GENERIC:
+            while low[end - 1] in _GENERIC:
                 end -= 1
-            if content and (content, n, -i) > best:
-                piece = span[have[i].start():have[end - 1].end()].rstrip(".")
-                if piece in text:
-                    best, found = (content, n, -i), piece
+            piece = span[have[i].start():have[end - 1].end()].rstrip(".")
+            if piece.count("(") > piece.count(")") and span.startswith(piece + ")"):
+                piece += ")"
+            if piece in text:
+                best, found = (content, n, -i), piece
     return found
 
 
@@ -349,7 +359,7 @@ def is_question_span(act: dict[str, Any], text: str = "") -> bool:
 
 _OPINION = r"thinks?|thought|believe[sd]?|believing|feels?|felt|considers?|considered"
 _OPINION_CLAUSE_RX = re.compile(
-    rf"(?<!was )(?<!is )(?<!are )(?<!were )(?<!been )\b(?:{_OPINION})\b\s+(?:that\b|(?:it|this|these|there|we|they|he|she)\b|"
+    rf"(?<!was )(?<!is )(?<!are )(?<!were )(?<!been )\b(?:{_OPINION})\b(?!\s+to be\b)\s+(?:that\b|(?:it|this|these|there|we|they|he|she)\b|"
     r"(?:[\w'’\-]+\s+){0,6}?(?:is|are|was|were|should|would|will|must|can|could|ought|to be)\b)", re.I)
 
 
@@ -391,9 +401,11 @@ def is_passive_learner(act: dict[str, Any]) -> bool:
             and any(_TEACHING_RX.match(d) for d in rels.get("form") or []))
 
 
-_ALLEGED_RX = re.compile(r"\b(?:accus(?:ed|es|ing)\b(?:\s+[\w'’\-]+){0,4}?\s+of|alleg(?:ed|es|ing)\b(?:\s+that)?|"
-                         r"critici[sz](?:ed|es|ing)\b(?:\s+[\w'’\-]+){0,4}?\s+for|said that)\b[^,;:]*$", re.I)
-_REPORTING = re.compile(r"(?:accus|alleg|critici|said|says|say$|stat|claim|report|deni|told)")
+_ACCUSED_RX = re.compile(r"\b(?:accus(?:ed|es|ing)\b(?:\s+[\w'’\-]+){0,4}?\s+of|alleg(?:ed|es|ing)\s+(?:that|to)\b|"
+                         r"alleging\b)[^,;:]*$", re.I)
+# after "said that" and "criticised X for", an "and" starts a clause of the focus's own
+_SAID_RX = re.compile(r"\b(?:critici[sz](?:ed|es|ing)\b(?:\s+[\w'’\-]+){0,4}?\s+for|said that)\b(?:(?!\band\b)[^,;:])*$", re.I)
+_REPORTING = re.compile(r"(?:accus|alleg|critici|said|says|say$|stat|claim|report|deni|told|describ)")
 
 
 def is_allegation(act: dict[str, Any], text: str = "") -> bool:
@@ -403,7 +415,8 @@ def is_allegation(act: dict[str, Any], text: str = "") -> bool:
         return False
     span = str(act.get("span") or "")
     before, _ = _sentence(span, text)
-    return bool(_ALLEGED_RX.search(before) or re.search(r"\ballegedly\b", span, re.I))
+    return bool(_ACCUSED_RX.search(before) or _SAID_RX.search(before)
+                or re.search(rf"\ballegedly\s+(?:\w+\s+)?{re.escape(head)}", span, re.I))
 
 
 def _is_honour_act(act: dict[str, Any]) -> bool:
@@ -412,7 +425,8 @@ def _is_honour_act(act: dict[str, Any]) -> bool:
 
 
 def is_empty_focus_act(act: dict[str, Any]) -> bool:
-    return act.get("actor") == "focus" and not _placed(act) and not _is_honour_act(act)
+    return (act.get("actor") == "focus" and not _placed(act) and not isinstance(act.get("credential"), dict)
+            and not _is_honour_act(act))
 
 
 def is_outcome_slot_missing(act: dict[str, Any]) -> bool:
