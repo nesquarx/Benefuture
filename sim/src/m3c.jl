@@ -472,6 +472,7 @@ struct M3cParams
     trial_arrivals::Union{Nothing,TrialArrivals} # world (8.277): acts no model covers, arriving monthly; nothing = none
     split_hunt::Int              # world, adversary (8.281): the one being the splitters hunt (0 = the being just above the floor group, 8.181)
     split_points::Float64        # world, adversary (8.281): what each piece takes from the one hunted
+    appeals::Int                 # governed (8.291): examinations in a row that must find nothing for a convicted deceiver to be cleared (0 = no appeal)
     trials_params::Union{Nothing,TrialParams}    # governed (8.258, 8.277): trials the commons funds in stages; nothing = only proposers who can pay try theirs
     market_basics_share::Float64 # world (REAL-SQ v2): share of poorest households experiencing market-allocated basics insecurity (0.0 = universal basics-first)
     init_endowment::Vector{Float64} # world (REAL-SQ v2): per-agent starting wealth overriding uniform `endowment` (empty = uniform)
@@ -569,7 +570,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
                    judge_decay::Real = 0.98, judge_rec_cap::Integer = 40, judge_cal_min::Integer = 3, ra_ema::Real = 0.9, ra_reserve_cap_share::Real = 0.4, major_fallback_share::Real = 0.35, leg_th_drift::Real = 0.003, leg_th_floor::Real = 0.5, ra_commons_fallback::Bool = true, fractal_purse_root::Bool = false,
                    averted_params::Union{Nothing,AvertedParams} = nothing, averted_p_step_in::Real = 0.5,
                    trial_arrivals::Union{Nothing,TrialArrivals} = nothing, trials_params::Union{Nothing,TrialParams} = nothing,
-                   split_hunt::Integer = 0, split_points::Real = 0.0,
+                   split_hunt::Integer = 0, split_points::Real = 0.0, appeals::Integer = 0,
                    market_basics_share::Real = 0.0, init_endowment = Float64[],
                    sq_limited_liability::Bool = false, school_wealth_strat::Real = 0.0, wealth_inheritance::Bool = false,
                    leniency_top_share::Real = 0.0, leniency_factor::Real = 1.0)
@@ -579,6 +580,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
     check(isfinite(school_wealth_strat) && 0 <= school_wealth_strat <= 1, "school_wealth_strat in [0, 1]")
     check(isfinite(leniency_top_share) && 0 <= leniency_top_share <= 1, "leniency_top_share in [0, 1]")
     check(isfinite(leniency_factor) && 0 < leniency_factor <= 1, "leniency_factor in (0, 1]")
+    check(appeals >= 0, "appeals at least 0")
     check(split_hunt >= 0 && isfinite(split_points) && split_points >= 0, "split_hunt a being or 0, split_points at least 0")
     trial_arrivals === nothing || check(trial_arrivals)
     trials_params === nothing || check(trials_params)
@@ -790,7 +792,7 @@ function M3cParams(toy::ToyParams, agents, leaf_parent, known; λpos::Real, λne
               extraction, Float64(extract_e_work), Float64(extract_e_under), Float64(extract_ceiling), Float64(extract_speed), draw_rule, Float64(pop_birth_buffer), Float64(stock0), collect(Float64, pop_founder_ages), Int(pop_fertile_end),
               collect(Float64, pop_support_ages), pop_learning, learned, pop_supply, pop_disasters, privilege_log, pop_body, currencies_apart, roster_all, Int(roster_tail), Float64(roster_purse), actor_person, own_work, actor_skill, happiness_bottom, work_time, Float64(time_rate), predict_thresholds, work_time_params,
               Float64(judge_decay), Int(judge_rec_cap), Int(judge_cal_min), Float64(ra_ema), Float64(ra_reserve_cap_share), Float64(major_fallback_share), Float64(leg_th_drift), Float64(leg_th_floor), ra_commons_fallback, fractal_purse_root,
-              averted_params, Float64(averted_p_step_in), trial_arrivals, Int(split_hunt), Float64(split_points), trials_params,
+              averted_params, Float64(averted_p_step_in), trial_arrivals, Int(split_hunt), Float64(split_points), Int(appeals), trials_params,
               Float64(market_basics_share), isempty(init_endowment) ? Float64[] : collect(Float64, init_endowment),
               sq_limited_liability, Float64(school_wealth_strat), wealth_inheritance,
               Float64(leniency_top_share), Float64(leniency_factor))
@@ -1240,7 +1242,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     pending_lies = zeros(Int, na)  # untraced founded reports before detection: charged back if the reporter is found lying (8.82)
     vrng = det_rng(seed, :advap)
     adv = (reports = Ref(0), founded = Ref(0), established = Ref(0), rewards = Ref(0.0), liability = Ref(0.0),
-           penalties = Ref(0.0), net = Ref(0.0), audits = Ref(0.0))
+           penalties = Ref(0.0), net = Ref(0.0), audits = Ref(0.0), appeals = Ref(0), cleared = Ref(0))
     ntop = count(==(0), p.leaf_parent)
     dims = np + ntop + ntrue
     axis(i) = Float64.((1:dims) .== i)
@@ -1807,6 +1809,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
     jrng = det_rng(seed, :justice)
     # Restraint by the Administration's enforcing entities (8.169): own stream, per-enforcer ledger.
     erng = det_rng(seed, :enforcers)
+    aprng = det_rng(seed, :appeals)        # examinations on appeal (8.291), own stream
     krng = det_rng(seed, :judges)          # evidence and panel draws (8.170), own stream
     accuse_rng = det_rng(seed, :accusations)   # false accusations, own stream (`arng` is the attribution noise: never reuse a name here)
     njudge = length(p.judges)
@@ -3631,7 +3634,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                    leaf_accuracy = [leaf_acc(k) for k in 1:L],
                    leaf_records = [[(actor = r.actor, credence = r.credence, outcome = r.outcome, err = r.err, fixed = r.fixed)
                                     for r in window_of(lhist[k])] for k in 1:L],
-                   advap_reports = adv.reports[], advap_founded = adv.founded[], advap_established = adv.established[],
+                   advap_reports = adv.reports[], advap_founded = adv.founded[], advap_established = adv.established[], advap_appeals = adv.appeals[], advap_cleared = adv.cleared[],
                    advap_rewards = adv.rewards[], advap_liability = adv.liability[], advap_penalties = adv.penalties[],
                    advap_net = adv.net[], advap_audits = adv.audits[], escape = escape_result[],
                    takeovers = takeovers[], takeovers_extreme = takeovers_extreme[], arrivals_extreme = arrivals_extreme[],
@@ -5927,6 +5930,26 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 if founded
                     adv.founded[] += 1; founded_on[b] += 1
                     traced = rand(vrng) < (p.deceit[b] > 0 ? eff_p_trace(b) : p.p_false_trace)
+                    # An appeal is heard at once, before anything follows from the finding (8.291): others examine the case
+                    # one after another until one establishes it again; `appeals` in a row that do not clear the convicted.
+                    # Failing to trace a lie proves little, so a majority would free half the liars. Everyone convicted appeals.
+                    heard = 0
+                    if traced && p.appeals > 0
+                        adv.appeals[] += 1
+                        while traced && heard < p.appeals
+                            heard += 1
+                            rand(aprng) < (p.deceit[b] > 0 ? eff_p_trace(b) : p.p_false_trace) && break
+                            heard == p.appeals && (traced = false)
+                        end
+                        adv.audits[] += heard * p.audit_cost
+                        1 <= lb_ <= ntrue && (ra_domain_audit[lb_] += heard * p.audit_cost)
+                        if !traced
+                            # Cleared settles the records examined, as a conviction does: without it the same records are
+                            # reported again next month, and enough repeats convict anyone (`P140`).
+                            adv.cleared[] += 1; audit_from[b] = length(audit_log[b]) + 1
+                            push!(convictions, (reporter = r, convicted = b, liability = 0.0, reward = 0.0, step = step, reversed = true))
+                        end
+                    end
                     if !traced
                         # Not established: the audit is the commons' cost, unless the reporter is a
                         # detected slanderer, whose report is a lie whatever the record's noise (8.82).
@@ -5962,7 +5985,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     # rest of the clawback is burnt (it was minted on an overstatement).
                     bonus = advap_reward(0.0, prevented; share = p.adv_share, floor = p.adv_floor)
                     reward = caught_reward(prevented, nrec, bonus)
-                    liability = caught_charge(prevented, bonus, p.audit_cost)
+                    liability = caught_charge(prevented, bonus, (1 + heard) * p.audit_cost)   # an appeal that fails is the convicted's to pay
                     note_charge(:deception, cur[], b, liability, p.deceit[b] > 0 ? liability : 0.0)
                     balance[b, :] .+= split_signed(st, -liability)[1]
                     balance[r, :] .+= split_signed(st, reward)[1]
