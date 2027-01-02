@@ -877,6 +877,8 @@ whether its escrow was escalated. Reading only: nothing in the run depends on it
 const QUOTE_LOG = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
 "Every charge against a person, with what an exact reading of their part would have charged (measurement only; `nothing` = no log)."
 const CHARGE_LOG = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
+# (status quo, REAL-SQ v3) A balance after `x`, where a debit takes at most what is held: it empties the account and leaves an earlier debt as it was.
+limited_debit(held::Float64, x::Float64, on::Bool) = on && x < 0.0 && held + x < 0.0 ? min(0.0, held) : held + x
 note_charge(kind, step, agent, charged, truth) =
     (log = CHARGE_LOG[]; log === nothing || push!(log, (kind = kind, step = step, agent = agent, charged = Float64(charged), truth = Float64(truth))); nothing)
 
@@ -3545,9 +3547,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             if fast
                 oid = owners[1][1]
                 new_bal = balance[oid, c] + x
-                balance[oid, c] = (p.sq_limited_liability && x < 0.0 && new_bal < 0.0) ? max(0.0, balance[oid, c]) : new_bal
+                balance[oid, c] = limited_debit(balance[oid, c], x, p.sq_limited_liability)
                 agent_settled[oid] += sh * actor_value
-                delta += balance[oid, c] - (new_bal - x)
+                delta += balance[oid, c] == new_bal ? x : balance[oid, c] - (new_bal - x)   # uncapped: the amount itself, not a rounded difference
             else
                 ws = Float64[o[2] for o in owners]
                 parts = fork_split(x, ws)
@@ -3557,9 +3559,9 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                     part = (dn && parts[k] < 0.0) ? 0.0 : parts[k]
                     old_b = balance[oid, c]
                     new_b = old_b + part
-                    balance[oid, c] = (p.sq_limited_liability && part < 0.0 && new_b < 0.0) ? max(0.0, old_b) : new_b
+                    balance[oid, c] = limited_debit(old_b, part, p.sq_limited_liability)
                     agent_settled[oid] += val_parts[k]
-                    delta += balance[oid, c] - old_b
+                    delta += balance[oid, c] == new_b ? part : balance[oid, c] - old_b
                 end
             end
             for (e, pp, nn) in credits_loc[2:end]
@@ -3567,8 +3569,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                 re = resolve_live(e)
                 old_b = balance[re, c]
                 new_b = old_b + ce
-                balance[re, c] = (p.sq_limited_liability && ce < 0.0 && new_b < 0.0) ? max(0.0, old_b) : new_b
-                delta += balance[re, c] - old_b
+                balance[re, c] = limited_debit(old_b, ce, p.sq_limited_liability)
+                delta += balance[re, c] == new_b ? ce : balance[re, c] - old_b
             end
         end
         tr.valued_measured[idx] += delta
@@ -4914,16 +4916,16 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         sett = settlement(sh * actor_value, upfront)
                         old_b = balance[a, c]
                         pre_b = old_b + upfront - sh * costs[j]
-                        if p.sq_limited_liability && sett < 0.0 && pre_b + sett < 0.0
-                            balance[a, c] = max(0.0, pre_b)
+                        if p.sq_limited_liability
+                            balance[a, c] = limited_debit(pre_b, sett, true)
                         else
-                            balance[a, c] = pre_b + sett
+                            balance[a, c] = old_b + (upfront - sh * costs[j] + sett)   # summed in this order: another changes the last digit
                         end
                         agent_upfront[a] += upfront; agent_settled[a] += sh * actor_value
                         for (e, pp, nn) in credits[2:end]
                             ce = sh * (pp + nn)
                             eb = balance[e, c]
-                            balance[e, c] = (p.sq_limited_liability && ce < 0.0 && eb + ce < 0.0) ? max(0.0, eb) : eb + ce  # other contributors: causal distribution, nothing upfront
+                            balance[e, c] = limited_debit(eb, ce, p.sq_limited_liability)  # other contributors: causal distribution, nothing upfront
                         end
                     end
                 else

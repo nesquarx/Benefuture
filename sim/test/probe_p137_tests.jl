@@ -31,6 +31,10 @@ end
     @test tr_base.deceptions == tr_off.deceptions
 
     # P137a: limited liability + no upstream causal distribution
+    # A debit takes what is held, no more: it once took nothing at all when it was larger, and wiped an earlier debt (2027-01-02).
+    ld = BenefutureSim.limited_debit
+    @test ld(5.0, -10.0, true) == 0.0 && ld(5.0, -3.0, true) == 2.0 && ld(-4.0, -10.0, true) == -4.0 && ld(5.0, 2.0, true) == 7.0
+    @test ld(5.0, -10.0, false) == -5.0 && ld(-4.0, -10.0, false) == -14.0
     e_ll = _with(base, (sq_limited_liability = true, causal_distribution = false, p_upstream = 0.0))
     tr_ll = run_m3c(e_ll; seed = seed)
     @test e_ll.sq_limited_liability == true

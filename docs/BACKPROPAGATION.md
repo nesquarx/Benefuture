@@ -6332,6 +6332,8 @@ Threshold tuning 3: a case before a panel opened sooner, in the world under ever
 
 ### 8.287 — REAL-SQ v3: all 7 remaining current-society institutional levers, 10-year & 50-year compounding (`P137`, `3801:3832` & `3901:3916`, GH Actions `53200395260` & `53200397651`, 2027-01-01) [P]
 
+**To be run again:** limited liability was faulty when these figures were measured (8.293).
+
 Added the 4 remaining opt-in (default-off, bit-exact when off) institutional levers across `sim/src/m3c.jl` and `sim/src/m5.jl`, composed with the 3 existing levers (knowledge enclosure `teachable = 0.25`, under-prepared disaster guardians `diligence = 0.50`, and no upstream causal distribution `causal_distribution = false, p_upstream = 0.0`) into `real_sq_world` (`sim/battery/real_sq_comparison.jl`), and restricted `wealth_gini` to live grown `slots` only (fixing the 50y zero-balance dormant-slot inflation). Both `:bf` (`real_bf_world`) and `:real_sq` (`real_sq_world`) share **identical** founders, biology, physical disasters (`pop_disasters`, differing only in institutional `diligence`), correlated media misconception (`misconception_σ = 1.5`), and full adversarial pressure (`deceit`, `frivolous`, `opportunists`, `model_collude = 0.25`, `supply_cartel = 1:6`, `withhold = 0.25`, `offshore = 7:16 @ 0.15`, `launder = 17:26 @ 0.20`, `splitters = 27:36`, `M5.colluders = 1:18`).
 
 - **7 levers added / wired in `real_sq_world` (probed individually in `sim/test/probe_p137_tests.jl`, `46/46`):**
@@ -6431,3 +6433,7 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 
 - **The people themselves already vote.** Since every grown person can act (UW16 step 3.5), each has a vote on the thresholds: 105, 96, 98 and 108 votes for as many adults in four living worlds after ten years (seeds 5501:5504), part votes only for those newly come of age, none by the dead or unborn. S17 is closed.
 - **An elected Administration is not in the sources.** Government is "expertise and impact weighted direct democracy" and "not a ruling body" (Government); the Administration makes and keeps laws and infrastructure, holds no veto, and is moved by the decisions people take (L106, L107). Delegated votes are temporary and retractable (L114), which is as close to an office as Benefuture comes. Nothing to build.
+
+### 8.293 limited liability in the status quo took nothing where it should take what is held (2027-01-02) finding, results to be run again
+
+`sq_limited_liability` (REAL-SQ v3, 8.287) is meant to cap a debit at what its bearer holds. A debit larger than the balance took nothing at all, and wiped any earlier debt: 5 held and 10 owed left 5, not 0. It now empties the account and leaves an earlier debt as it was (`limited_debit`, `P137`). Only `:real_sq` uses it, so no comparison with the older status quo is touched; **the `:real_sq` figures of 8.287 (ten and fifty years) were measured with the fault and stand unsupported until run again**, in which direction is not known.

@@ -94,6 +94,8 @@ jobs:
             TAG="${TAG}-gen"
           fi
           if [ "$(uname)" = Darwin ]; then   # where a slow or hung macOS probe is, said before the time limit ends it
+            # Ordering the instructions of the main loop takes LLVM over an hour on Apple silicon; the step moves no result.
+            export JULIA_LLVM_ARGS="-enable-misched=false"
             ( for m in 30 60; do
                 sleep 1800; echo "== still running after $m minutes"
                 sysctl -n hw.memsize vm.swapusage
