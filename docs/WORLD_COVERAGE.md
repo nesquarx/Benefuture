@@ -261,3 +261,19 @@ One world: `UnifiedParams(identity = IdentityParams(...), economy = true, fracta
 ### Unified world, phase D (2026-12-03; 8.204; `P81`)
 
 Closed-loop fractal governance: `soft_memberships(W, levels)` (`sim/src/unified.jl`) derives fractional cluster memberships from the measured interaction matrix `W`, `FractalParams(overlapping = true, ballots = true)` (`sim/src/fractal.jl`) tallies cluster votes using Lean `voting_weight` over `unified_vote_scale`-scaled member reputations and normalized impact shares while delegating child budgets by normalized cluster mass (`kid_mass`), and `UnifiedParams(..., scoped = true, settle = true)` (`unified_fractal_epoch!`) settles finest cluster balances into agents' purses via soft level-1 weights and coarser reserves back to the commons while writing scoped status bars (`unified_scope`, `unified_handover!`) back into `run_coupled`. Activated in `bf_unified()` (`sim/battery/long_horizon.jl`) after passing isolated (`16` seeds: `frac_seen = true`, `max_gap = 2.84e-14`, `ballots` `+0.0458 ± 0.0139`, `z = 3.30`) and 16-seed paired `:bf` non-inferiority gates (`max_lgap = 5.68e-14`, `max_sgap = 2.84e-14`, `0` NaNs, `0` degraded entries; `floor_u -0.16 ± 0.60`, `floor_h -0.48 ± 0.67`, `worst_drop +0.01 ± 0.06`, `gov_acc -0.005 ± 0.005`, `P81`).
+
+### Thresholds that change nothing in the living world, and why (2027-01-02)
+
+Twelve governed thresholds at a low and a high extreme, `:bf`, records-only models, seeds 6001 and 6002, ten and thirty years; a run counts as moved when balances, people or acts differ in any bit. A trace on two seeds, no claim of effect.
+
+| Threshold | Ten years | Thirty years | Why |
+|---|---|---|---|
+| `novel_threshold`, `novel_floor` | same | same | they judge newly formed domains, and **none forms in the living world**: all work lies in the four domains it starts with. A gap, not an idle rule (`UW26`) |
+| `ratchet_k`, `ratchet_margin`, `ratchet_horizon` | same | same | the bar rises only when enough models of a domain have a record long enough to clear it; few rival models arrive. Cause inferred from the rule, not traced |
+| `track_window`, `adv_track_floor` | same | moved at 200 | under `:decay` the larger of the two sets only how many peers' errors an audit compares; below 20 `track_window` has no effect |
+| `res_margin` | same | same | read only under `bar_rule = :murphy_margin`, the limiting case of 8.179 |
+| `traversal_decay` | same | same | the fallback for credit when attribution is not confident; 0 of about 1,200 outcomes a run needed it |
+| `judge_decay` | same | same | fades a judge's liability, and no verdict was overturned (liability 0, no restraint audited) |
+| `leg_th_drift`, `leg_th_floor` | same | same | the legacy funder's bar in the start-up phase lies below 1, and what it weighs is worth far more. Cause inferred, not traced |
+
+None is a candidate for tuning until the living world reaches it. `res_margin` belongs to a limiting case only.
