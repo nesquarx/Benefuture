@@ -4937,3 +4937,6 @@ include(joinpath(@__DIR__, "probe_p139_tests.jl"))
 
 # An appeal against a finding of deceit (P140): alone: julia -t 4 --project=sim sim/test/probe_p140.jl
 include(joinpath(@__DIR__, "probe_p140_tests.jl"))
+
+# Work teaches by one rule, however its plan is drawn (P141): alone: julia -t 4 --project=sim sim/test/probe_p141.jl
+include(joinpath(@__DIR__, "probe_p141_tests.jl"))

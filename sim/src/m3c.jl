@@ -993,7 +993,8 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
         end
         pl
     end
-    act_plan(r, μ, tp, a) = (pl = work_shape!(plan_with_mean(r, μ, headcount(tp)), μ, tp, a); cut!(pl.du, :plan); cut!(pl.dh, :plan); spare_plan(pl))
+    act_shape!(pl, μ, tp, a) = (work_shape!(pl, μ, tp, a); cut!(pl.du, :plan); cut!(pl.dh, :plan); pl)
+    act_plan(r, μ, tp, a) = spare_plan(act_shape!(plan_with_mean(r, μ, headcount(tp)), μ, tp, a))
     # G's screen: with `:screen` off, G reads the founders alone.
     # Floors and peaks are taken over the beings alive at the decision (8.47).
     function gchoose(st, plans, tp; fr_ok = nothing)
@@ -4264,7 +4265,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             empty!(tkeys); empty!(known_own)
             own_plans = ToyPlan[]
             for (a, l) in zip(proposers, leaves)
-                pl, kw, key = lw_make(LW, rng, a, l, skill(a, l), t, degrade!)
+                pl, kw, key = lw_make(LW, rng, a, l, skill(a, l), t, degrade!, pl -> act_shape!(pl, skill(a, l), t, a))
                 spare_plan(pl); kw === nothing || spare_plan(kw)
                 push!(own_plans, pl); push!(known_own, kw); push!(tkeys, key)
             end
@@ -4673,7 +4674,7 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
                         if LW === nothing
                             own_plans[j] = split!(a2, act_plan(rng, skill(a2, leaves[j]), t, a2))
                         else
-                            pl2, kw2, key2 = lw_make(LW, rng, a2, leaves[j], skill(a2, leaves[j]), t, degrade!)
+                            pl2, kw2, key2 = lw_make(LW, rng, a2, leaves[j], skill(a2, leaves[j]), t, degrade!, pl -> act_shape!(pl, skill(a2, leaves[j]), t, a2))
                             own_plans[j] = split!(a2, pl2); known_own[j] = kw2; tkeys[j] = key2
                         end
                         if ups[j] !== nothing

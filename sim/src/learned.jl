@@ -414,14 +414,15 @@ function lw_known(L::LearnedWorld, key::NTuple{4,Int}, mask::AbstractVector{Bool
 end
 
 """
-    lw_make(L, rng, a, l, μ, t; degrade) -> (plan, known, key)
+    lw_make(L, rng, a, l, μ, t, degrade, shape) -> (plan, known, key)
 
 A proposer's work: pick a technique, draw its true plan, and (modes `:average`, `:group`, `:distribution`) build the knowable plan from records, holding out beings
 (the true plan is zeroed there). In `:truth` the knowable plan is `nothing` (the model sees the plan, as before).
+`shape` is the world's rule for what work does to people (what each can learn from the actor); every plan passes it, whoever drew it (8.294).
 """
-function lw_make(L::LearnedWorld, rng, a::Integer, l::Integer, μ::Real, t::ToyParams, degrade = (m, s, r) -> nothing)
+function lw_make(L::LearnedWorld, rng, a::Integer, l::Integer, μ::Real, t::ToyParams, degrade = (m, s, r) -> nothing, shape = identity)
     key = lw_pick!(L, a, l)
-    plan = lw_plan(L, rng, μ, t, key)
+    plan = shape(lw_plan(L, rng, μ, t, key))
     L.p.mode == :truth && return (plan, nothing, key)
     known, held, _ = lw_known(L, key, touched(plan), degrade; size = lw_size(plan), t)
     if any(held)
