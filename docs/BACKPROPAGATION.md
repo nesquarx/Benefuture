@@ -6426,3 +6426,8 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 - **Gaming.** A friend's early report to get a liar cleared and the records settled needs seven misses in a row (1 in 128). Everyone appeals here; examiners in league with the convicted are not tried.
 - **Not built: disputes over the size of a charge.** Charges for harm are 8 to 9% over in the living world, and hearings cost 12% of the charges they review (8.289), so correcting them would cost more than it returns. They earn their place where charges are noisier or fall on the wrong person.
 - Candidate homes: L96 (`DisputeResolution`), Justice (Deliberation), Adversarial adaptation.
+
+### 8.292 two gaps in the coverage list were not gaps (2027-01-02) finding
+
+- **The people themselves already vote.** Since every grown person can act (UW16 step 3.5), each has a vote on the thresholds: 105, 96, 98 and 108 votes for as many adults in four living worlds after ten years (seeds 5501:5504), part votes only for those newly come of age, none by the dead or unborn. S17 is closed.
+- **An elected Administration is not in the sources.** Government is "expertise and impact weighted direct democracy" and "not a ruling body" (Government); the Administration makes and keeps laws and infrastructure, holds no veto, and is moved by the decisions people take (L106, L107). Delegated votes are temporary and retractable (L114), which is as close to an office as Benefuture comes. Nothing to build.
