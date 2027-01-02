@@ -196,5 +196,6 @@ def test_apply_fixes_the_mechanical_part_once(tmp_path):
     acts = json.loads(first[0])["acts"]
     assert [a["span"] for a in acts] == [SERENA["span"], ROLE_SPANS[0]]
     assert acts[0]["outcome_strength"] == "strong" and "credential" not in acts[1]
-    assert {json.loads(x)["category"] for x in first[1].splitlines()} == {"result_without_outcome", "role_outcome_unstated"}
+    assert acts[1]["outcome_text"] == "" and acts[1]["outcome_strength"] is None
+    assert {json.loads(x)["category"] for x in first[1].splitlines()} == {"result_without_outcome"}
     assert ap.main(args) == 0 and (bank.read_text(), queue.read_text()) == first

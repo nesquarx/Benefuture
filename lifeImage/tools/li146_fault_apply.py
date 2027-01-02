@@ -25,7 +25,6 @@ REASONS = {
     "fragment_act": "the words state no deed; drop, or widen the span to the deed",
     "result_without_outcome": "the words state a result; add its outcome domain and text, or confirm there is none",
     "act_of_another": "the subject is not the focus; make it actor other, or confirm the focus did it",
-    "role_outcome_unstated": "a role with no completion: its outcome is not stated in the words",
     "sense_suspect": "the domain sits far from the words; confirm the sense or replace it",
 }
 
@@ -40,7 +39,7 @@ def apply_row(row: dict[str, Any], sense: Any | None, counts: Counter[str]) -> l
             counts["acts_dropped"] += 1
             continue
         if fc.is_role_as_credential(act):
-            del act["credential"]
+            fc.remove_role_degree(act, str(row.get("text") or ""))
             counts["credentials_removed"] += 1
         if fc.fix_result_strength(act):
             counts["strength_set"] += 1
@@ -53,9 +52,6 @@ def apply_row(row: dict[str, Any], sense: Any | None, counts: Counter[str]) -> l
         if "result_without_outcome" not in found and fc.is_result_without_outcome({**act, "outcome_strength": None}) \
                 and act.get("outcome_strength") == "strong" and not act.get("outcome_text") and not act.get("credential"):
             found.append("result_without_outcome")
-        stated = str(act.get("outcome_text") or "")
-        if stated and stated not in str(row.get("text") or "") and fc.role_without_completion(str(act.get("span") or "")):
-            found.append("role_outcome_unstated")
         found = [(c, REASONS[c]) for c in found]
         for f in (sense.flags(act) if sense is not None else []):
             found.append(("sense_suspect", f"{REASONS['sense_suspect']}: {f['slot']} {f['domain']} cos {f['cos']} rank {f['rank']}"))

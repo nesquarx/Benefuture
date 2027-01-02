@@ -693,7 +693,7 @@ def extract_paragraph(
         all_new_domains.extend(norm.pop("new_domains", []))
         out_acts.append(norm)
 
-    out_acts = fault_checks.normalise_acts(out_acts, str(para_row.get("focus") or ""))
+    out_acts = fault_checks.normalise_acts(out_acts, str(para_row.get("focus") or ""), para_text)
     min_confs = [a["min_confidence"] for a in out_acts if a.get("actor") == "focus"]
     para_min_conf = round(min(min_confs), 3) if min_confs else 1.0
     para_needs_review = any(a.get("needs_review") for a in out_acts) or not focus_acts

@@ -105,6 +105,16 @@ def is_role_as_credential(act: dict[str, Any]) -> bool:
             and role_without_completion(str(act.get("span") or "")))
 
 
+def remove_role_degree(act: dict[str, Any], text: str) -> None:
+    """Removes a degree read from a role, with what rested on it: the "strong" (conferred) outcome where no outcome domain is
+    placed, and outcome words that are not the text's own."""
+    del act["credential"]
+    if not (act.get("relations") or {}).get("outcome") and act.get("outcome_strength") == "strong":
+        act["outcome_strength"] = None
+    if str(act.get("outcome_text") or "") not in text:
+        act["outcome_text"] = ""
+
+
 # --- D: a result with no outcome
 _RESULT_RX = re.compile(
     r"(?<!to )(?<!to be )\b(?:won|wins?|winning|defeated|lost|finished\s+(?:first|second|1st|2nd)|flopped|awarded|elected)\b"
@@ -200,7 +210,7 @@ def flags(act: dict[str, Any], focus: str) -> list[str]:
     return found
 
 
-def normalise_acts(acts: list[dict[str, Any]], focus: str) -> list[dict[str, Any]]:
+def normalise_acts(acts: list[dict[str, Any]], focus: str, text: str = "") -> list[dict[str, Any]]:
     """The mechanical part of each fix, as the extractor applies it: a fragment with no relation is dropped (never a row's
     last act), a role's degree is removed, a result's strength is set where the verb fixes it; what needs judgment is marked."""
     out: list[dict[str, Any]] = []
@@ -208,7 +218,7 @@ def normalise_acts(acts: list[dict[str, Any]], focus: str) -> list[dict[str, Any
         if is_fragment(act) and not _placed(act) and (out or i + 1 < len(acts)):
             continue
         if is_role_as_credential(act):
-            del act["credential"]
+            remove_role_degree(act, text)
         judged = [c for c in flags(act, focus) if c in ("fragment_act", "result_without_outcome", "act_of_another")]
         fix_result_strength(act)
         if judged:

@@ -21,20 +21,25 @@ class SenseScorer:
 
             from lifeimage import li146_extractor as ext
 
-            embedder = SentenceTransformer(model_name or ext.DEFAULT_EMBEDDER, device="cpu")
+            import torch
+
+            # float32: the checkpoint's bfloat16 is several times slower on CPU and rounds the scores more coarsely
+            embedder = SentenceTransformer(model_name or ext.DEFAULT_EMBEDDER, device="cpu",
+                                           model_kwargs={"torch_dtype": torch.float32})
         self.embedder = embedder
         nodes = {str(n["id"]): n for n in graph.get("nodes") or [] if isinstance(n, dict) and n.get("id")}
         self.ids = sorted(nodes)
         self.pos = {n: i for i, n in enumerate(self.ids)}
         docs = [f"{nodes[i].get('label') or i}. {nodes[i].get('description') or ''}" for i in self.ids]
-        self.docs = np.asarray(embedder.encode(docs, normalize_embeddings=True), dtype=np.float32)
+        # one text at a time: padding in a batch shifts the last digits, so a score would depend on its neighbours
+        self.docs = np.asarray(embedder.encode(docs, normalize_embeddings=True, batch_size=1), dtype=np.float32)
         self._cache: dict[str, Any] = {}
 
     def _encode(self, spans: list[str]) -> None:
         new = sorted(set(spans) - set(self._cache))
         if new:
             kw = {"prompt_name": "query"} if "query" in (getattr(self.embedder, "prompts", None) or {}) else {}
-            for span, vec in zip(new, self.embedder.encode(new, normalize_embeddings=True, **kw)):
+            for span, vec in zip(new, self.embedder.encode(new, normalize_embeddings=True, batch_size=1, **kw)):
                 self._cache[span] = vec
 
     def prime(self, records: list[dict[str, Any]]) -> None:
