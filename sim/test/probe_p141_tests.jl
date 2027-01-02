@@ -13,7 +13,7 @@ end
         w = Base.invokelatest(P141_LH.world, 1; arm = :bf, stress = :stressed, steps = 24, decisions = 12)
         e = w.econ
         m = modes[i]
-        q = m == :none ? e : M3cParams((f == :learned ? LearnedParams(mode = m, tech_sd = 1.0) : getfield(e, f) for f in fieldnames(M3cParams))...)
+        q = M3cParams((f == :learned ? (m == :none ? nothing : LearnedParams(mode = m, tech_sd = 1.0)) : getfield(e, f) for f in fieldnames(M3cParams))...)
         tr = BenefutureSim.run_coupled(q, w.gov; seed = 1, epoch = 24, coupled = true, m5_decisions = 12, continuous = true, unified = w.unified)
         z = tr.econ_trace.pop.levels
         out[i] = (fall = maximum(l.fall_max for l in z), rise = z[end].median_u - z[1].median_u, peak = z[end].peak_u - z[1].peak_u)

@@ -6464,7 +6464,8 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 | not behind on happiness (0.5) | ahead on both | held |
 
 - **What ignorance costs.** Within `:bf`, records against true effects in the same world: 2.6% fewer acts, floor and median of understanding -0.23 and -0.11 levels, median happiness -0.45. Small: most of what Benefuture does here does not rest on its models being right about each plan.
-- **No default moved on this run.** The end state keeps no toy assumptions, and a model that knows the true effect is one, so records-only is the candidate default [P]; fifty years decide (COORDINATION, UW24b).
+- **Fifty years** ([`uw24b_fifty.csv`](../sim/battery/results/uw24b_fifty.csv), 32 fresh paired seeds 5729:5760; predictions and rule fixed before). By records `:bf` leads on the median of understanding by +0.58 levels [0.40, 0.77] and on the floor of happiness by +0.74 [0.02, 1.46]; its lead on the floor of understanding, +0.24 [-0.12, 0.59], is not shown (missed; by true effects +0.26 [0.05, 0.47]). Within `:bf`, records cost a fifth of the acts and less than half a level on every floor and median (intervals inside -0.43 to +0.55). **Both conditions hold, so predicting from records is the living world's default in both arms.** Results from before keep their setting (`records = false`).
+- **Before the fifty years no default moved.** The end state keeps no toy assumptions, and a model that knows the true effect is one, so records-only was the candidate default; fifty years decided.
 - **Where the median's lead goes (read after the fact on 21 of the same seeds, [`uw24_trace.csv`](../sim/battery/results/uw24_trace.csv); a lead, not a cause).** Each act teaches about as much in either arm. What differs is who acts: `:bf` spreads work over 17 to 18 more people (z > 10), and those acting know less than in the status quo, by 0.22 levels where models know true effects (z -2.8) and by 0.57 where they know records (z -3.7). Work lifts nobody past its actor (8.261), so those in the middle have less to learn from it; where true effects are known, more acts make up for it.
 - Candidate homes: [CLAIMS](CLAIMS.md), README, [WORLD_COVERAGE](WORLD_COVERAGE.md).
 
@@ -6480,4 +6481,21 @@ No level of understanding or happiness, nor harm's peak, is worse at z = 2, so t
 - **Kept from 8.258:** the stages, harm before benefit, the most one hypothesis may draw, order by what is learned per resource.
 - **Gaming (before code).** *Promising much:* a declared good is never read, only measured ones. *A flood of empty ideas:* each failure lowers what the next from the same proposer may bring. *Draining the commons before a disaster:* kept money gains worth as it thins, so trials stop first. *Hiding injuries:* a crime, as in 8.258.
 - **Predictions** and the measurement are fixed in COORDINATION (UW25) before code.
+- **Built** on `wip/uw25-trials` (Lean `trial_prize_ref`, `commons_kept_ref`, `trial_funded_ref`; theorems `kept_at_least_itself`, `kept_worth_rises_as_commons_thins`, counterexample `fixed_cap_ignores_claims`; probe `P142`). Not merged: it waits for the question below.
+- **Measured** (living world with uncovered acts, ten years, 32 paired seeds 5801:5832). The last column was added after the third had been read, so it is a lead until fresh seeds confirm it:
+
+| | No funding | Cap of 40 (8.282) | Balance, an injury weighs as any harm | Balance, an injury accepted weighs no more than a good its size |
+| :--- | :--- | :--- | :--- | :--- |
+| commons' income spent | 0 | 58% | 0.01% | 27% |
+| worthwhile acts in use, of 4.3 | 0 | 1.5 | 0 | 1.6 |
+| people injured in trials | 5.5 | 40 | 5.5 | 10 |
+| happiness, floor, against no funding | | +8.3 [5.2, 11.4] | -0.1 [-0.2, 0.1] | +9.3 [5.9, 12.8] |
+| happiness, median | | +8.7 [5.9, 11.5] | 0.0 [0.0, 0.1] | +9.4 [5.9, 12.9] |
+| deepest fall of one person, points worse | | 5.2 [3.0, 7.3] | 0.0 | 3.0 [1.5, 4.6] |
+
+- **Predictions, for the rule as registered** (third column): (1) beats no funding, **missed**; (2) within 2 points of the cap, **missed**; (3) 15 to 60% of income, **missed**; (4) **not tested**, the heavier disasters were set where the living world does not read them; (5) nothing harmful in use, held, with nothing in use; (6) **not testable**, nothing was funded. By the rule fixed beforehand the default stays off.
+- **Why.** A deep harm weighs far more than its size: one injury of 30 points counts as 3,371, a good of 30 points as 25. An untested idea is worth some 270 to 550 to 120 people over ten years, so about 1,700 people would have to gain before a first trial pays.
+- **The claims side is untested:** in the living world nothing asked the commons for uninsured harm, so kept money was worth only itself.
+- **A flood** of five empty ideas a month takes 30% off worthwhile acts in the last column, more than the fifth predicted.
+- **For the author [OPEN].** Does an injury a volunteer knowingly risked weigh as any other harm, or less? No ruling covers it: 8.258 asks for informed volunteers and harm judged before benefit, L141 for informed consent, and neither says what consent does to the weight.
 - Candidate homes: Benefuture currency (Commons), Resource efficiency (surplus), L83 or L84.
