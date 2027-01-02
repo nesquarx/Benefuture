@@ -1,0 +1,50 @@
+{"task_id": "placement_judge:3546435631811a5a", "verdict": "remove", "confident": true, "note": "Venue is a university for study; faculty service is wrong, no alternative is a study venue."}
+{"task_id": "placement_judge:ce36e0784d6ec9c2", "verdict": "replace:f.housing_and_community_r_d", "confident": false, "note": "Form is project work improving social housing, not shelter itself."}
+{"task_id": "placement_judge:b306270b23419c30", "verdict": "replace:f.quality_reliability_risk_safety", "confident": false, "note": "Chief of Safety manages hazards; no research stated."}
+{"task_id": "placement_judge:d72f77ac8912d79b", "verdict": "remove", "confident": true, "note": "No venue stated; horse care is not a setting."}
+{"task_id": "placement_judge:b3acdeb1967b1623", "verdict": "keep", "confident": true, "note": "Marriage is the state the wedding leaves them in."}
+{"task_id": "placement_judge:5139eb3e5883bc77", "verdict": "replace:c.gifts_exchange", "confident": false, "note": "Jerseys swapped between players; the exchange is what is involved."}
+{"task_id": "placement_judge:c850b25f0d2aedfe", "verdict": "replace:c.incarceration", "confident": true, "note": "Being detained, charged and jailed."}
+{"task_id": "placement_judge:da1e7ae6b342f182", "verdict": "replace:f.public_speaking", "confident": true, "note": "Choosing words while speaking, not studying style."}
+{"task_id": "placement_judge:dad92d312b06c34e", "verdict": "replace:f.chess", "confident": true, "note": "Played a chess tournament."}
+{"task_id": "placement_judge:764a29a09ec1d701", "verdict": "replace:s.public", "confident": false, "note": "Humanitarian law articles, not civil rights."}
+{"task_id": "placement_judge:7c76cfe5181ae554", "verdict": "keep", "confident": false, "note": "Wastewater treatment is a leading research topic."}
+{"task_id": "placement_judge:5e5066fab5b9810c", "verdict": "replace:f.diplomatic_relations_and_foreign_affairs", "confident": false, "note": "Urging nations toward diplomacy, not NGO campaigning."}
+{"task_id": "placement_judge:58d85f6f5d6a96c2", "verdict": "keep", "confident": false, "note": "Commercial wing; selling is the nearest fit."}
+{"task_id": "placement_judge:9b810d86b6fd6e40", "verdict": "keep", "confident": false, "note": "Bengali society and culture is the subject."}
+{"task_id": "placement_judge:7a0d35480dcf87b9", "verdict": "replace:f.perfume", "confident": true, "note": "Content is perfumery, not school curricula."}
+{"task_id": "placement_judge:632ef3b8e3609c4b", "verdict": "replace:f.writing", "confident": true, "note": "A private letter, not a publication."}
+{"task_id": "placement_judge:3829a6350725acd9", "verdict": "replace:c.death_dying", "confident": false, "note": "Span states dying; illness is outside it."}
+{"task_id": "placement_judge:bb5a961f787a8210", "verdict": "replace:f.radiological_technology_ultrasound", "confident": false, "note": "Operated X-ray units at field hospitals, not as medical specialist."}
+{"task_id": "placement_judge:9381f4ce34028e67", "verdict": "replace:f.renting_a_home", "confident": true, "note": "Renting rooms from landlords."}
+{"task_id": "placement_judge:6a39f80d821edb09", "verdict": "replace:f.metalcraft_and_metalworking", "confident": false, "note": "Wrought iron artisan work."}
+{"task_id": "placement_judge:6da26d85645cd084", "verdict": "replace:f.unemployment", "confident": false, "note": "Worked with unemployed on federal projects; forestry not stated."}
+{"task_id": "placement_judge:971df377ab75305e", "verdict": "replace:c.performing_arts", "confident": false, "note": "Award for film acting, not watching films."}
+{"task_id": "placement_judge:fdacca11e68ce23d", "verdict": "replace:f.general_inpatient_care", "confident": false, "note": "Acute care hospital setting, not nursing practice."}
+{"task_id": "placement_judge:b5c44fb248509c73", "verdict": "replace:c.mathematics", "confident": true, "note": "Letters to mathematicians about mathematical work."}
+{"task_id": "placement_judge:abcd01f5a4f34270", "verdict": "keep", "confident": false, "note": "Humanitarian relief mission; no travel alternative fits."}
+{"task_id": "placement_judge:3d44655bdb45cf0a", "verdict": "replace:f.chess", "confident": true, "note": "The match is a chess match."}
+{"task_id": "placement_judge:a9769f3cfe7c6a9c", "verdict": "replace:f.decision_making", "confident": false, "note": "The act is declining, not playing."}
+{"task_id": "placement_judge:ae998c6aebaca9d9", "verdict": "replace:f.mapping_and_land_surveying", "confident": true, "note": "Cartographer and engraver of maps, not sign painter."}
+{"task_id": "placement_judge:872a5d703738db6a", "verdict": "replace:f.firefighters", "confident": true, "note": "Finest fit for firefighter."}
+{"task_id": "placement_judge:73303a5c1a779b64", "verdict": "replace:f.primary_education_programmes", "confident": false, "note": "Ages six to twelve are primary, not early childhood."}
+{"task_id": "placement_judge:1307a15f26a6372e", "verdict": "replace:f.model", "confident": true, "note": "Modelling career."}
+{"task_id": "placement_judge:5eed8317ec4dbcef", "verdict": "replace:f.academic_research", "confident": false, "note": "Director of Research; span states no medicine."}
+{"task_id": "placement_judge:74fe9d5acbe71030", "verdict": "keep", "confident": true, "note": "Composition lessons."}
+{"task_id": "placement_judge:2d10a8651363aec1", "verdict": "replace:c.civil_society_advocacy", "confident": true, "note": "Speaking out to campaign against HIV, not combat."}
+{"task_id": "placement_judge:5c903865bcd3dfcb", "verdict": "replace:f.writing_books_and_scripts_for_publicatio", "confident": true, "note": "Author writing books and articles, not press operations."}
+{"task_id": "placement_judge:1daf1a8f7ea9b283", "verdict": "replace:f.writing_books_and_scripts_for_publicatio", "confident": true, "note": "Writing a script for a programme."}
+{"task_id": "placement_judge:9ae82eee2b9f7997", "verdict": "replace:f.advising_consulting", "confident": false, "note": "Advice to organisations, financial and non-financial."}
+{"task_id": "placement_judge:9cb56ec4118cc5f7", "verdict": "replace:f.faculty", "confident": true, "note": "Professor at a university."}
+{"task_id": "placement_judge:b203435054caf5f9", "verdict": "replace:c.it_operations", "confident": false, "note": "Running wikis and infrastructure services."}
+{"task_id": "placement_judge:1b44b630e6b20dad", "verdict": "replace:f.discrimination", "confident": false, "note": "Generalising about groups, not identifying with one."}
+{"task_id": "placement_judge:62f646615379a6c3", "verdict": "remove", "confident": false, "note": "Meeting a producer is not directing; no meeting alternative."}
+{"task_id": "placement_judge:05c564a9e6bc44e8", "verdict": "replace:f.advocacy_group", "confident": false, "note": "The act is advocating; wine science is the topic."}
+{"task_id": "placement_judge:57fe4122cf10acf8", "verdict": "replace:c.retail_work", "confident": true, "note": "Opening a shop."}
+{"task_id": "placement_judge:4d19c188aa9627de", "verdict": "replace:f.philanthropic_founding_and_giving", "confident": true, "note": "Founded a foundation."}
+{"task_id": "placement_judge:002e01f1b12e8cf7", "verdict": "replace:f.model", "confident": false, "note": "Featured in a beauty editorial as a model."}
+{"task_id": "placement_judge:ca3a81137c79aca1", "verdict": "replace:f.chess", "confident": true, "note": "A lost chess game."}
+{"task_id": "placement_judge:055a4a491cdf723b", "verdict": "replace:f.faculty", "confident": false, "note": "Researcher and lecturer role is faculty work."}
+{"task_id": "placement_judge:76097f941a33b12c", "verdict": "replace:f.traditional_and_complementary_medicine_study", "confident": true, "note": "Studied a traditional Chinese medicine herb."}
+{"task_id": "placement_judge:21d2213680874059", "verdict": "replace:c.coming_of_age", "confident": false, "note": "Graduating, not career development."}
+{"task_id": "placement_judge:efadf9aa04f1f6b6", "verdict": "replace:f.attending_conference_meeting_training", "confident": false, "note": "Conferences are the venue, not an international organisation."}
