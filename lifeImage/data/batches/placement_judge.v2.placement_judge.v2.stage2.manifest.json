@@ -1,0 +1,910 @@
+{
+ "batches": [
+  "placement_judge.v2.placement_judge.v2.stage2.part0.jsonl",
+  "placement_judge.v2.placement_judge.v2.stage2.part1.jsonl",
+  "placement_judge.v2.placement_judge.v2.stage2.part2.jsonl",
+  "placement_judge.v2.placement_judge.v2.stage2.part3.jsonl"
+ ],
+ "tasks": {
+  "placement_judge:c59b6c6dd8cbf915": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.karol_olgierd_borchardt.p0",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "c.linguistics_literature",
+   "span": "wrote maritime-themed short stories",
+   "text_hash": "63d29f9129ca8e14"
+  },
+  "placement_judge:aadc4bc3929881ab": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "src.orcid_cv_10k.0009-0000-6868-1656.named",
+   "act_index": 2,
+   "slot": "setting",
+   "domain": "f.community_organization",
+   "span": "Held role: Fellow at Royal College of Surgeons in Ireland (2023–2023)",
+   "text_hash": "2687589dc95b345b"
+  },
+  "placement_judge:a023fc742902e348": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_128015",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "c.performing_arts",
+   "span": "starred in F is for Family",
+   "text_hash": "404d9c40c5983162"
+  },
+  "placement_judge:2557b6db6d2b68c0": {
+   "file": "data/library/li146/samples_local_qwen35b_batch8.jsonl",
+   "row_id": "wiki_tr.nadia_murad.p10",
+   "act_index": 3,
+   "slot": "form",
+   "domain": "f.victimology_and_victim_support",
+   "span": "Murad has reached out to refugee and survivor communities, listening to testimonies of victims of trafficking and genocide",
+   "text_hash": "d3979385ee3d23f6"
+  },
+  "placement_judge:ef5cba37181114aa": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.grace_f_kaercher.p0",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.court_stenography_and_verbatim_transcription",
+   "span": "Kaercher's career as a court reporter spanned 28 years from 1923 to 1935 and again from 1939 to 1955",
+   "text_hash": "b5f95f701c683e2f"
+  },
+  "placement_judge:8a84cef41023a567": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "wiki_ec.jean_charles_boisset.p1",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.oenology_and_wine_science",
+   "span": "When a young Boisset visited Buena Vista Winery, in California, with his sister and grandparents, the 11 year old Boisset shared with his family that he wanted to live in the United States one day.",
+   "text_hash": "788d09b9de04952e"
+  },
+  "placement_judge:67152626a63bcf2b": {
+   "file": "data/library/li146/samples_local_qwen35b_batch9.jsonl",
+   "row_id": "wiki_tr.george_washington_carver.p18",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "c.business_administration",
+   "span": "which he had headed for more than 10 years by then",
+   "text_hash": "65f0e98bbdb637a8"
+  },
+  "placement_judge:e96afc3613f2fc4d": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_67257",
+   "act_index": 1,
+   "slot": "setting",
+   "domain": "f.university_hospital_nursing_practice",
+   "span": "Dr. Cohen is affiliated with Washington Hospital Center and Washington Hospital Center.",
+   "text_hash": "7c4b37396ea3c507"
+  },
+  "placement_judge:1a1ccc4539059d06": {
+   "file": "data/library/li146/samples_local_qwen35b_batch10.jsonl",
+   "row_id": "src.orcid_fp.0009-0001-0278-0990",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.engineering_professional",
+   "span": "apply my technical knowledge, academic qualifications, and engineering skills",
+   "text_hash": "a152cbce5ac1dfec"
+  },
+  "placement_judge:53efb6d72df0e061": {
+   "file": "data/library/li146/samples_local_qwen35b_batch7.jsonl",
+   "row_id": "wiki_tr.desmond_tutu.p12",
+   "act_index": 10,
+   "slot": "form",
+   "domain": "f.school_report_card",
+   "span": "took his national exams in late 1950",
+   "text_hash": "d21df34d8326077f"
+  },
+  "placement_judge:1f59658f2b68eb48": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "mund_tr.orcid_0000_0002_2369_7045.p6",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.working",
+   "span": "Working on Computer simulation for materials design as a professor",
+   "text_hash": "a8a496ad706673cd"
+  },
+  "placement_judge:88ee8bfebcec4859": {
+   "file": "data/library/li146/samples_local_qwen35b_batch9.jsonl",
+   "row_id": "wiki_tr.john_dewey.p56",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "c.teaching_profession",
+   "span": "Dewey holds the profession of teaching in high esteem",
+   "text_hash": "7185c54a1831ce83"
+  },
+  "placement_judge:bcb178a84df46ab7": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "li146.bias_in_bios_test_0.0",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.econometrics_economics",
+   "span": "Previously, he has worked as an Assistant Professor of Economics at the University of Chicago, Graduate School of Business and also, as a consultant for the World Bank",
+   "text_hash": "f73d375b35041e68"
+  },
+  "placement_judge:4ffd0db5236f5fb7": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "src.orcid_cv_10k.0009-0001-2315-5457.headless",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.nursing_care_work",
+   "span": "Held role: Senior Nurse at University Hospitals Plymouth NHS Trust (2024–present)",
+   "text_hash": "a301c2b74b5568dc"
+  },
+  "placement_judge:895401292bebf4f0": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "src.orcid_cv_10k.0009-0007-2648-4735.named",
+   "act_index": 3,
+   "slot": "form",
+   "domain": "f.library_and_information_work",
+   "span": "Held role: Assistant Librarian at Faisal Institute of Health Sciences (2016–2017)",
+   "text_hash": "ced8d4f8a1ec45c3"
+  },
+  "placement_judge:07fb6e395923e1b3": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "wiki_ec.byron_foulger.p0",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "c.performing_arts",
+   "span": "performed in hundreds of stage, film, and television productions",
+   "text_hash": "45db49c7f6641467"
+  },
+  "placement_judge:44b4f5770ccf6e61": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "li146.sam_walton.12",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.activity_estate_purchasing_real_related_selling",
+   "span": "Walton, his wife, Helen, and his father-in-law managed to negotiate the purchase of a new location on the downtown square of Bentonville, Arkansas",
+   "text_hash": "22ba3ce235e047f2"
+  },
+  "placement_judge:d8ad68f345251b28": {
+   "file": "data/library/li146/samples_local_qwen35b_batch8.jsonl",
+   "row_id": "wiki_tr.ruth_bader_ginsburg.p12",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.gender",
+   "span": "she argued six gender discrimination cases before the Supreme Court between 1973 and 1976, winning five",
+   "text_hash": "9b54466d91cdd0b3"
+  },
+  "placement_judge:be6edbe5aa26dcea": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.jean_charles_boisset.p2",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.activity_estate_purchasing_real_related_selling",
+   "span": "purchased his first winery, Lyeth Estates",
+   "text_hash": "ae8cf3cd26c401b9"
+  },
+  "placement_judge:74764dc7a5866e43": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.harvey_littleton.p0",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.pottery_and_ceramic_ware_making",
+   "span": "gaining recognition first as a ceramist",
+   "text_hash": "d77da103bbc0d7d2"
+  },
+  "placement_judge:18d3e6d2d4aec497": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.gifford_pinchot.p2",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.forestry",
+   "span": "becoming the head of the Pennsylvania's forestry division under Governor William Cameron Sproul",
+   "text_hash": "d1c7719655eb4fbb"
+  },
+  "placement_judge:019a7975c621abb2": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.ibn_inabah.p0",
+   "act_index": 0,
+   "slot": "setting",
+   "domain": "f.region_middle_east_north_africa",
+   "span": "was a Shiite historian and genealogist",
+   "text_hash": "988dea71c351a03e"
+  },
+  "placement_judge:c887971a6ccd8fd7": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "src.orcid_cv_10k.0000-0002-1795-0139.named",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.faculty",
+   "span": "Held role: Faculty and Secretary of International Exchange & Cooperation at Wuhan Textile University - Nanhu Campus (2021–present)",
+   "text_hash": "edd1b6b28b7984cd"
+  },
+  "placement_judge:7acd247f77c76a03": {
+   "file": "data/library/li146/samples_local_qwen35b_beneficiary_batch15.jsonl",
+   "row_id": "wiki_tr.salman_khan.p4",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.muhajirun",
+   "span": "immigrated to Indore State, Indore Residency (now in Madhya Pradesh), British India in the mid-1800s",
+   "text_hash": "6b514c5e071cdcdc"
+  },
+  "placement_judge:1ecf960879a9bf39": {
+   "file": "data/library/li146/samples_local_neon_batch2.jsonl",
+   "row_id": "wiki_tr.mother_teresa.p28",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "c.religious_community",
+   "span": "she and her sisters abruptly left the city in 1973.",
+   "text_hash": "6012879d230ecb6e"
+  },
+  "placement_judge:30c2d196cfa9b4fa": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "untgt.global_voices.553d04f0286e",
+   "act_index": 3,
+   "slot": "form",
+   "domain": "c.welfare_benefits",
+   "span": "We get no fishing cards or government aid.",
+   "text_hash": "a5ef6580382610f4"
+  },
+  "placement_judge:002b27f12224c40d": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "wiki_tr.mircea_eliade.p61",
+   "act_index": 1,
+   "slot": "content",
+   "domain": "f.subculture_youth",
+   "span": "I am convinced that, within ten years, the young revolutionary generation shan't be behaving as does today the noisy minority of Western contesters",
+   "text_hash": "f1cdb229db8ee3b2"
+  },
+  "placement_judge:4d09535ba885f86b": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "src.orcid_cv_10k.0000-0003-0919-0106.named",
+   "act_index": 3,
+   "slot": "form",
+   "domain": "f.armed_commissioned_force_officer",
+   "span": "Held role: Operations Commander at Spanish Air and Space Force: 43rd Firefighting Squadron (1998–2024)",
+   "text_hash": "69460d42b6f303e0"
+  },
+  "placement_judge:ba95b0af916292f5": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.elizabeth_twining.p0",
+   "act_index": 3,
+   "slot": "form",
+   "domain": "f.book_contract_and_published_novel",
+   "span": "Illustrations of the Natural Order of Plants, which was published between 1849 and 1855",
+   "text_hash": "9b91e14009abfad3"
+  },
+  "placement_judge:030c1b1cc4ad2499": {
+   "file": "data/library/li146/samples_local_qwen35b_batch8.jsonl",
+   "row_id": "wiki_tr.salman_khan.p23",
+   "act_index": 3,
+   "slot": "form",
+   "domain": "f.creative_advertising_work",
+   "span": "Khan has been the brand ambassador of BMC's Open Defecation Free drive since 2016",
+   "text_hash": "78ae36f08e28ba4e"
+  },
+  "placement_judge:3231458dbc487132": {
+   "file": "data/library/li146/samples_local_qwen35b_batch14.jsonl",
+   "row_id": "wiki_tr.toni_morrison.p29",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.futures_studies_and_scenario_planning",
+   "span": "She cautioned against the misuse of history to diminish expectations of the future",
+   "text_hash": "16eb8ea4c328c629"
+  },
+  "placement_judge:1f2b478b754a280c": {
+   "file": "data/library/li146/samples_local_qwen35b_batch12.jsonl",
+   "row_id": "src.orcid_cv.0009-0006-7880-8538.named",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.academic_research",
+   "span": "BSC political Science at University of Maiduguri (2016–2021)",
+   "text_hash": "82cb4650eaf5866b"
+  },
+  "placement_judge:e38cc73785fe8ab4": {
+   "file": "data/library/li146/samples_local_qwen35b_batch8.jsonl",
+   "row_id": "wiki_tr.desmond_tutu.p70",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.caring_children_helping_nonhh",
+   "span": "To help combat child trafficking, in 2006 Tutu launched a global campaign, organised by the aid organisation Plan, to ensure that all children are registered at birth.",
+   "text_hash": "e9f161acfdea51d1"
+  },
+  "placement_judge:3c5def2c9eff53b7": {
+   "file": "data/library/li146/samples_local_qwen35b_batch11.jsonl",
+   "row_id": "src.orcid_fp.0009-0009-0016-7787",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.social_work",
+   "span": "I am a qualified and registered Social Worker and Social Auxiliary Worker",
+   "text_hash": "a54953c4fc104c25"
+  },
+  "placement_judge:a9c116d0c8903672": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "src.orcid_cv_10k.0009-0004-5192-1579.named",
+   "act_index": 1,
+   "slot": "setting",
+   "domain": "c.charity_giving",
+   "span": "Held role: Consultant optometrist and vision Therapist at Dr. Shroff’s Charity Eye Hospital (2000–present)",
+   "text_hash": "dd5bf7ea1e30837d"
+  },
+  "placement_judge:2fe1408e07c7dfcf": {
+   "file": "data/library/li146/samples_local_qwen35b_batch7.jsonl",
+   "row_id": "wiki_tr.harriet_tubman.p1",
+   "act_index": 2,
+   "slot": "form",
+   "domain": "f.oneiromancy_and_dream_interpretation",
+   "span": "she ascribed to premonitions from God",
+   "text_hash": "22bcec7edf129df9"
+  },
+  "placement_judge:65fde112a9990469": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.john_edward_sowerby.p0",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.artistic_creating_instructive_material_visual",
+   "span": "in 1841 produced his first work—the plates for his father's Illustrated Catalogue of British Plants",
+   "text_hash": "4964f9b9bc1536b1"
+  },
+  "placement_judge:7c273711e84ef92f": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.richard_tobin.p0",
+   "act_index": 4,
+   "slot": "form",
+   "domain": "f.musical_instrument_making_and_tuning",
+   "span": "never did Antonio Stradivari cut better",
+   "text_hash": "3918f2f1286c35ca"
+  },
+  "placement_judge:e3295abce0a95121": {
+   "file": "data/library/li146/samples_local_qwen35b_batch14.jsonl",
+   "row_id": "wiki_tr.frida_kahlo.p1",
+   "act_index": 2,
+   "slot": "setting",
+   "domain": "c.school_education",
+   "span": "Kahlo had been a promising student headed for medical school",
+   "text_hash": "15ea6259d4ddc045"
+  },
+  "placement_judge:a48863ddf51ce014": {
+   "file": "data/library/li146/samples_local_qwen35b_beneficiary_batch15.jsonl",
+   "row_id": "wiki_tr.harriet_tubman.p56",
+   "act_index": 3,
+   "slot": "content",
+   "domain": "c.family_ties",
+   "span": "her humanitarian work for her family and the formerly enslaved",
+   "text_hash": "f66e4e37d2fc68af"
+  },
+  "placement_judge:d8926641a53e59bf": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "mund_tr.orcid_0000_0002_4238_9822.p1",
+   "act_index": 2,
+   "slot": "form",
+   "domain": "f.research_methodology_and_experimental_design",
+   "span": "novel jet substructure measurements",
+   "text_hash": "4c9aa5899168c2f8"
+  },
+  "placement_judge:8bd49f8ba54d1b93": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "wiki_tr.paul_farmer.p14",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.diplomatic_relations_and_foreign_affairs",
+   "span": "Farmer was named United Nations Deputy Special Envoy to Haiti",
+   "text_hash": "bce43ed37b02a2f1"
+  },
+  "placement_judge:25cee9c23e595de1": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.ben_swain.p0",
+   "act_index": 0,
+   "slot": "setting",
+   "domain": "f.as_exercise_job_part_sport",
+   "span": "Swain took part in the Men's 3m Springboard Synchronized event with Nicholas Robinson-Baker",
+   "text_hash": "8c4b0ac7f00577c5"
+  },
+  "placement_judge:45f038de3657d321": {
+   "file": "data/library/li146/samples_local_qwen35b_batch13.jsonl",
+   "row_id": "wiki_tr.mircea_eliade.p197",
+   "act_index": 8,
+   "slot": "form",
+   "domain": "f.antisemitism",
+   "span": "Eliade said in 1939",
+   "text_hash": "d2d3310c0516a51c"
+  },
+  "placement_judge:a6b0c847ae0efdd6": {
+   "file": "data/library/li146/samples_local_neon_batch2.jsonl",
+   "row_id": "mund_tr.bias_in_bios_test_243.p0",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.cooking",
+   "span": "She has been a Food for Life instructor with PCRM since 2012",
+   "text_hash": "820ae0df43bf49e8"
+  },
+  "placement_judge:f310c651dce0e974": {
+   "file": "data/library/li146/samples_local_neon_batch4.jsonl",
+   "row_id": "wiki_tr.cicely_saunders.p18",
+   "act_index": 1,
+   "slot": "content",
+   "domain": "f.euthanasia",
+   "span": "she also argued that it is never needed, because effective pain control is always possible",
+   "text_hash": "885b51747d17e497"
+  },
+  "placement_judge:4f755c031a9b2a94": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "mund_tr.orcid_0000_0002_2369_7045.p6",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.chemistry_material",
+   "span": "working on Hydrates",
+   "text_hash": "a8a496ad706673cd"
+  },
+  "placement_judge:86190232b58df43c": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.john_edward_betts.p1",
+   "act_index": 2,
+   "slot": "form",
+   "domain": "c.entrepreneurship",
+   "span": "He started working independently by 1781",
+   "text_hash": "c3d43aec84c96010"
+  },
+  "placement_judge:50ba37b05b8f8c8e": {
+   "file": "data/library/li146/samples_local_qwen35b_batch9.jsonl",
+   "row_id": "wiki_tr.ruth_bader_ginsburg.p63",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.surgery",
+   "span": "Ginsburg again underwent surgery on February 5, 2009, this time for pancreatic cancer",
+   "text_hash": "125055e8d1868e4f"
+  },
+  "placement_judge:7c7c4e42308b05c8": {
+   "file": "data/library/li146/samples_local_qwen35b_batch12.jsonl",
+   "row_id": "org_wiki.m_decins_sans_fronti_res.p40",
+   "act_index": 4,
+   "slot": "form",
+   "domain": "f.care_health_medical_providing_treatment",
+   "span": "ensures ongoing care within the region's reception centers",
+   "text_hash": "3222344a51398cc7"
+  },
+  "placement_judge:1d640b9a8dd7c2e3": {
+   "file": "data/library/li146/samples_local_neon_batch4.jsonl",
+   "row_id": "wiki_tr.saul_alinsky.p6",
+   "act_index": 6,
+   "slot": "content",
+   "domain": "f.labor_union",
+   "span": "In an \"un-authorized biography\" of the labor leader, Alinsky wrote",
+   "text_hash": "91d75acc3ae6bdd5"
+  },
+  "placement_judge:e8725929137b044d": {
+   "file": "data/library/li146/samples_local_qwen35b_batch7.jsonl",
+   "row_id": "wiki_tr.tenzin_gyatso.p66",
+   "act_index": 0,
+   "slot": "setting",
+   "domain": "f.region_tibet",
+   "span": "launched the Common Ground Project",
+   "text_hash": "310be2888095d9ee"
+  },
+  "placement_judge:6df0b697d05449c3": {
+   "file": "data/library/li146/samples_local_qwen35b_batch8.jsonl",
+   "row_id": "wiki_tr.muhammad_yunus.p64",
+   "act_index": 3,
+   "slot": "content",
+   "domain": "f.winning_a_literary_or_arts_prize",
+   "span": "Yunus had received his earnings without the necessary permission from the government, including his Nobel Peace Prize earnings and book royalties",
+   "text_hash": "0c06793dba1a7a7b"
+  },
+  "placement_judge:ca35980144cf65d7": {
+   "file": "data/library/li146/samples_local_qwen35b_beneficiary_batch15.jsonl",
+   "row_id": "wiki_tr.serena_williams.p21",
+   "act_index": 2,
+   "slot": "form",
+   "domain": "f.playing_racquet_sport",
+   "span": "Williams was seeded second at the French Open",
+   "text_hash": "424d7cd796510b72"
+  },
+  "placement_judge:e7a334e1b366f221": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch20.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_12878",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.clergy_and_pastoral_ministry",
+   "span": "Amy is head of the Drama Ministry in her church",
+   "text_hash": "4a1e63d8bdb8b70c"
+  },
+  "placement_judge:4f45e6c4829ba026": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.margaret_stephen.p0",
+   "act_index": 4,
+   "slot": "form",
+   "domain": "f.teaching_training",
+   "span": "midwifery teacher",
+   "text_hash": "3768cbbc18cac454"
+  },
+  "placement_judge:add13e49e586ee7b": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "wiki_ec.emanuel_bowen.p0",
+   "act_index": 1,
+   "slot": "setting",
+   "domain": "s.public",
+   "span": "becoming Royal Mapmaker to both King George II of Great Britain and King Louis XV of France",
+   "text_hash": "ddc71691cdc0992f"
+  },
+  "placement_judge:de58825509af65bd": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "li146.dag_hammarskj_ld.1",
+   "act_index": 1,
+   "slot": "content",
+   "domain": "f.international_organization",
+   "span": "He presided over the creation of the first UN peacekeeping forces in Egypt (the UNEF) and the Congo (the ONUC)",
+   "text_hash": "5eca51acb5086238"
+  },
+  "placement_judge:9a107c52a213f029": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.horace_brinsmead.p2",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.armed_commissioned_force_officer",
+   "span": "he served in the Australian Flying Corps at its headquarters in London",
+   "text_hash": "3a6c7f3f0148293f"
+  },
+  "placement_judge:2ea3392044fbb795": {
+   "file": "data/library/li146/samples_local_neon_batch2.jsonl",
+   "row_id": "mund_tr.bias_in_bios_test_192.p0",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.fitness_sport_worker",
+   "span": "Coach Yari is the author of the e-book, Cellulite and the Featured Fitness Instructor on Dr. Al Sears World Renowned P.A.C.E Program exercise video.",
+   "text_hash": "ea9e80b87310b5ad"
+  },
+  "placement_judge:d5d0c0c6d6299d14": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.edward_wright.p2",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.mapping_and_land_surveying",
+   "span": "successfully directed the course of a new man-made channel to bring clean water from Ware, Hertfordshire, to Islington, London",
+   "text_hash": "5c0c431a4087da3d"
+  },
+  "placement_judge:d9f5bcba65299ece": {
+   "file": "data/library/li146/samples_local_qwen35b_batch11.jsonl",
+   "row_id": "wiki_tr.nelson_mandela.p99",
+   "act_index": 4,
+   "slot": "form",
+   "domain": "f.information_presenting",
+   "span": "his speeches conveyed \"his personal commitment, charm and humour\".",
+   "text_hash": "12250e825dd5d0a5"
+  },
+  "placement_judge:43ffcdb12a064df8": {
+   "file": "data/library/li146/samples_local_neon_batch3.jsonl",
+   "row_id": "wiki_tr.maria_montessori.p78",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.education_research_and_pedagogy_studies",
+   "span": "Psico Aritmética (First published in Spanish; 1934)",
+   "text_hash": "fb37d2275c0fcd32"
+  },
+  "placement_judge:16ea68d661b016f7": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "wiki_ec.philip_simmons.p0",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.blacksmith_related_toolmaker_trade_worker",
+   "span": "Simmons spent 78 years as a blacksmith",
+   "text_hash": "0609f74cb7b8ff67"
+  },
+  "placement_judge:3f2f145ff32f2948": {
+   "file": "data/library/li146/samples_local_qwen35b_batch10.jsonl",
+   "row_id": "src.orcid_fp.0009-0001-6951-6502",
+   "act_index": 4,
+   "slot": "form",
+   "domain": "c.urban_planning",
+   "span": "gained professional experience through internships at the Urban Planning Department of the Municipality of Laguna, where I worked on urban projects with an emphasis on public squares",
+   "text_hash": "e5750b5f061af0a3"
+  },
+  "placement_judge:2d392b524b6aa91b": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_118481",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "c.software_development",
+   "span": "building training kits and sample applications for developers",
+   "text_hash": "7f5dbfa0e4c4f136"
+  },
+  "placement_judge:72f3a82af490be8c": {
+   "file": "data/library/li146/samples_local_qwen35b_batch13.jsonl",
+   "row_id": "wiki_tr.nelson_mandela.p76",
+   "act_index": 6,
+   "slot": "form",
+   "domain": "c.mediation_dispute_resolution",
+   "span": "Mandela proposed that they be tried in a third country",
+   "text_hash": "7d56ad0e042d5ee9"
+  },
+  "placement_judge:5b325911576a0cfd": {
+   "file": "data/library/li146/samples_local_qwen35b_beneficiary_batch15.jsonl",
+   "row_id": "wiki_tr.ibn_khaldun.p7",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.clan",
+   "span": "The specific tribe Ibn Khaldun traced his ancestry to was Kinda.",
+   "text_hash": "c0fc7b0b770d97b7"
+  },
+  "placement_judge:dac5c56fc9083007": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.lis_ahlmann.p0",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.needlecraft_and_textile_handcrafts",
+   "span": "one of the founders of modern Danish textile art",
+   "text_hash": "1554cb52756eae44"
+  },
+  "placement_judge:d22d366c09601428": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "src.orcid_fp_10k.0000-0002-8133-7232",
+   "act_index": 4,
+   "slot": "content",
+   "domain": "f.geomatics_and_spatial_data_systems",
+   "span": "transform complex building and urban data into meaningful insights through advanced spatial analysis and digital modeling",
+   "text_hash": "1508fd8b8bf1b269"
+  },
+  "placement_judge:36fc2cfc99a97189": {
+   "file": "data/library/li146/samples_local_neon_batch3.jsonl",
+   "row_id": "wiki_tr.fred_rogers.p1",
+   "act_index": 6,
+   "slot": "outcome",
+   "domain": "f.clergy_and_pastoral_ministry",
+   "span": "became a Presbyterian minister in 1963.",
+   "text_hash": "b7d6b49732ce96b2"
+  },
+  "placement_judge:2de07b67fc56f464": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "li146.bias_in_bios_test_49.0",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.analyst_application_developer_software",
+   "span": "He has been with Autodesk for the last 6 years as part of the AutoCAD product group",
+   "text_hash": "58735dacfff43c11"
+  },
+  "placement_judge:c5e76fd6992579e1": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "wiki_tr.saul_alinsky.p71",
+   "act_index": 5,
+   "slot": "form",
+   "domain": "f.community_organization",
+   "span": "dedicated to building \"the power of poor and working people, in rural, suburban, and urban areas, to win change\"",
+   "text_hash": "1e0e7d474e001a77"
+  },
+  "placement_judge:a459cf776aad1d4e": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch16.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_140807",
+   "act_index": 1,
+   "slot": "content",
+   "domain": "f.estate_real",
+   "span": "Linda has worked in various areas of the law including real estate, corporate, litigation, estate planning and probate and trust administration.",
+   "text_hash": "4eab4b04915bfbfc"
+  },
+  "placement_judge:ed82cf027056c3d9": {
+   "file": "data/library/li146/samples_local_qwen35b_batch14.jsonl",
+   "row_id": "wiki_tr.ernest_shackleton.p38",
+   "act_index": 6,
+   "slot": "content",
+   "domain": "f.region_arctic_polar",
+   "span": "Shackleton's party to complete their journey of 1,800 miles (2,900 km) across the continent",
+   "text_hash": "cc347bfd8457ba59"
+  },
+  "placement_judge:57f506491d6b628d": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_236883",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.health",
+   "span": "Her research concerns the genetic regulation of the X chromosome, and its consequences for the health of both sexes",
+   "text_hash": "097730c72528e7dd"
+  },
+  "placement_judge:5adbe7ad62e4868a": {
+   "file": "data/library/li146/samples_local_neon_batch4.jsonl",
+   "row_id": "wiki_tr.rumi.p18",
+   "act_index": 1,
+   "slot": "content",
+   "domain": "f.counseling_leading_mentoring_teaching",
+   "span": "From an accomplished teacher and jurist, Rumi was transformed into an ascetic",
+   "text_hash": "6de9b8659e19895b"
+  },
+  "placement_judge:0318d90cff2d3a99": {
+   "file": "data/library/li146/samples_local_qwen35b_batch10.jsonl",
+   "row_id": "src.orcid_fp.0009-0004-3174-9652",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.chemical_sciences_research",
+   "span": "My research is driven by a central interest in understanding complex chemical systems through rigorous experimentation, quantitative modelling, and increasingly, artificial intelligence.",
+   "text_hash": "cc9103e185bd94d9"
+  },
+  "placement_judge:c81129f7de78a39b": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "wiki_ec.james_beckwourth.p1",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.fisher_gatherer_hunter_subsistence_trapper",
+   "span": "first making connections with fur traders in St. Louis, Missouri",
+   "text_hash": "42930738f4a7edbe"
+  },
+  "placement_judge:61ba83d5f1d298ea": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_54420",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.model",
+   "span": "featured in Vogue Japan and Vogue Germany",
+   "text_hash": "26392ae2a0948d40"
+  },
+  "placement_judge:f6897f788591a094": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "wiki_tr.amelia_earhart.p51",
+   "act_index": 2,
+   "slot": "form",
+   "domain": "f.aircraft_operating",
+   "span": "Earhart and Gordon remained on board the aircraft",
+   "text_hash": "505c3581d6ab384a"
+  },
+  "placement_judge:feadc064f5a4ff78": {
+   "file": "data/library/li146/samples_local_qwen35b_beneficiary_batch15.jsonl",
+   "row_id": "wiki_tr.wangari_maathai.p5",
+   "act_index": 2,
+   "slot": "form",
+   "domain": "f.class_taking",
+   "span": "she became fluent in English",
+   "text_hash": "0c013d699ca92fa6"
+  },
+  "placement_judge:6e131a7926b54ea5": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_131264",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.directing_films_and_stage_productions",
+   "span": "His short films have screened internationally at genre festivals such as Fantasia and Sitges",
+   "text_hash": "b6052001e091f98e"
+  },
+  "placement_judge:570576528ed779f7": {
+   "file": "data/library/li146/samples_local_neon_batch4.jsonl",
+   "row_id": "wiki_tr.grace_hopper.p25",
+   "act_index": 3,
+   "slot": "form",
+   "domain": "f.interviewing_job",
+   "span": "she insisted on going through the typical formal interview process",
+   "text_hash": "da0a0460eb2553b0"
+  },
+  "placement_judge:3f78c25c2edb2aea": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "src.orcid_fp_10k.0000-0002-1657-3845",
+   "act_index": 3,
+   "slot": "content",
+   "domain": "f.hearing_speech",
+   "span": "My research seeks develop and validate individualized patient-centered auditory rehabilitation protocols",
+   "text_hash": "6df537bfa644e3e3"
+  },
+  "placement_judge:f66ec4496d6173c9": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch19.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_160019",
+   "act_index": 2,
+   "slot": "form",
+   "domain": "f.board_game",
+   "span": "playing board games with friends",
+   "text_hash": "8361930f0d77ee28"
+  },
+  "placement_judge:587c0863695a9957": {
+   "file": "data/library/li146/samples_local_diverse_cv_fp.jsonl",
+   "row_id": "src.orcid_cv.0009-0006-8165-5632.named",
+   "act_index": 4,
+   "slot": "content",
+   "domain": "f.anglistics_and_anglophone_literary_studies",
+   "span": "- Education: B. A. English at ASSUMPTION COLLEGE (2014–2017)",
+   "text_hash": "734f34c9ec45446f"
+  },
+  "placement_judge:f986365d2e1fd353": {
+   "file": "data/library/li146/samples_local_qwen35b_batch6.jsonl",
+   "row_id": "wiki_tr.warren_buffett.p94",
+   "act_index": 1,
+   "slot": "form",
+   "domain": "f.cash_contribution",
+   "span": "It does however authorize the executors to donate a portion of the shares during the administration of his estate, to fund the ongoing operations of the family's charitable foundations.",
+   "text_hash": "03bc60bb1a007d94"
+  },
+  "placement_judge:9a07fb76ab5510c0": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "wiki_ec.james_lyman_whitney.p0",
+   "act_index": 4,
+   "slot": "content",
+   "domain": "c.statistics_data",
+   "span": "He then was in charge of the library's documents and statistics section from 1903 until his death in 1910",
+   "text_hash": "539fc7608641af9a"
+  },
+  "placement_judge:5b422963b0c78e9a": {
+   "file": "data/library/li146/samples_local_qwen35b_beneficiary_batch15.jsonl",
+   "row_id": "wiki_tr.mircea_eliade.p161",
+   "act_index": 6,
+   "slot": "form",
+   "domain": "f.folkloristics",
+   "span": "Eliade's particularly close \"attention to the various particular motifs\" of different myths",
+   "text_hash": "3a9056fc2b5c2545"
+  },
+  "placement_judge:aa15b8eb5b85c8cd": {
+   "file": "data/library/li146/samples_local_neon_batch3.jsonl",
+   "row_id": "wiki_tr.ibn_khaldun.p26",
+   "act_index": 4,
+   "slot": "form",
+   "domain": "f.negotiating",
+   "span": "being lowered over the city wall by ropes to negotiate with Timur, in a historic series of meetings",
+   "text_hash": "0816a79dbca0cdb0"
+  },
+  "placement_judge:3a41798193696fb3": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch18.jsonl",
+   "row_id": "wiki_ec.judi_dench.p1",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "c.film_tv_video",
+   "span": "she also branched out into film work",
+   "text_hash": "06413780f8c0ed6a"
+  },
+  "placement_judge:241dedcbc8b7bba5": {
+   "file": "data/library/li146/samples_local_qwen35b_batch9.jsonl",
+   "row_id": "wiki_tr.srinivasa_ramanujan.p51",
+   "act_index": 4,
+   "slot": "setting",
+   "domain": "f.participation_practice_religious",
+   "span": "his orthopraxy was not in doubt",
+   "text_hash": "4c88ca7d8080f0bd"
+  },
+  "placement_judge:cd4b331c84d49a58": {
+   "file": "data/library/li146/samples_local_qwen35b_eclectic_batch17.jsonl",
+   "row_id": "mund_tr.bias_in_bios_10k_172825",
+   "act_index": 6,
+   "slot": "setting",
+   "domain": "f.community_leadership",
+   "span": "share yoga with the community of Rochester",
+   "text_hash": "b24aa8a46c2c4773"
+  },
+  "placement_judge:eb0c57179502c554": {
+   "file": "data/library/li146/samples_local_qwen35b_batch10.jsonl",
+   "row_id": "src.orcid_fp.0009-0001-0221-4454",
+   "act_index": 4,
+   "slot": "content",
+   "domain": "f.health",
+   "span": "I also work with health, wellness, biotech, food, supplement, and skincare organizations on evidence-based content and scientific communication",
+   "text_hash": "d68c9de1e0296fe1"
+  },
+  "placement_judge:d80ee02099607ecb": {
+   "file": "data/library/li146/neon_bank_li146_v1.jsonl",
+   "row_id": "untgt.global_voices.2cdf6657590d",
+   "act_index": 2,
+   "slot": "content",
+   "domain": "f.family_relationship",
+   "span": "suffered greatly from his constant absence from significant events in their lives",
+   "text_hash": "854ad5f08f32e38b"
+  },
+  "placement_judge:3f9092477ebcd3d0": {
+   "file": "data/library/li146/samples_local_qwen35b_batch7.jsonl",
+   "row_id": "wiki_tr.mother_teresa.p30",
+   "act_index": 0,
+   "slot": "content",
+   "domain": "f.religious_mission_and_cross_cultural_evangelism",
+   "span": "Mother Teresa expanded her efforts to Communist countries which had rejected the Missionaries of Charity",
+   "text_hash": "25655df72770dd18"
+  },
+  "placement_judge:9b5b9e1f16a0704b": {
+   "file": "data/library/li146/samples_local_neon_batch3.jsonl",
+   "row_id": "wiki_tr.fred_rogers.p4",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.family_relationship",
+   "span": "Rogers grew up in a large three-story brick house at 737 Weldon Street in Latrobe",
+   "text_hash": "c2f3b1335073b1be"
+  },
+  "placement_judge:40a37dcdb0a9e39d": {
+   "file": "data/library/li146/samples_local_qwen35b_batch5.jsonl",
+   "row_id": "wiki_tr.b_r_ambedkar.p20",
+   "act_index": 0,
+   "slot": "form",
+   "domain": "f.party_political",
+   "span": "Ambedkar founded the Independent Labour Party",
+   "text_hash": "ae7eb812d5cd8976"
+  },
+  "placement_judge:bbde05a492abb620": {
+   "file": "data/library/li146/samples_local_qwen35b_batch6.jsonl",
+   "row_id": "wiki_tr.clara_barton.p1",
+   "act_index": 0,
+   "slot": "setting",
+   "domain": "c.birth_of_child",
+   "span": "Barton was born in Oxford, Massachusetts",
+   "text_hash": "cd7edc5adebcb3eb"
+  }
+ }
+}
