@@ -144,10 +144,20 @@ coalition first). Shares sum to v(all) − v(none) on every sample.
 function shapley_sampled(perms::AbstractMatrix{<:Integer}, vals::AbstractMatrix{<:Real})
     n, m = size(perms)
     check(m >= 1 && size(vals) == (n + 1, m) && all(isfinite, vals), "at least one ordering and n + 1 finite values along each")
-    check(all(k -> sort(perms[:, k]) == 1:n, 1:m), "each column an ordering of 1:n")
+    check(all(k -> isperm(view(perms, :, k)), 1:m), "each column an ordering of 1:n")
     n == 0 && return Float64[]
     lean_floats(@lccall(sym(:bf_shapley_sampled), Ptr{Cvoid}, (Csize_t, Csize_t, Ptr{Cvoid}, Ptr{Cvoid}),
                       n, m, floatarray(vec(perms) .- 1), floatarray(vec(vals))))
+end
+
+"whether a coalition pays for an act: its actor (bit 0) is in it, and what the actor puts in with the pledges of the co-funders in it (bits 1 on) covers the need"
+function coalition_funds(mask::Integer, own_pay::Real, pledges::Vector{Float64}, need::Real)
+    isodd(mask) || return false
+    s = 0.0
+    for k in eachindex(pledges)
+        mask & (1 << k) != 0 && (s += pledges[k])
+    end
+    own_pay + s >= need - 1e-9
 end
 
 "Orderings to sample for Shapley shares among n contributors (Lean `shapley_sample_count_ref`): ⌈ln(2n/δ) / (2ε²)⌉."
@@ -169,11 +179,13 @@ function shapley_shares(val, n::Integer; rng::AbstractRNG, exact_max::Integer = 
     n == 0 && return Float64[]
     n <= exact_max && return shapley([val(mask) for mask in 0:(2^n - 1)])
     m = shapley_sample_count(n; ε, δ)
-    perms = reduce(hcat, [randperm(rng, n) for _ in 1:m])
+    perms = Matrix{Int}(undef, n, m)
+    for k in 1:m; perms[:, k] = randperm(rng, n); end
     vals = zeros(n + 1, m)
+    none = Float64(val(0))
     for k in 1:m
         mask = 0
-        vals[1, k] = val(0)
+        vals[1, k] = none
         for p in 1:n
             mask |= 1 << (perms[p, k] - 1)
             vals[p + 1, k] = val(mask)

@@ -6,8 +6,8 @@ withenv("BF_WORLD_ONLY" => "1") do
     Base.include(P133_LH, normpath(joinpath(@__DIR__, "..", "battery", "long_horizon.jl")))
 end
 
-function p133_run(seed; kw...)
-    w = Base.invokelatest(P133_LH.world, seed; arm = :bf, steps = 36, decisions = 12, kw...)
+function p133_run(seed; steps = 36, kw...)
+    w = Base.invokelatest(P133_LH.world, seed; arm = :bf, steps, decisions = 12, kw...)
     w, run_coupled(w.econ, w.gov; seed, epoch = 24, coupled = true, m5_decisions = 12, continuous = true, unified = w.unified).econ_trace
 end
 
@@ -19,9 +19,10 @@ end
 
     _, broke = p133_run(3965; uncovered = true)                                      # nothing has been paid into this commons yet
     @test sum(broke.costs) + sum(broke.lane_costs) == 0 && broke.uncovered.commons == 0 && broke.uncovered.short > 0
-    _, alone = p133_run(3967; uncovered = true, trials = false)
-    w, paid = p133_run(3967; uncovered = true)
-    _, flood = p133_run(3967; uncovered = true, flood = 5)
+    # seven years: the legacy funder carries the first months, until models have a record of their own (8.294), and pays nothing into the commons
+    _, alone = p133_run(3967; steps = 84, uncovered = true, trials = false)
+    w, paid = p133_run(3967; steps = 84, uncovered = true)
+    _, flood = p133_run(3967; steps = 84, uncovered = true, flood = 5)
     a, c, f = alone.uncovered, paid.uncovered, flood.uncovered
     hidden(x) = [(y.lift, y.harm, y.born) for y in x.acts if (y.lift, y.harm) != (0.0, 0.0)]
     @test a.commons == 0 && a.short > 0                                              # the gap: proposers too poor to try theirs

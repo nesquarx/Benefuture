@@ -4445,17 +4445,28 @@ function _run_m3c(p::M3cParams, @nospecialize(seed), @nospecialize(governor), go
             eff = isempty(up_ests) ? seen : ToyPlan(seen.du .- sum(u -> u.du, up_ests), seen.dh .- sum(u -> u.dh, up_ests))  # the actor's own effect
             who = [a; first.(pledges); [lnk[1] for lnk in up_links]]
             n, nf = length(who), length(pledges)
-            funded(mask) = isodd(mask) && own_pay + sum((pledges[k][2] for k in 1:nf if mask & (1 << k) != 0); init = 0.0) >= need - 1e-9
+            paid = Float64[g for (_, g) in pledges]
+            funded(mask) = coalition_funds(mask, own_pay, paid, need)
             hasup(mask, r) = (mask & (1 << (nf + r))) != 0
             pos, neg = zeros(n), zeros(n)
             # Confidence falls with attribution error and, for a late measurement, its extra noise.
             if n <= 62 && cc_assessed(accuracy(-(p.attribution_σ^2 + late_σ^2)); threshold = p.cc_threshold)
                 assessed_outcomes[] += 1
+                worth_of = nu > 10 ? Float64[] : fill(NaN, 2^(nu + 1))
                 for b in findall(m)
                     # Exact Shapley up to SHAPLEY_EXACT_MAX contributors, sampled beyond (own stream);
                     # pool forked siblings linked in `fork_family` (`bound_shapley_shares`, B27).
-                    v(mask) = assessed_value((funded(mask) ? eff.du[b] : 0.0) + sum((hasup(mask, r) ? up_ests[r].du[b] : 0.0 for r in 1:nu); init = 0.0),
+                    valued(mask) = assessed_value((funded(mask) ? eff.du[b] : 0.0) + sum((hasup(mask, r) ? up_ests[r].du[b] : 0.0 for r in 1:nu); init = 0.0),
                                              (funded(mask) ? eff.dh[b] : 0.0) + sum((hasup(mask, r) ? up_ests[r].dh[b] : 0.0 for r in 1:nu); init = 0.0), t)
+                    # A coalition's value depends only on whether it funds the act and on which upstream outputs are in it: each
+                    # such case is valued once (co-funders are many, the cases few), the same bits as valuing every coalition.
+                    fill!(worth_of, NaN)
+                    function v(mask)
+                        nu > 10 && return valued(mask)
+                        i = 2 * (mask >> (nf + 1)) + (funded(mask) ? 1 : 0) + 1
+                        isnan(worth_of[i]) && (worth_of[i] = valued(mask))
+                        worth_of[i]
+                    end
                     # A local stream keyed on the founding size (8.221); `:streams` restores the overwrite of the side stream.
                     shkey = :streams in diag || !p.pop_coupling || t.n == n0 ? t : resize_toy(t, n0)
                     shrng = det_rng(seed, :shapley, shkey, j, b)

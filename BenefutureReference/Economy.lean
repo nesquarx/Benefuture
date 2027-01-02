@@ -52,14 +52,17 @@ def shapley_ref (n : Nat) (v : Array Float) : Array Float :=
   v(all) − v(none) on every sample, so sampling error moves currency between contributors and
   never mints or destroys it. With no ordering, nothing is shared.
 -/
-def shapley_sampled_ref (n m : Nat) (perms vals : Array Float) : Array Float :=
-  if m = 0 then Array.replicate n 0.0 else
-  let sums := (List.range m).foldl (fun acc k =>
-    (List.range n).foldl (fun acc p =>
-      let i := (perms.getD (k * n + p) 0.0).toUInt64.toNat
-      let d := vals.getD (k * (n + 1) + p + 1) 0.0 - vals.getD (k * (n + 1) + p) 0.0
-      if i < n then acc.modify i (· + d) else acc) acc) (Array.replicate n 0.0)
-  sums.map (· / m.toFloat)
+def shapley_sampled_ref (n m : Nat) (perms vals : FloatArray) : FloatArray := Id.run do
+  let mut sums : FloatArray := ⟨Array.replicate n 0.0⟩
+  if m = 0 then return sums
+  for k in [0:m] do
+    for p in [0:n] do
+      let i := (perms.get! (k * n + p)).toUInt64.toNat
+      let d := vals.get! (k * (n + 1) + p + 1) - vals.get! (k * (n + 1) + p)
+      if i < n then sums := sums.set! i (sums.get! i + d)
+  for i in [0:n] do
+    sums := sums.set! i (sums.get! i / m.toFloat)
+  return sums
 
 /--
   Orderings to sample for Shapley shares among n contributors (governed: ε, δ): ⌈ln(2n/δ) / (2ε²)⌉.
