@@ -79,11 +79,18 @@ def apply_row(row: dict[str, Any], sense: Any | None, counts: Counter[str],
 def carried(old: list[dict[str, Any]], rows: list[dict[str, Any]], categories: set[str],
             have: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Old entries of categories this run cannot find again, moved to their act's present index; gone acts drop out."""
-    at = {(r.get("id"), a.get("span")): i for r in rows for i, a in enumerate(r.get("acts") or [])}
+    at: dict[tuple[Any, Any], list[int]] = {}
+    for r in rows:
+        for i, a in enumerate(r.get("acts") or []):
+            at.setdefault((r.get("id"), a.get("span")), []).append(i)
     seen = {(q["row_id"], q["span"], q["category"], q["reason"]) for q in have}
-    return [{**q, "act_index": at[(q["row_id"], q["span"])]} for q in old
-            if q["category"] in categories and (q["row_id"], q["span"]) in at
-            and (q["row_id"], q["span"], q["category"], q["reason"]) not in seen]
+    out = []
+    for q in old:
+        here = at.get((q["row_id"], q["span"]))
+        if q["category"] in categories and here and (q["row_id"], q["span"], q["category"], q["reason"]) not in seen:
+            # two acts may share a span: keep the entry's own act where it still carries it
+            out.append({**q, "act_index": q["act_index"] if q["act_index"] in here else here[0]})
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
