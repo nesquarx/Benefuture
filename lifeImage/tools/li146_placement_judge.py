@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import json
 import sys
 from collections import Counter
@@ -26,7 +27,7 @@ from lifeimage import li146_step1_parse as step1  # noqa: E402
 from lifeimage.canonical import content_hash  # noqa: E402
 from lifeimage.validate import validate_answers  # noqa: E402
 
-KIND, VERSION, MODEL, PART = "placement_judge", 1, "haiku", 25
+KIND, VERSION, MODEL, PART = "placement_judge", 2, "haiku", 25  # v2: near-synonyms kept; a broader fit replaces rather than removes
 MAX_ALTERNATIVES = 15
 SHORTLIST_FIRST = 9  # alternatives taken from the top of the shortlist before the placed domain's family
 BATCHES = ROOT / "data/batches"
@@ -48,6 +49,24 @@ def credential_ids() -> set[str]:
     return {str(r["id"]) for r in jsonl(BANK_DIR / "credential_node_map.jsonl")}
 
 
+LEXICAL_FIRST = 4  # domains whose label shares a word stem with the span: the embedder can miss the plain word (activist -> activism)
+
+
+def _stems(text: str) -> set[str]:
+    return {w[:5] for w in re.findall(r"[a-z]{3,}", text.lower())} - {"the", "and", "with", "for", "from", "that", "this", "which"}
+
+
+def _lexical(graph: dict[str, Any], span: str) -> list[str]:
+    want = _stems(span)
+    scored = []
+    for n in graph["nodes"]:
+        words = _stems(str(n.get("label") or ""))
+        hit = len(words & want)
+        if hit:
+            scored.append((-hit / len(words), str(n["id"])))
+    return [d for _, d in sorted(scored)]
+
+
 def alternatives(graph: dict[str, Any], shortlister: Any, span: str, verb: str, placed: str, *, seed: str,
                  credential_nodes: set[str]) -> list[str]:
     """Up to 15 ids from the span's shortlist and the placed domain's children and siblings, shuffled by `seed`."""
@@ -64,7 +83,8 @@ def alternatives(graph: dict[str, Any], shortlister: Any, span: str, verb: str, 
 
     short = [d for d in ranked if usable(d)]
     near = sorted((d for d in family if usable(d)), key=lambda d: (rank.get(d, len(rank)), d))
-    picked = list(dict.fromkeys(short[:SHORTLIST_FIRST] + near + short[SHORTLIST_FIRST:]))[:MAX_ALTERNATIVES]
+    lexical = [d for d in _lexical(graph, span) if usable(d)][:LEXICAL_FIRST]
+    picked = list(dict.fromkeys(short[:SHORTLIST_FIRST] + lexical + near + short[SHORTLIST_FIRST:]))[:MAX_ALTERNATIVES]
     return sorted(picked, key=lambda d: hashlib.sha256(f"{seed}:{d}".encode()).hexdigest())
 
 
