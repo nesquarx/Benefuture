@@ -62,7 +62,7 @@ def _answer(batch, header, task, verdict, reason="the description is about recei
 
 def test_build_offers_shortlist_and_family_without_the_placed_domain(tmp_path):
     _, _, _, (header, task) = _build(tmp_path)
-    assert header["task_type"] == "placement_judge" and header["prompt_version"] == "v1" and header["prefix"]
+    assert header["task_type"] == "placement_judge" and header["prompt_version"] == 1 and header["prefix"]
     inp = task["input"]
     assert inp["paragraph"] == TEXT and inp["focus"] == "Ada" and inp["slot"] == "content"
     assert inp["act"] == {"span": SPAN, "verb": "was", "agency": "producer", "status": "occurred"}
