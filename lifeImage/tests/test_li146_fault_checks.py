@@ -41,6 +41,7 @@ NOT_FRAGMENTS = [
     ("I", _act("Held role: Lecturer in Nursing at King's College (1993–1996)", "held role", form=["f.x"])),
     ("Nelson Mandela", _act("he continued his studies in Johannesburg", "continued", form=["f.x"])),
     ("X", _act("She remained in Paris until 1900", "remained")),
+    ("Mayo Clinic", _act("the court sided with the agency and required tax to be deducted going forward", "sided")),
 ]
 
 

@@ -74,7 +74,8 @@ def is_fragment(act: dict[str, Any]) -> bool:
             and not any(_is_form_of(w, head) or w.casefold().endswith("ing") for w in words):
         # a noun phrase only: every word is a name or noun and none is the verb the act claims
         return bool(words) and bool(_AGENT_NOUN_RX.search(words[-1].casefold()) or re.match(r"(?i)^(?:a|an|the)\b", span))
-    return bool(_VAGUE_RX.search(span)) and not _placed(act, ("content", "outcome"))
+    m = _VAGUE_RX.search(span)  # only when the motion word is the act's own verb ("deducted going forward" is not)
+    return bool(m) and _is_form_of(m.group(0).split()[0], head) and not _placed(act, ("content", "outcome"))
 
 
 # --- H: a role is not a completed degree
